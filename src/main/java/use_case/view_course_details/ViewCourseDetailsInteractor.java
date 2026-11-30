@@ -1,6 +1,5 @@
 package use_case.view_course_details;
 
-import entity.catalog.BreadthCategory;
 import entity.catalog.Course;
 import entity.catalog.ExclusionItem;
 import entity.catalog.Exclusions;
