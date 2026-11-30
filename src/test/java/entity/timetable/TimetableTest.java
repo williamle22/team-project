@@ -44,7 +44,8 @@ class TimetableTest {
             List.of(activity("LEC0201", LEC)));
 
     private static MeetingTime meeting(AcademicTerm term, DayOfWeek day, int startHour, int endHour, String location) {
-        return new MeetingTime(term, day, LocalTime.of(startHour, 0), LocalTime.of(endHour, 0), location);
+        return new MeetingTime(term, day, LocalTime.of(startHour, 0), LocalTime.of(endHour, 0),
+                new Location(location, null));
     }
 
     private static Activity activity(String code, ActivityType type, MeetingTime... meetings) {
