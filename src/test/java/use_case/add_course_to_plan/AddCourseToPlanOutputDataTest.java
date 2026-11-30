@@ -1,75 +1,51 @@
 package use_case.add_course_to_plan;
 
-import entity.plan.Plan;
-import entity.term.AcademicTerm;
+import entity.term.Season;
 import org.junit.jupiter.api.Test;
+import use_case.CourseRow;
+import use_case.TermRow;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AddCourseToPlanOutputDataTest {
-    private static final UUID PLAN_ID = UUID.randomUUID();
+    private static final TermRow FALL = new TermRow(2026, Season.FALL, List.of(new CourseRow("CSC148H1")));
 
     @Test
-    void gettersReturnPlanCopyAndMessage() {
-        Plan plan = planWithFallTerm();
-        AddCourseToPlanOutputData data = new AddCourseToPlanOutputData(plan, "Course added.");
+    void storesImmutableTermRowsAndMessage() {
+        List<TermRow> rows = new ArrayList<>(List.of(FALL));
+        AddCourseToPlanOutputData data = new AddCourseToPlanOutputData(rows, "Course added.");
+        rows.clear();
 
-        assertEquals(plan, data.getPlan());
-        assertNotSame(plan, data.getPlan());
+        assertEquals(List.of(FALL), data.getTerms());
         assertEquals("Course added.", data.getMessage());
+        assertThrows(UnsupportedOperationException.class, () -> data.getTerms().clear());
     }
 
     @Test
-    void copiesPlanWhenConstructedAndWhenReturned() {
-        Plan plan = planWithFallTerm();
-        AddCourseToPlanOutputData data = new AddCourseToPlanOutputData(plan, "Course added.");
-        plan.rename("Changed original");
-
-        Plan returned = data.getPlan();
-        assertEquals("Test plan", returned.getName());
-        returned.rename("Changed returned copy");
-        assertEquals("Test plan", data.getPlan().getName());
-    }
-
-    @Test
-    void rejectsNullPlanAndMessage() {
-        assertThrows(NullPointerException.class, () -> new AddCourseToPlanOutputData(planWithFallTerm(), null));
+    void rejectsNullValues() {
         assertThrows(NullPointerException.class, () -> new AddCourseToPlanOutputData(null, "Course added."));
+        assertThrows(NullPointerException.class, () -> new AddCourseToPlanOutputData(List.of(FALL), null));
     }
 
     @Test
-    void equalValuesHaveEqualHashCodes() {
-        Plan firstPlan = planWithFallTerm();
-        Plan samePlan = Plan.restore(PLAN_ID, "Test plan", null, List.of(), List.of(AcademicTerm.fall(2026)),
-                List.of(), List.of());
-        AddCourseToPlanOutputData first = new AddCourseToPlanOutputData(firstPlan, "Course added.");
-        AddCourseToPlanOutputData same = new AddCourseToPlanOutputData(samePlan, "Course added.");
+    void equalityHashCodeAndStringUseRowsAndMessage() {
+        AddCourseToPlanOutputData first = new AddCourseToPlanOutputData(List.of(FALL), "Course added.");
+        AddCourseToPlanOutputData same = new AddCourseToPlanOutputData(List.of(FALL), "Course added.");
+        AddCourseToPlanOutputData differentMessage = new AddCourseToPlanOutputData(List.of(FALL), "Different.");
+        AddCourseToPlanOutputData differentRows = new AddCourseToPlanOutputData(List.of(), "Course added.");
 
         assertEquals(first, same);
-        assertEquals(first.hashCode(), same.hashCode());
         assertEquals(first, first);
-        assertNotEquals(first, new AddCourseToPlanOutputData(samePlan, "Different message."));
-        assertNotEquals(first, new AddCourseToPlanOutputData(
-                Plan.restore(UUID.randomUUID(), "Test plan", null, List.of(), List.of(AcademicTerm.fall(2026)),
-                        List.of(), List.of()), "Course added."));
+        assertEquals(first.hashCode(), same.hashCode());
+        assertNotEquals(first, differentMessage);
+        assertNotEquals(first, differentRows);
         assertNotEquals(first, "other");
-    }
-
-    @Test
-    void toStringShowsMessage() {
-        assertTrue(new AddCourseToPlanOutputData(planWithFallTerm(), "Course added.")
-                .toString().contains("Course added."));
-    }
-
-    private static Plan planWithFallTerm() {
-        return Plan.restore(PLAN_ID, "Test plan", null, List.of(), List.of(AcademicTerm.fall(2026)),
-                List.of(), List.of());
+        assertTrue(first.toString().contains("Course added."));
     }
 }

@@ -1,22 +1,22 @@
 package use_case.add_course_to_plan;
 
-import entity.plan.Plan;
+import use_case.TermRow;
 
+import java.util.List;
 import java.util.Objects;
 
-/** The outcome of adding a course, including the updated plan on success. */
+/** The display-ready term rows and message after adding a course. */
 public final class AddCourseToPlanOutputData {
-    private final Plan plan;
+    private final List<TermRow> terms;
     private final String message;
 
-    public AddCourseToPlanOutputData(Plan plan, String message) {
+    public AddCourseToPlanOutputData(List<TermRow> terms, String message) {
+        this.terms = List.copyOf(Objects.requireNonNull(terms, "terms"));
         this.message = Objects.requireNonNull(message, "message");
-        this.plan = Objects.requireNonNull(plan, "plan").copy();
     }
 
-    /** Returns an independent updated plan on success, or {@code null} on failure. */
-    public Plan getPlan() {
-        return plan.copy();
+    public List<TermRow> getTerms() {
+        return terms;
     }
 
     public String getMessage() {
@@ -25,23 +25,19 @@ public final class AddCourseToPlanOutputData {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (!(o instanceof AddCourseToPlanOutputData)) {
-            return false;
-        }
+        if (this == o) return true;
+        if (!(o instanceof AddCourseToPlanOutputData)) return false;
         AddCourseToPlanOutputData that = (AddCourseToPlanOutputData) o;
-        return Objects.equals(plan, that.plan) && message.equals(that.message);
+        return terms.equals(that.terms) && message.equals(that.message);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(plan, message);
+        return Objects.hash(terms, message);
     }
 
     @Override
     public String toString() {
-        return "AddCourseToPlanOutputData{" + plan + ", \"" + message + "\"}";
+        return "AddCourseToPlanOutputData{" + terms + ", \"" + message + "\"}";
     }
 }

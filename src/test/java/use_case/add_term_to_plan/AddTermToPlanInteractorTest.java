@@ -84,13 +84,13 @@ class AddTermToPlanInteractorTest {
     }
 
     @Test
-    void duplicateNextTermReportsFailureAndDoesNotSave() {
+    void duplicateNextTermThrowsAndDoesNotSave() {
         Plan plan = savePlan(AcademicTerm.winter(Integer.MIN_VALUE), AcademicTerm.fall(Integer.MAX_VALUE));
 
-        interactor.execute(new AddTermToPlanInputData(PLAN_ID));
+        assertThrows(IllegalArgumentException.class,
+                () -> interactor.execute(new AddTermToPlanInputData(PLAN_ID)));
 
-        assertEquals(List.of("fail"), presenter.calls);
-        assertEquals("Winter " + Integer.MIN_VALUE + " is already in this plan", presenter.failMessage);
+        assertEquals(List.of(), presenter.calls);
         assertEquals(plan.getTerms(), storedPlan().getTerms());
     }
 

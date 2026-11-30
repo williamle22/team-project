@@ -1,21 +1,22 @@
 package use_case.add_term_to_plan;
 
-import entity.plan.Plan;
+import use_case.TermRow;
 
+import java.util.List;
 import java.util.Objects;
 
-/** Contains the updated plan and message after adding a term. */
+/** The display-ready term rows and message after adding a term. */
 public final class AddTermToPlanOutputData {
-    private final Plan plan;
+    private final List<TermRow> terms;
     private final String message;
 
-    public AddTermToPlanOutputData(Plan plan, String message) {
-        this.plan = Objects.requireNonNull(plan, "plan").copy();
+    public AddTermToPlanOutputData(List<TermRow> terms, String message) {
+        this.terms = List.copyOf(Objects.requireNonNull(terms, "terms"));
         this.message = Objects.requireNonNull(message, "message");
     }
 
-    public Plan getPlan() {
-        return plan.copy();
+    public List<TermRow> getTerms() {
+        return terms;
     }
 
     public String getMessage() {
@@ -24,23 +25,19 @@ public final class AddTermToPlanOutputData {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (!(o instanceof AddTermToPlanOutputData)) {
-            return false;
-        }
+        if (this == o) return true;
+        if (!(o instanceof AddTermToPlanOutputData)) return false;
         AddTermToPlanOutputData that = (AddTermToPlanOutputData) o;
-        return plan.equals(that.plan) && message.equals(that.message);
+        return terms.equals(that.terms) && message.equals(that.message);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(plan, message);
+        return Objects.hash(terms, message);
     }
 
     @Override
     public String toString() {
-        return "AddTermToPlanOutputData{" + plan + ", \"" + message + "\"}";
+        return "AddTermToPlanOutputData{" + terms + ", \"" + message + "\"}";
     }
 }

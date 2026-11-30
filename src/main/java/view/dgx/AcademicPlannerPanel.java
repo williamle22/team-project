@@ -1,7 +1,7 @@
 package view.dgx;
 
 import interface_adapter.dgx.AcademicPlannerState;
-import interface_adapter.dgx.AcademicPlannerState.TermRow;
+import use_case.TermRow;
 import interface_adapter.dgx.AcademicPlannerViewModel;
 import interface_adapter.dgx.AddCourseToPlanController;
 import interface_adapter.dgx.AddTermToPlanController;

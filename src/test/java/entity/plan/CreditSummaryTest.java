@@ -4,7 +4,6 @@ import entity.catalog.Section;
 import entity.grades.CourseGrade;
 import entity.term.Placement;
 import nl.jqno.equalsverifier.EqualsVerifier;
-import nl.jqno.equalsverifier.Warning;
 import org.junit.jupiter.api.Test;
 
 import static entity.term.AcademicTerm.fall;

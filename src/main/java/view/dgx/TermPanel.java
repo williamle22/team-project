@@ -1,8 +1,8 @@
 package view.dgx;
 
-import interface_adapter.dgx.AcademicPlannerState.CourseRow;
-import interface_adapter.dgx.AcademicPlannerState.TermRow;
 import interface_adapter.dgx.AddCourseToPlanController;
+import use_case.CourseRow;
+import use_case.TermRow;
 
 import javax.swing.*;
 import javax.swing.border.TitledBorder;
@@ -50,7 +50,7 @@ public final class TermPanel extends JPanel {
                     if (courseCode.isEmpty()) {
                         return false;
                     }
-                    controller.execute(planId, courseCode, term.getYear(), term.getSeason());
+                    controller.execute(planId, courseCode, term.getYear(), term.getSeason().name());
                     return true;
                 } catch (UnsupportedOperationException | IllegalArgumentException | UnsupportedFlavorException |
                          IOException e) {

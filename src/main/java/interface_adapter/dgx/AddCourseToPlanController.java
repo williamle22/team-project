@@ -5,7 +5,6 @@ import entity.term.Season;
 import use_case.add_course_to_plan.AddCourseToPlanInputBoundary;
 import use_case.add_course_to_plan.AddCourseToPlanInputData;
 
-import java.util.Locale;
 import java.util.Objects;
 import java.util.UUID;
 

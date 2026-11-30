@@ -40,15 +40,17 @@ class AddCourseToPlanInteractorTest {
 
     @Test
     void addsHalfCourseToFallAndSavesPlan() {
-        Plan plan = planWith(AcademicTerm.fall(2026));
+        planWith(AcademicTerm.fall(2026));
 
         interactor.execute(new AddCourseToPlanInputData(PLAN_ID, "CSC148H1", AcademicTerm.fall(2026)));
 
         assertEquals(List.of("success"), presenter.calls);
-        assertEquals(1, plans.findPlan(PLAN_ID).orElseThrow().getCourses().size());
-        Placement placement = presenter.data.getPlan().getCourses().get(0).getPlacement();
-        assertEquals(Placement.fallWinter(2026, F), placement);
-        assertEquals(plan.getId(), presenter.data.getPlan().getId());
+        Plan stored = plans.findPlan(PLAN_ID).orElseThrow();
+        assertEquals(1, stored.getCourses().size());
+        assertEquals(Placement.fallWinter(2026, F), stored.getCourses().get(0).getPlacement());
+        assertEquals(List.of(new use_case.TermRow(2026, entity.term.Season.FALL,
+                        List.of(new use_case.CourseRow("CSC148H1")))),
+                presenter.data.getTerms());
     }
 
     @Test

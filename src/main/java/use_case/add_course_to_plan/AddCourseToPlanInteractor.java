@@ -8,6 +8,7 @@ import entity.term.Placement;
 import entity.term.Season;
 import use_case.CatalogReader;
 import use_case.PlanRepository;
+import use_case.TermRow;
 
 import java.util.Objects;
 import java.util.Optional;
@@ -32,10 +33,6 @@ public final class AddCourseToPlanInteractor implements AddCourseToPlanInputBoun
         UUID planId = input.getPlanId();
         String courseCode = input.getCourseCode();
         AcademicTerm targetTerm = input.getTargetTerm();
-        if (targetTerm == null) {
-            presenter.prepareFailView("A target academic term is required.");
-            return;
-        }
 
         Optional<Plan> storedPlan = plans.findPlan(planId);
         if (storedPlan.isEmpty()) {
@@ -59,7 +56,7 @@ public final class AddCourseToPlanInteractor implements AddCourseToPlanInputBoun
         }
 
         plans.save(plan);
-        presenter.prepareSuccessView(new AddCourseToPlanOutputData(plan,
+        presenter.prepareSuccessView(new AddCourseToPlanOutputData(TermRow.fromPlan(plan),
                 "Added " + catalogCourse.get().getCode() + " to " + targetTerm + "."));
     }
 

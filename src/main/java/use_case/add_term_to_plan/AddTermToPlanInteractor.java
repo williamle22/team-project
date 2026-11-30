@@ -3,6 +3,7 @@ package use_case.add_term_to_plan;
 import entity.plan.Plan;
 import entity.term.AcademicTerm;
 import use_case.PlanRepository;
+import use_case.TermRow;
 
 import java.time.Clock;
 import java.time.LocalDate;
@@ -34,15 +35,11 @@ public final class AddTermToPlanInteractor implements AddTermToPlanInputBoundary
 
         Plan plan = storedPlan.get();
         AcademicTerm term = nextTerm(plan.getTerms());
-        try {
-            plan.addTerm(term);
-        } catch (IllegalArgumentException e) {
-            presenter.prepareFailView(e.getMessage());
-            return;
-        }
+        plan.addTerm(term);
 
         plans.save(plan);
-        presenter.prepareSuccessView(new AddTermToPlanOutputData(plan, "Added " + term + " to your plan."));
+        presenter.prepareSuccessView(new AddTermToPlanOutputData(TermRow.fromPlan(plan),
+                "Added " + term + " to your plan."));
     }
 
     private AcademicTerm nextTerm(List<AcademicTerm> terms) {
