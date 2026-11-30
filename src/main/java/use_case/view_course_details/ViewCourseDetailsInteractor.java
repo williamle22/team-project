@@ -47,22 +47,13 @@ import java.util.stream.Collectors;
             List<String> fallWinter = sessions.map(s -> sectionValues(s.getFallWinter())).orElse(List.of());
             List<String> summer = sessions.map(s -> sectionValues(s.getSummer())).orElse(List.of());
 
-            presenter.prepareSuccessView(new ViewCourseDetailsOutputBoundary(
+            presenter.prepareSuccessView(new ViewCourseDetailsOutputData(
                     course.getCode(), course.getTitle(), course.getDescription(), course.getWeight(),
                     breadth, fallWinter, summer,
                     requisiteText(course.getPrerequisites()),
                     requisiteText(course.getCorequisites()),
-                    exclusionText(course.getExclusions())) {
-                @Override
-                public void prepareSuccessView(ViewCourseDetailsOutputBoundary data) {
+                    exclusionText(course.getExclusions())));
 
-                }
-
-                @Override
-                public void prepareFailView(String message) {
-
-                }
-            });
         }
 
         private static List<String> sectionValues(List<Section> sections) {
