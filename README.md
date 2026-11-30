@@ -94,7 +94,7 @@ _The data source is still to be decided; see [API Usage](#api-usage)._
 
 **Main flow:**
 1. With a plan open, the student adds as many sessions as they need, each one a Fall–Winter session or a Summer session in a given year.
-2. The student adds a course to a placement: a session and a section (`F`, `S`, or `Y`).
+2. The student adds a course to a placement by dragging course from search bar: a session and a section (`F`, `S`, or `Y`).
 3. The app adds the course and re-checks eligibility for the whole plan (Use Case 8).
 4. The student can also move a course to another placement, remove it, or remove an empty session.
 
