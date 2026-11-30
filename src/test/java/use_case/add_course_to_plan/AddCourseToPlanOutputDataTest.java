@@ -39,16 +39,9 @@ class AddCourseToPlanOutputDataTest {
     }
 
     @Test
-    void rejectsNullMessage() {
+    void rejectsNullPlanAndMessage() {
         assertThrows(NullPointerException.class, () -> new AddCourseToPlanOutputData(planWithFallTerm(), null));
-    }
-
-    @Test
-    void nullPlanIsPreserved() {
-        AddCourseToPlanOutputData data = new AddCourseToPlanOutputData(null, "Plan unavailable.");
-
-        assertEquals(null, data.getPlan());
-        assertEquals("Plan unavailable.", data.getMessage());
+        assertThrows(NullPointerException.class, () -> new AddCourseToPlanOutputData(null, "Course added."));
     }
 
     @Test
@@ -67,17 +60,6 @@ class AddCourseToPlanOutputDataTest {
                 Plan.restore(UUID.randomUUID(), "Test plan", null, List.of(), List.of(AcademicTerm.fall(2026)),
                         List.of(), List.of()), "Course added."));
         assertNotEquals(first, "other");
-    }
-
-    @Test
-    void nullPlanOutputDataHasValueEquality() {
-        AddCourseToPlanOutputData first = new AddCourseToPlanOutputData(null, "Plan unavailable.");
-        AddCourseToPlanOutputData same = new AddCourseToPlanOutputData(null, "Plan unavailable.");
-        AddCourseToPlanOutputData differentMessage = new AddCourseToPlanOutputData(null, "Different message.");
-
-        assertEquals(first, same);
-        assertEquals(first.hashCode(), same.hashCode());
-        assertNotEquals(first, differentMessage);
     }
 
     @Test

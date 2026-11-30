@@ -11,12 +11,12 @@ public final class AddCourseToPlanOutputData {
 
     public AddCourseToPlanOutputData(Plan plan, String message) {
         this.message = Objects.requireNonNull(message, "message");
-        this.plan = plan == null ? null : plan.copy();
+        this.plan = Objects.requireNonNull(plan, "plan").copy();
     }
 
     /** Returns an independent updated plan on success, or {@code null} on failure. */
     public Plan getPlan() {
-        return plan == null ? null : plan.copy();
+        return plan.copy();
     }
 
     public String getMessage() {

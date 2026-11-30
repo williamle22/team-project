@@ -10,15 +10,17 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.Transferable;
+import java.awt.datatransfer.UnsupportedFlavorException;
 import java.io.IOException;
+import java.util.UUID;
 
 /** A single academic-term drop target with its planned courses. */
 public final class TermPanel extends JPanel {
-    public TermPanel(TermRow term, AddCourseToPlanController controller) {
+    public TermPanel(UUID planId, TermRow term, AddCourseToPlanController controller) {
         super(new FlowLayout(FlowLayout.LEFT, 8, 4));
         setBorder(new TitledBorder(term.getLabel()));
 
-        TransferHandler dropHandler = createDropHandler(term, controller);
+        TransferHandler dropHandler = createDropHandler(planId, term, controller);
         setTransferHandler(dropHandler);
         if (term.getCourses().isEmpty()) {
             Dimension courseBoxSize = new CourseBox("", dropHandler).getPreferredSize();
@@ -30,7 +32,7 @@ public final class TermPanel extends JPanel {
         setMaximumSize(new Dimension(Integer.MAX_VALUE, getPreferredSize().height));
     }
 
-    private TransferHandler createDropHandler(TermRow term, AddCourseToPlanController controller) {
+    private TransferHandler createDropHandler(UUID planId, TermRow term, AddCourseToPlanController controller) {
         return new TransferHandler() {
             @Override
             public boolean canImport(TransferSupport support) {
@@ -48,14 +50,14 @@ public final class TermPanel extends JPanel {
                     if (courseCode.isEmpty()) {
                         return false;
                     }
-                    controller.execute(courseCode, term.getYear(), term.getSeason());
+                    controller.execute(planId, courseCode, term.getYear(), term.getSeason());
                     return true;
-                } catch (UnsupportedOperationException | IllegalArgumentException e) {
-                    return false;
-                } catch (java.awt.datatransfer.UnsupportedFlavorException | IOException e) {
+                } catch (UnsupportedOperationException | IllegalArgumentException | UnsupportedFlavorException |
+                         IOException e) {
                     return false;
                 }
             }
         };
     }
+
 }

@@ -7,7 +7,6 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -25,18 +24,13 @@ class AddCourseToPlanInputDataTest {
     }
 
     @Test
-    void rejectsNullPlanIdAndCourseCode() {
+    void rejectsNullFields() {
         assertThrows(NullPointerException.class,
                 () -> new AddCourseToPlanInputData(null, "CSC148H1", AcademicTerm.fall(2026)));
         assertThrows(NullPointerException.class,
                 () -> new AddCourseToPlanInputData(PLAN_ID, null, AcademicTerm.fall(2026)));
-    }
-
-    @Test
-    void allowsMissingTargetTerm() {
-        AddCourseToPlanInputData input = new AddCourseToPlanInputData(PLAN_ID, "CSC148H1", null);
-
-        assertNull(input.getTargetTerm());
+        assertThrows(NullPointerException.class,
+                () -> new AddCourseToPlanInputData(PLAN_ID, "CSC148H1", null));
     }
 
     @Test
@@ -58,11 +52,6 @@ class AddCourseToPlanInputDataTest {
         assertNotEquals(first, differentCourse);
         assertNotEquals(first, "other");
 
-        AddCourseToPlanInputData missingTerm = new AddCourseToPlanInputData(PLAN_ID, "CSC148H1", null);
-        AddCourseToPlanInputData sameMissingTerm = new AddCourseToPlanInputData(PLAN_ID, "CSC148H1", null);
-        assertEquals(missingTerm, sameMissingTerm);
-        assertEquals(missingTerm.hashCode(), sameMissingTerm.hashCode());
-        assertNotEquals(missingTerm, first);
     }
 
     @Test

@@ -4,7 +4,9 @@ import entity.plan.Plan;
 import entity.term.AcademicTerm;
 import use_case.PlanRepository;
 
-import java.time.Year;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.Month;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -13,10 +15,12 @@ import java.util.Optional;
 public final class AddTermToPlanInteractor implements AddTermToPlanInputBoundary {
     private final PlanRepository plans;
     private final AddTermToPlanOutputBoundary presenter;
+    private final Clock clock;
 
-    public AddTermToPlanInteractor(PlanRepository plans, AddTermToPlanOutputBoundary presenter) {
+    public AddTermToPlanInteractor(PlanRepository plans, AddTermToPlanOutputBoundary presenter, Clock clock) {
         this.plans = Objects.requireNonNull(plans, "plans");
         this.presenter = Objects.requireNonNull(presenter, "presenter");
+        this.clock = Objects.requireNonNull(clock, "clock");
     }
 
     @Override
@@ -41,9 +45,13 @@ public final class AddTermToPlanInteractor implements AddTermToPlanInputBoundary
         presenter.prepareSuccessView(new AddTermToPlanOutputData(plan, "Added " + term + " to your plan."));
     }
 
-    private static AcademicTerm nextTerm(List<AcademicTerm> terms) {
+    private AcademicTerm nextTerm(List<AcademicTerm> terms) {
         if (terms.isEmpty()) {
-            return AcademicTerm.fall(Year.now().getValue());
+            LocalDate today = LocalDate.now(clock);
+            int fallYear = today.getMonth().compareTo(Month.SEPTEMBER) < 0
+                    ? today.getYear() - 1
+                    : today.getYear();
+            return AcademicTerm.fall(fallYear);
         }
 
         return terms.get(terms.size() - 1).next();

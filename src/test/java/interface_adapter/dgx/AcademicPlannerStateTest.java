@@ -21,7 +21,7 @@ class AcademicPlannerStateTest {
     void copiesTermListAndCourseRows() {
         AcademicPlannerState.CourseRow course = new AcademicPlannerState.CourseRow("CSC148H1");
         List<AcademicPlannerState.CourseRow> courses = new ArrayList<>(List.of(course));
-        AcademicPlannerState.TermRow term = new AcademicPlannerState.TermRow(2027, "Summer", courses);
+        AcademicPlannerState.TermRow term = new AcademicPlannerState.TermRow("Summer 2027", 2027, "Summer", courses);
         List<AcademicPlannerState.TermRow> terms = new ArrayList<>(List.of(term));
         AcademicPlannerState state = new AcademicPlannerState(terms, "Added course.");
         courses.clear();
@@ -35,11 +35,13 @@ class AcademicPlannerStateTest {
     }
 
     @Test
-    void termRowBuildsLabelAndCourseRowExposesCode() {
-        AcademicPlannerState.TermRow term = new AcademicPlannerState.TermRow(2027, "Summer",
+    void termRowStoresLabelAndCourseRowExposesCode() {
+        AcademicPlannerState.TermRow term = new AcademicPlannerState.TermRow("Summer 2027", 2027, "Summer",
                 List.of(new AcademicPlannerState.CourseRow("CSC148H1")));
 
         assertEquals("Summer 2027", term.getLabel());
+        assertEquals(2027, term.getYear());
+        assertEquals("Summer", term.getSeason());
         assertEquals("CSC148H1", term.getCourses().get(0).getCode());
     }
 
@@ -47,8 +49,12 @@ class AcademicPlannerStateTest {
     void rejectsNullRequiredValues() {
         assertThrows(NullPointerException.class, () -> new AcademicPlannerState(null, ""));
         assertThrows(NullPointerException.class, () -> new AcademicPlannerState(List.of(), null));
-        assertThrows(NullPointerException.class, () -> new AcademicPlannerState.TermRow(2027, null, List.of()));
-        assertThrows(NullPointerException.class, () -> new AcademicPlannerState.TermRow(2027, "Summer", null));
+        assertThrows(NullPointerException.class,
+                () -> new AcademicPlannerState.TermRow(null, 2027, "Summer", List.of()));
+        assertThrows(NullPointerException.class,
+                () -> new AcademicPlannerState.TermRow("Summer 2027", 2027, null, List.of()));
+        assertThrows(NullPointerException.class,
+                () -> new AcademicPlannerState.TermRow("Summer 2027", 2027, "Summer", null));
         assertThrows(NullPointerException.class, () -> new AcademicPlannerState.CourseRow(null));
     }
 }

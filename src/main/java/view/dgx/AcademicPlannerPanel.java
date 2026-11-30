@@ -12,23 +12,26 @@ import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.util.UUID;
 
 /** Displays plan terms and accepts dragged course codes on each term. */
 public class AcademicPlannerPanel extends JPanel implements PropertyChangeListener {
     private final AddCourseToPlanController controller;
+    private final UUID planId;
     private final JLabel message = new JLabel(" ");
     private final JPanel termsPanel = new JPanel();
 
-    public AcademicPlannerPanel(AcademicPlannerViewModel viewModel, AddCourseToPlanController controller,
+    public AcademicPlannerPanel(UUID planId, AcademicPlannerViewModel viewModel, AddCourseToPlanController controller,
                                 AddTermToPlanController addTermController) {
         super(new BorderLayout(8, 8));
+        this.planId = planId;
         this.controller = controller;
 
         JPanel header = new JPanel(new BorderLayout());
         JPanel titleRow = new JPanel(new BorderLayout());
         titleRow.add(new JLabel("Academic Planner"), BorderLayout.WEST);
         JButton addTermButton = new JButton("Add Term");
-        addTermButton.addActionListener(e -> addTermController.execute());
+        addTermButton.addActionListener(e -> addTermController.execute(planId));
         titleRow.add(addTermButton, BorderLayout.EAST);
         header.add(titleRow, BorderLayout.NORTH);
         header.add(message, BorderLayout.SOUTH);
@@ -55,7 +58,7 @@ public class AcademicPlannerPanel extends JPanel implements PropertyChangeListen
         message.setText(state.getMessage().isEmpty() ? " " : state.getMessage());
         termsPanel.removeAll();
         for (TermRow term : state.getTerms()) {
-            termsPanel.add(new TermPanel(term, controller));
+            termsPanel.add(new TermPanel(planId, term, controller));
             termsPanel.add(Box.createRigidArea(new Dimension(0, 8)));
         }
         if (state.getTerms().isEmpty()) {

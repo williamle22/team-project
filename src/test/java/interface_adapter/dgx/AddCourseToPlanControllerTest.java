@@ -16,11 +16,11 @@ class AddCourseToPlanControllerTest {
     private static final UUID PLAN_ID = UUID.randomUUID();
 
     private final List<AddCourseToPlanInputData> inputs = new ArrayList<>();
-    private final AddCourseToPlanController controller = new AddCourseToPlanController(PLAN_ID, inputs::add);
+    private final AddCourseToPlanController controller = new AddCourseToPlanController(inputs::add);
 
     @Test
-    void convertsDropValuesToInputData() {
-        controller.execute("CSC148H1", 2027, "summer");
+    void sendsPlanCourseAndTermToInteractor() {
+        controller.execute(PLAN_ID, "CSC148H1", 2027, Season.SUMMER.name());
 
         assertEquals(List.of(new AddCourseToPlanInputData(PLAN_ID, "CSC148H1",
                 new AcademicTerm(Season.SUMMER, 2027))), inputs);
@@ -28,7 +28,8 @@ class AddCourseToPlanControllerTest {
 
     @Test
     void unknownSeasonDoesNotDispatchInput() {
-        assertThrows(IllegalArgumentException.class, () -> controller.execute("CSC148H1", 2027, "spring"));
+        assertThrows(IllegalArgumentException.class,
+                () -> controller.execute(PLAN_ID, "CSC148H1", 2027, "spring"));
         assertEquals(List.of(), inputs);
     }
 }

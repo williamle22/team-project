@@ -11,16 +11,14 @@ import java.util.UUID;
 
 /** Translates a dropped course and term target into an add-course request. */
 public final class AddCourseToPlanController {
-    private final UUID planId;
     private final AddCourseToPlanInputBoundary interactor;
 
-    public AddCourseToPlanController(UUID planId, AddCourseToPlanInputBoundary interactor) {
-        this.planId = Objects.requireNonNull(planId, "planId");
+    public AddCourseToPlanController(AddCourseToPlanInputBoundary interactor) {
         this.interactor = Objects.requireNonNull(interactor, "interactor");
     }
 
-    public void execute(String courseCode, int year, String season) {
-        Season targetSeason = Season.valueOf(season.toUpperCase(Locale.ROOT));
+    public void execute(UUID planId, String courseCode, int year, String season) {
+        Season targetSeason = Season.valueOf(season);
         interactor.execute(new AddCourseToPlanInputData(planId, courseCode, new AcademicTerm(targetSeason, year)));
     }
 }

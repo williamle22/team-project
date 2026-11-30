@@ -54,7 +54,7 @@ public final class AddCourseToPlanInteractor implements AddCourseToPlanInputBoun
         try {
             plan.addCourse(catalogCourse.get().getCode(), placement);
         } catch (IllegalArgumentException e) {
-            presenter.prepareFailView("Failed to add course " + courseCode + " to plan.");
+            presenter.prepareFailView("Couldn't add " + courseCode + ": " + e.getMessage());
             return;
         }
 
@@ -64,6 +64,9 @@ public final class AddCourseToPlanInteractor implements AddCourseToPlanInputBoun
     }
 
     private static Placement placementFor(Course course, AcademicTerm targetTerm) {
+        // NOTE: currently all summer courses are automatically placed into the same section due to how I (Jonathan)
+        // chose to display summer courses for now
+        // TODO: figure out how we want to display summer courses
         if (targetTerm.getSeason() == Season.SUMMER) {
             return Placement.summer(targetTerm.getYear(), Section.F);
         }

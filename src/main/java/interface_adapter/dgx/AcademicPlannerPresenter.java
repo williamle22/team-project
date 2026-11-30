@@ -12,6 +12,7 @@ import use_case.add_term_to_plan.AddTermToPlanOutputBoundary;
 import use_case.add_term_to_plan.AddTermToPlanOutputData;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
@@ -23,14 +24,17 @@ public final class AcademicPlannerPresenter implements AddCourseToPlanOutputBoun
         this.viewModel = Objects.requireNonNull(viewModel, "viewModel");
     }
 
+    // TODO: allow user to do some sorting here eventually
     public void presentPlan(Plan plan, String message) {
         List<TermRow> rows = new ArrayList<>();
-        for (AcademicTerm term : plan.getReversedTerms()) {
+        List<AcademicTerm> reversedTerms = new ArrayList<>(plan.getTerms());
+        Collections.reverse(reversedTerms);
+        for (AcademicTerm term : reversedTerms) {
             List<CourseRow> courses = new ArrayList<>();
             for (PlannedCourse course : plan.coursesIn(term)) {
                 courses.add(new CourseRow(course.getCode()));
             }
-            rows.add(new TermRow(term.getYear(), titleCase(term.getSeason()), courses));
+            rows.add(new TermRow(term.toString(), term.getYear(), term.getSeason().name(), courses));
         }
         viewModel.setState(new AcademicPlannerState(rows, message));
         viewModel.firePropertyChanged();
@@ -54,10 +58,5 @@ public final class AcademicPlannerPresenter implements AddCourseToPlanOutputBoun
         AcademicPlannerState current = viewModel.getState();
         viewModel.setState(new AcademicPlannerState(current.getTerms(), message));
         viewModel.firePropertyChanged();
-    }
-
-    private static String titleCase(Season season) {
-        String lower = season.name().toLowerCase();
-        return Character.toUpperCase(lower.charAt(0)) + lower.substring(1);
     }
 }

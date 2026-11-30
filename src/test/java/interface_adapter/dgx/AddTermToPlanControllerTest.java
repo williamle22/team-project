@@ -16,8 +16,8 @@ class AddTermToPlanControllerTest {
     private final AddTermToPlanController controller = new AddTermToPlanController(PLAN_ID, inputs::add);
 
     @Test
-    void sendsInputForBoundPlan() {
-        controller.execute();
+    void sendsInputForPlanIdArgument() {
+        controller.execute(PLAN_ID);
 
         assertEquals(List.of(new AddTermToPlanInputData(PLAN_ID)), inputs);
     }

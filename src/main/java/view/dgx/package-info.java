@@ -1,2 +1,2 @@
-/** Swing panels for course search, academic planning, and program details. */
+/** Swing panels for academic planning, and program details. */
 package view.dgx;

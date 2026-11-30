@@ -30,6 +30,7 @@ import view.SearchPanel;
 
 import javax.swing.*;
 import java.awt.*;
+import java.time.Clock;
 
 /**
  * Builds the main window. Each {@code add} method connects one use case and its view. Pass {@code catalog} to every use
@@ -81,17 +82,17 @@ public final class AppBuilder {
         Plan plan = TemporaryPlanStub.createAndSave(plans);
 
         AcademicPlannerPresenter plannerPresenter = new AcademicPlannerPresenter(academicPlannerViewModel);
-        plannerPresenter.presentPlan(plan, "Drag a course result into a term to add it to your plan.");
         AddCourseToPlanInputBoundary addCourseInteractor = new AddCourseToPlanInteractor(
                 plans, catalog, plannerPresenter);
         AddCourseToPlanController addCourseController =
-                new AddCourseToPlanController(plan.getId(), addCourseInteractor);
-        AddTermToPlanInputBoundary addTermInteractor = new AddTermToPlanInteractor(plans, plannerPresenter);
+                new AddCourseToPlanController(addCourseInteractor);
+        AddTermToPlanInputBoundary addTermInteractor =
+                new AddTermToPlanInteractor(plans, plannerPresenter, Clock.systemDefaultZone());
         AddTermToPlanController addTermController = new AddTermToPlanController(plan.getId(), addTermInteractor);
 
         DgxPane dgxPane = new DgxPane(
             searchPanel,
-            new AcademicPlannerPanel(academicPlannerViewModel, addCourseController, addTermController)
+            new AcademicPlannerPanel(plan.getId(), academicPlannerViewModel, addCourseController, addTermController)
         );
 
         root.add(dgxPane, BorderLayout.CENTER);

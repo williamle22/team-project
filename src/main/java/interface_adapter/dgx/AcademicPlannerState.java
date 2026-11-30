@@ -27,11 +27,13 @@ public final class AcademicPlannerState {
 
     /** One visible academic-term destination in the planner. */
     public static final class TermRow {
+        private final String label;
         private final int year;
         private final String season;
         private final List<CourseRow> courses;
 
-        public TermRow(int year, String season, List<CourseRow> courses) {
+        public TermRow(String label, int year, String season, List<CourseRow> courses) {
+            this.label = Objects.requireNonNull(label, "label");
             this.year = year;
             this.season = Objects.requireNonNull(season, "season");
             this.courses = List.copyOf(Objects.requireNonNull(courses, "courses"));
@@ -49,9 +51,7 @@ public final class AcademicPlannerState {
             return courses;
         }
 
-        public String getLabel() {
-            return season + " " + year;
-        }
+        public String getLabel() { return label;}
     }
 
     /** The planner only needs the course code to render a planned-course row. */

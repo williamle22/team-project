@@ -7,7 +7,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import use_case.PlanRepository;
 
-import java.time.Year;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -21,23 +23,36 @@ class AddTermToPlanInteractorTest {
     private PlanRepository plans;
     private RecordingPresenter presenter;
     private AddTermToPlanInteractor interactor;
+    private Clock clock;
 
     @BeforeEach
     void setUp() {
         plans = new InMemoryPlanRepository();
         presenter = new RecordingPresenter();
-        interactor = new AddTermToPlanInteractor(plans, presenter);
+        clock = Clock.fixed(Instant.parse("2027-06-15T12:00:00Z"), ZoneOffset.UTC);
+        interactor = new AddTermToPlanInteractor(plans, presenter, clock);
     }
 
     @Test
-    void addsFallOfCurrentYearToEmptyPlan() {
+    void addsFallOfAcademicYearInProgressToEmptyPlan() {
         savePlan();
 
         interactor.execute(new AddTermToPlanInputData(PLAN_ID));
 
         assertEquals(List.of("success"), presenter.calls);
-        assertEquals(List.of(AcademicTerm.fall(Year.now().getValue())), storedPlan().getTerms());
-        assertEquals("Added Fall " + Year.now().getValue() + " to your plan.", presenter.data.getMessage());
+        assertEquals(List.of(AcademicTerm.fall(2026)), storedPlan().getTerms());
+        assertEquals("Added Fall 2026 to your plan.", presenter.data.getMessage());
+    }
+
+    @Test
+    void emptyPlanStartsNewAcademicYearInSeptember() {
+        clock = Clock.fixed(Instant.parse("2027-09-01T12:00:00Z"), ZoneOffset.UTC);
+        interactor = new AddTermToPlanInteractor(plans, presenter, clock);
+        savePlan();
+
+        interactor.execute(new AddTermToPlanInputData(PLAN_ID));
+
+        assertEquals(List.of(AcademicTerm.fall(2027)), storedPlan().getTerms());
     }
 
     @Test
@@ -81,8 +96,9 @@ class AddTermToPlanInteractorTest {
 
     @Test
     void rejectsNullDependenciesAndInput() {
-        assertThrows(NullPointerException.class, () -> new AddTermToPlanInteractor(null, presenter));
-        assertThrows(NullPointerException.class, () -> new AddTermToPlanInteractor(plans, null));
+        assertThrows(NullPointerException.class, () -> new AddTermToPlanInteractor(null, presenter, clock));
+        assertThrows(NullPointerException.class, () -> new AddTermToPlanInteractor(plans, null, clock));
+        assertThrows(NullPointerException.class, () -> new AddTermToPlanInteractor(plans, presenter, null));
         assertThrows(NullPointerException.class, () -> interactor.execute(null));
     }
 

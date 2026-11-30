@@ -91,14 +91,6 @@ class AddCourseToPlanInteractorTest {
     }
 
     @Test
-    void missingTargetTermReportsFailure() {
-        interactor.execute(new AddCourseToPlanInputData(PLAN_ID, "CSC148H1", null));
-
-        assertEquals(List.of("fail"), presenter.calls);
-        assertEquals("A target academic term is required.", presenter.failMessage);
-    }
-
-    @Test
     void missingCourseReportsFailure() {
         planWith(AcademicTerm.fall(2026));
 
@@ -116,7 +108,7 @@ class AddCourseToPlanInteractorTest {
         interactor.execute(new AddCourseToPlanInputData(PLAN_ID, "CSC148H1", AcademicTerm.winter(2027)));
 
         assertEquals(List.of("fail"), presenter.calls);
-        assertEquals("Failed to add course CSC148H1 to plan.", presenter.failMessage);
+        assertEquals("Couldn't add CSC148H1: Winter 2027 isn't in this plan", presenter.failMessage);
         assertEquals(0, plans.findPlan(PLAN_ID).orElseThrow().getCourses().size());
     }
 
