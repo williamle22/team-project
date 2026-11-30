@@ -10,11 +10,16 @@ import interface_adapter.search_courses.SearchCoursesViewModel;
 import interface_adapter.sync_catalog.SyncCatalogController;
 import interface_adapter.sync_catalog.SyncCatalogPresenter;
 import interface_adapter.sync_catalog.SyncCatalogViewModel;
+import interface_adapter.view_course_details.ViewCourseDetailsController;
+import interface_adapter.view_course_details.ViewCourseDetailsPresenter;
+import interface_adapter.view_course_details.ViewCourseDetailsViewModel;
+import use_case.view_course_details.ViewCourseDetailsInteractor;
 import use_case.search_courses.SearchCoursesInteractor;
 import use_case.sync_catalog.SyncCatalogInputBoundary;
 import use_case.sync_catalog.SyncCatalogInteractor;
 import view.CatalogStatusBar;
 import view.SearchPanel;
+import view.CourseDetailsPanel;
 
 import javax.swing.*;
 import java.awt.*;
@@ -31,6 +36,10 @@ public final class AppBuilder {
     private final SyncCatalogViewModel syncCatalogViewModel = new SyncCatalogViewModel();
 
     private SyncCatalogController syncCatalogController;
+
+    private SearchPanel searchPanel;
+    private ViewCourseDetailsController courseDetailsController;
+    private CourseDetailsPanel courseDetailsPanel;
 
     public AppBuilder addCatalogSync() {
         SyncCatalogPresenter presenter = new SyncCatalogPresenter(syncCatalogViewModel);
@@ -52,6 +61,7 @@ public final class AppBuilder {
         SearchCoursesInteractor interactor = new SearchCoursesInteractor(catalog, presenter);
         SearchCoursesController controller = new SearchCoursesController(interactor);
         SearchPanel panel = new SearchPanel(viewModel, controller);
+        searchPanel = panel;
 
         syncCatalogViewModel.addPropertyChangeListener(e -> {
             if (!syncCatalogViewModel.getState().isLoading()) {
@@ -61,6 +71,19 @@ public final class AppBuilder {
 
         root.add(panel, BorderLayout.WEST);
 
+        return this;
+    }
+
+    /** Connects Use Case 3, selecting a search result shows that course's details.*/
+    public AppBuilder addCourseDetails() {
+        ViewCourseDetailsViewModel viewModel = new ViewCourseDetailsViewModel();
+        courseDetailsController = new ViewCourseDetailsController(
+                new ViewCourseDetailsInteractor(catalog, new ViewCourseDetailsPresenter(viewModel)));
+        courseDetailsPanel = new CourseDetailsPanel(viewModel);
+
+        searchPanel.setOnCourseSelected(code -> courseDetailsController.execute(code));
+
+        root.add(courseDetailsPanel, BorderLayout.EAST);
         return this;
     }
 
