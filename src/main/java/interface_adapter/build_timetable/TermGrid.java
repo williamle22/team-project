@@ -3,6 +3,7 @@ package interface_adapter.build_timetable;
 import java.util.List;
 import java.util.Objects;
 
+/** One tab of the timetable: a term's label, such as {@code Fall 2026}, and its blocks. */
 public final class TermGrid {
     private final String label;
     private final List<GridBlock> blocks;

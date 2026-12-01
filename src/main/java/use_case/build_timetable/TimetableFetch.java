@@ -8,6 +8,10 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
+/**
+ * The offerings fetched for a set of course codes. {@link #offeringsFor} returns an empty list for a course that isn't
+ * offered or couldn't load, and {@code failedCodes} holds the codes that couldn't load.
+ */
 public final class TimetableFetch {
     private final Map<String, List<CourseOffering>> offerings;
     private final Set<String> failedCodes;

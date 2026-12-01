@@ -4,7 +4,8 @@ import java.util.List;
 import java.util.Objects;
 
 // TODO: EASI fields not yet used:
-//    - Sections: deliveryModes (INPER, SYNC, ASYNC), currentEnrolment, maxEnrolment, currentWaitlist, notes, enrolmentControls
+//    - Sections: deliveryModes (INPER, SYNC, ASYNC), currentEnrolment, maxEnrolment, currentWaitlist, notes,
+//      enrolmentControls
 //    - Meeting Times: repetition
 
 /** One section of a course offering, such as {@code LEC0101}. */

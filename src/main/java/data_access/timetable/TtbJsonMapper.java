@@ -19,7 +19,18 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
+/**
+ * Converts Timetable Builder responses into {@link CourseOffering}s, and drops cancelled sections. A session code is
+ * the year and a season digit: 9 for Fall, 1 for Winter, and 5 for Summer, so {@code 20269} is Fall 2026.
+ */
 public final class TtbJsonMapper {
+    /**
+     * Returns the offerings in a response body, or an empty list if EASI reports no matching course (status
+     * {@code 4404}).
+     *
+     * @throws IllegalArgumentException if EASI reports any other error, or a session code has an unknown season digit
+     * @throws org.json.JSONException if the body isn't in the expected format
+     */
     public List<CourseOffering> parse(String responseBody) {
         JSONObject body = new JSONObject(responseBody);
 

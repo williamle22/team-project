@@ -4,6 +4,10 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
+/**
+ * A plan's timetable. {@code terms} has an entry for each term that the loaded courses cover. {@code courses} holds the
+ * loaded courses in plan order, and {@code warnings} doesn't include the overlap sentences in {@code terms}.
+ */
 public final class BuildTimetableOutputData {
     private final UUID planId;
     private final List<TermTimetable> terms;

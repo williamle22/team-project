@@ -37,6 +37,7 @@ Our version improves on the original in a number of ways:
 | 5 | As a user, I want to be able to import and export my course plans. | William |
 | 6 | As a user, I want to be able to see whether or not I am eligible to take a given course in a given semester. | Kameel |
 | 7 | As a user, I want to be able to record my achieved grade for a given course and see my CGPA automatically calculated. | William |
+| 9 | As a user, I want to be able to see my timetable for the current academic year and choose my lecture, tutorial, and practical sections. | Kameel |
 
 ---
 
@@ -158,6 +159,25 @@ _The data source is still to be decided; see [API Usage](#api-usage)._
 - The student enters an invalid grade: the app rejects it with a message.
 - The course was taken Credit/No Credit: it counts toward credits but not toward the CGPA.
 
+### Use Case 11: Build Timetable (User Story 9)
+**Actor:** Student
+
+**Main flow:**
+1. With a plan open, the student opens the timetable.
+2. The app finds the plan's courses in the current academic year, and fetches their sections and meeting times from the Timetable Builder.
+3. The app shows a weekly grid for each term with the sections the student chose. It flags overlapping meetings, and any lecture, tutorial, or practical that still needs a section. The student can click a meeting to open its building on the campus map.
+4. The student picks a section for one of a course's activities, for example `TUT0201` for the CSC148H1 tutorial.
+5. The app saves the choice to the plan and redraws the timetable.
+
+**Alternative flows:**
+- The plan has no courses in the current academic year: the app says so.
+- The app can't reach the Timetable Builder, or can't load a course: it shows the courses it loaded and lists the ones it couldn't.
+- A course isn't offered in the section it's placed in: the app leaves it off the grid and says so.
+- A chosen section is no longer offered: the app flags it so the student can choose another.
+- The student clears a choice: the app removes it and flags that activity as needing a section again.
+
+**Known limitation:** The app doesn't support Summer timetables. The Summer session code is unconfirmed, and the app flags a Summer F course and a Summer S course that meet at the same time as overlapping.
+
 ---
 
 ## Minimal Viable Product (MVP)
@@ -265,7 +285,9 @@ _The data source is still to be decided; see [API Usage](#api-usage)._
 - Variables: `code`, `type` (`LEC`, `TUT`, `PRA`), `meetings`, `instructors`
 
 **`MeetingTime`**: one weekly meeting in one term.
-- Variables: `term`, `day`, `start`, `end`, `location`
+- Variables: `term`, `day`, `start`, `end`, `location` (a `Location`)
+
+**`Location`**: where a meeting takes place: a building and room, like `BA 1130`, and a link to the building on the UofT campus map.
 
 **`TimetableChoice`**: the section the student chose for each activity type, like `LEC0101` and `TUT0201`.
 
@@ -290,7 +312,7 @@ _The data source is still to be decided; see [API Usage](#api-usage)._
 
 **How it's used:**
 - dgx-backend calls it daily to record which sections (`F`, `S`, `Y`) each course is offered in this year. The app uses those to mark a course Not Met when it's placed in a term it isn't offered in (Use Case 8).
-- The app will call it directly to get each course's lecture, tutorial, and practical sections and meeting times for the timetable (*no use case yet*; see Use Cases).
+- The app calls it directly to get each course's lecture, tutorial, and practical sections and meeting times for the timetable (Use Case 11).
 
 ### Course evaluations
 

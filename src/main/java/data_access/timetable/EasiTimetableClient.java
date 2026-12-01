@@ -18,6 +18,12 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
+/**
+ * A {@link TimetableSource} that sends {@code GET /getCoursesByCodeAndSectionCode/<code>} to the Timetable Builder, for
+ * all codes in parallel. A {@code 404} response means the course has no offerings. Any other status, a response that
+ * takes over 15 seconds, or a malformed body marks the code as failed. The client caches each course's offerings until
+ * the app closes, so share one client.
+ */
 public final class EasiTimetableClient implements TimetableSource {
     private static final String ENDPOINT = "/getCoursesByCodeAndSectionCode/";
 
@@ -26,6 +32,7 @@ public final class EasiTimetableClient implements TimetableSource {
     private final HttpClient client = HttpClient.newHttpClient();
     private final Map<String, List<CourseOffering>> cache = new HashMap<>();
 
+    /** {@code baseUrl} is the Timetable Builder's URL, such as {@code https://api.easi.utoronto.ca/ttb}. */
     public EasiTimetableClient(String baseUrl, TtbJsonMapper mapper) {
         this.baseUrl = baseUrl;
         this.mapper = mapper;

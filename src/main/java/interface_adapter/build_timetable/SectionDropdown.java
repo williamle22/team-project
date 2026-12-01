@@ -4,6 +4,11 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
+/**
+ * The section picker for one activity type of one planned course. {@code items} starts with a row that clears the
+ * choice. {@code selected} is the index of the chosen row, or 0 if the plan has no choice or the chosen section is no
+ * longer offered.
+ */
 public final class SectionDropdown {
     private final UUID plannedCourseId;
     private final String courseCode;
@@ -11,6 +16,7 @@ public final class SectionDropdown {
     private final List<SectionItem> items;
     private final int selected;
 
+    /** @throws IllegalArgumentException if {@code selected} isn't an index of {@code items} */
     public SectionDropdown(UUID plannedCourseId, String courseCode, String activityType, List<SectionItem> items,
                            int selected) {
         this.plannedCourseId = Objects.requireNonNull(plannedCourseId, "plannedCourseId");

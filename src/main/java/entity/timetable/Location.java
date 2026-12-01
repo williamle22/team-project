@@ -3,6 +3,10 @@ package entity.timetable;
 import java.util.Objects;
 import java.util.Optional;
 
+/**
+ * Where a meeting takes place: a building code and room, such as {@code BA 1130}, and a link to the building on the
+ * campus map, if EASI gives one.
+ */
 public final class Location {
     private final String name;
     private final String mapUrl;

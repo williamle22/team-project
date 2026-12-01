@@ -15,6 +15,10 @@ import java.beans.PropertyChangeListener;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * Shows a plan's timetable: its warnings, a tab with a week grid for each term, and a section dropdown for each course
+ * activity. Choosing a section saves it and rebuilds the timetable.
+ */
 public final class TimetableView extends JPanel implements PropertyChangeListener {
     private final BuildTimetableController controller;
     private final WarningList warnings = new WarningList();
@@ -52,6 +56,10 @@ public final class TimetableView extends JPanel implements PropertyChangeListene
         redraw(viewModel.getState());
     }
 
+    /**
+     * Builds and shows the timetable for plan {@code planId}. Call it each time the view is shown, so it picks up
+     * changes to the plan.
+     */
     public void open(UUID planId) {
         this.planId = planId;
         controller.open(planId);

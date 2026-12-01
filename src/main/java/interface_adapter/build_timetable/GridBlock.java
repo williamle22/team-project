@@ -3,6 +3,10 @@ package interface_adapter.build_timetable;
 import java.util.Objects;
 import java.util.Optional;
 
+/**
+ * One meeting on a week grid. {@code day} runs from 0 for Monday to 6 for Sunday, and times are minutes after midnight.
+ * {@code colour} is an index into the view's palette, and is the same for every block of a course.
+ */
 public final class GridBlock {
     private final int day;
     private final int startMinute;

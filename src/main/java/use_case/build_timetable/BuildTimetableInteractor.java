@@ -26,6 +26,11 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+/**
+ * Use Case 11: builds a timetable for the plan's courses in the current academic year, with sections from a
+ * {@link TimetableSource}. Warnings flag courses that couldn't load, courses that aren't offered in their placement,
+ * and activities whose section is missing or no longer offered. Each term lists the meetings that overlap.
+ */
 public final class BuildTimetableInteractor implements BuildTimetableInputBoundary {
     private final PlanRepository plans;
     private final TimetableSource source;

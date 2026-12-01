@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
+/** One course in the timetable, with its section options for each activity type. */
 public final class CourseSections {
     private final UUID plannedCourseId;
     private final String code;

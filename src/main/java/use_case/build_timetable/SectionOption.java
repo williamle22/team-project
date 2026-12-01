@@ -3,6 +3,10 @@ package use_case.build_timetable;
 import java.util.List;
 import java.util.Objects;
 
+/**
+ * One section the student can choose, such as {@code LEC0101}, with its weekly meetings. A section with no meetings is
+ * asynchronous.
+ */
 public final class SectionOption {
     private final String code;
     private final List<MeetingBlock> meetings;

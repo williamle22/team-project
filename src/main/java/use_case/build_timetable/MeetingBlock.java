@@ -5,6 +5,10 @@ import java.time.LocalTime;
 import java.util.Objects;
 import java.util.Optional;
 
+/**
+ * One weekly meeting, ready for display. {@code activityType} is a value such as {@code LEC}, and {@code conflicting}
+ * is true if the meeting overlaps another chosen meeting in the same term.
+ */
 public final class MeetingBlock {
     private final String courseCode;
     private final String activityCode;

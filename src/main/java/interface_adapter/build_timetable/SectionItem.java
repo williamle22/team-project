@@ -3,6 +3,10 @@ package interface_adapter.build_timetable;
 import java.util.Objects;
 import java.util.Optional;
 
+/**
+ * One row of a section dropdown. Its code is empty for the "Choose a ..." row, which clears the choice.
+ * {@link #toString()} returns the label, so a {@code JComboBox} can show it.
+ */
 public final class SectionItem {
     private final String code;
     private final String label;

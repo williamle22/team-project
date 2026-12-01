@@ -4,6 +4,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
+/** The plan to build a timetable for, and optionally a section choice to save first. */
 public final class BuildTimetableInputData {
     private final UUID planId;
     private final UUID plannedCourseId;
@@ -17,10 +18,15 @@ public final class BuildTimetableInputData {
         this.activityCode = activityCode;
     }
 
+    /** Returns input that builds the timetable for plan {@code planId} without changing the plan. */
     public static BuildTimetableInputData show(UUID planId) {
         return new BuildTimetableInputData(planId, null, null, null);
     }
 
+    /**
+     * Returns input that sets the {@code activityType} section of planned course {@code plannedCourseId} to
+     * {@code activityCode}, then builds the timetable. A {@code null} {@code activityCode} clears the choice.
+     */
     public static BuildTimetableInputData choose(UUID planId, UUID plannedCourseId, String activityType,
                                                  String activityCode) {
         return new BuildTimetableInputData(planId, Objects.requireNonNull(plannedCourseId, "plannedCourseId"),

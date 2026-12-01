@@ -4,6 +4,10 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
+/**
+ * The sections a course offers for one activity type, such as {@code LEC}, and the one the plan chose. {@code chosen}
+ * is empty if the plan has no choice, and it can name a section that's no longer offered.
+ */
 public final class ActivityChoice {
     private final String activityType;
     private final List<SectionOption> options;

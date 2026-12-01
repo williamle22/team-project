@@ -4,6 +4,10 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
+/**
+ * What the timetable view shows for one plan. If {@code message} isn't empty, the view shows it in place of the grids.
+ * {@code warnings} includes the overlap sentences.
+ */
 public final class TimetableState {
     private UUID planId;
     private boolean loading;

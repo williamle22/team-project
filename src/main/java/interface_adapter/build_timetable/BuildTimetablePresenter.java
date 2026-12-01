@@ -16,6 +16,10 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+/**
+ * Turns Use Case 11's results into week grids, section dropdowns, and warnings. Each course code gets its own colour,
+ * and the overlap sentences come after the other warnings.
+ */
 public final class BuildTimetablePresenter implements BuildTimetableOutputBoundary {
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("H:mm");
     private static final String DOT = " \u00b7 ";

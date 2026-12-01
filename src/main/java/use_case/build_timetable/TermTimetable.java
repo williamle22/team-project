@@ -3,6 +3,10 @@ package use_case.build_timetable;
 import java.util.List;
 import java.util.Objects;
 
+/**
+ * One term's chosen meetings, and a sentence for each pair that overlaps, such as "CSC110Y1 LEC0101 and CHM135H1
+ * LEC0201 overlap on Monday at 11:00".
+ */
 public final class TermTimetable {
     private final String termLabel;
     private final List<MeetingBlock> meetings;
