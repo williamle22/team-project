@@ -28,6 +28,7 @@ class AddTermToPlanInputDataTest {
     void equalityAndStringIncludeTerm() {
         AddTermToPlanInputData input = new AddTermToPlanInputData(PLAN_ID, Season.SUMMER, 2027);
         AddTermToPlanInputData same = new AddTermToPlanInputData(PLAN_ID, Season.SUMMER, 2027);
+        assertEquals(input, input);
         assertEquals(input, same);
         assertEquals(input.hashCode(), same.hashCode());
         assertNotEquals(input, null);
