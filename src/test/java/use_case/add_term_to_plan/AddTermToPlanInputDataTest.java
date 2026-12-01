@@ -27,8 +27,14 @@ class AddTermToPlanInputDataTest {
     @Test
     void equalityAndStringIncludeTerm() {
         AddTermToPlanInputData input = new AddTermToPlanInputData(PLAN_ID, Season.SUMMER, 2027);
-        assertEquals(input, new AddTermToPlanInputData(PLAN_ID, Season.SUMMER, 2027));
+        AddTermToPlanInputData same = new AddTermToPlanInputData(PLAN_ID, Season.SUMMER, 2027);
+        assertEquals(input, same);
+        assertEquals(input.hashCode(), same.hashCode());
+        assertNotEquals(input, null);
+        assertNotEquals(input, "not an input");
+        assertNotEquals(input, new AddTermToPlanInputData(UUID.randomUUID(), Season.SUMMER, 2027));
         assertNotEquals(input, new AddTermToPlanInputData(PLAN_ID, Season.FALL, 2027));
-        assertTrue(input.toString().contains("Summer 2027"));
+        assertNotEquals(input, new AddTermToPlanInputData(PLAN_ID, Season.SUMMER, 2028));
+        assertTrue(input.toString().contains("SUMMER 2027"));
     }
 }

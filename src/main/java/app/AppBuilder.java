@@ -100,11 +100,10 @@ public final class AppBuilder {
                 new AddTermToPlanInteractor(plans, plannerPresenter);
         AddTermToPlanController addTermController = new AddTermToPlanController(addTermInteractor);
 
-        DgxPane dgxPane = new DgxPane(
-            searchPanel,
-            new AcademicPlannerPanel(plan.getId(), academicPlannerViewModel, addCourseController, addTermController)
+        return new DgxPane(
+                searchPanel,
+                new AcademicPlannerPanel(plan.getId(), academicPlannerViewModel, addCourseController, addTermController)
         );
-        return dgxPane;
     }
 
     /** Returns the main window. The caller makes it visible. */

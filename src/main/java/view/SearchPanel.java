@@ -11,6 +11,7 @@ import javax.swing.*;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import java.awt.*;
+import java.awt.datatransfer.Transferable;
 import java.awt.event.ActionEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -81,7 +82,7 @@ public final class SearchPanel extends JPanel implements PropertyChangeListener 
         list.setDragEnabled(true);
         list.setTransferHandler(new TransferHandler() {
             @Override
-            protected java.awt.datatransfer.Transferable createTransferable(JComponent component) {
+            protected Transferable createTransferable(JComponent component) {
                 SearchResultRow selected = list.getSelectedValue();
                 return selected == null ? null : new StringSelection(selected.getCode());
             }
