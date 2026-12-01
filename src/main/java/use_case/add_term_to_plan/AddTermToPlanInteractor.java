@@ -5,10 +5,6 @@ import entity.term.AcademicTerm;
 import use_case.PlanRepository;
 import use_case.TermRow;
 
-import java.time.Clock;
-import java.time.LocalDate;
-import java.time.Month;
-import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -16,12 +12,9 @@ import java.util.Optional;
 public final class AddTermToPlanInteractor implements AddTermToPlanInputBoundary {
     private final PlanRepository plans;
     private final AddTermToPlanOutputBoundary presenter;
-    private final Clock clock;
-
-    public AddTermToPlanInteractor(PlanRepository plans, AddTermToPlanOutputBoundary presenter, Clock clock) {
+    public AddTermToPlanInteractor(PlanRepository plans, AddTermToPlanOutputBoundary presenter) {
         this.plans = Objects.requireNonNull(plans, "plans");
         this.presenter = Objects.requireNonNull(presenter, "presenter");
-        this.clock = Objects.requireNonNull(clock, "clock");
     }
 
     @Override
@@ -34,7 +27,11 @@ public final class AddTermToPlanInteractor implements AddTermToPlanInputBoundary
         }
 
         Plan plan = storedPlan.get();
-        AcademicTerm term = nextTerm(plan.getTerms());
+        AcademicTerm term = new AcademicTerm(input.getSeason(), input.getYear());
+        if (plan.getTerms().contains(term)) {
+            presenter.prepareFailView(term + " is already in your plan.");
+            return;
+        }
         plan.addTerm(term);
 
         plans.save(plan);
@@ -42,15 +39,4 @@ public final class AddTermToPlanInteractor implements AddTermToPlanInputBoundary
                 "Added " + term + " to your plan."));
     }
 
-    private AcademicTerm nextTerm(List<AcademicTerm> terms) {
-        if (terms.isEmpty()) {
-            LocalDate today = LocalDate.now(clock);
-            int fallYear = today.getMonth().compareTo(Month.SEPTEMBER) < 0
-                    ? today.getYear() - 1
-                    : today.getYear();
-            return AcademicTerm.fall(fallYear);
-        }
-
-        return terms.get(terms.size() - 1).next();
-    }
 }

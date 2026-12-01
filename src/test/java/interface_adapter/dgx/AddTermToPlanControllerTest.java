@@ -2,6 +2,7 @@ package interface_adapter.dgx;
 
 import org.junit.jupiter.api.Test;
 import use_case.add_term_to_plan.AddTermToPlanInputData;
+import entity.term.Season;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,8 +17,8 @@ class AddTermToPlanControllerTest {
     @Test
     void sendsInputForPlanIdArgument() {
         UUID planId = UUID.randomUUID();
-        controller.execute(planId);
+        controller.execute(planId, Season.SUMMER, 2027);
 
-        assertEquals(List.of(new AddTermToPlanInputData(planId)), inputs);
+        assertEquals(List.of(new AddTermToPlanInputData(planId, Season.SUMMER, 2027)), inputs);
     }
 }

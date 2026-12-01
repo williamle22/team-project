@@ -32,7 +32,6 @@ import view.SearchPanel;
 
 import javax.swing.*;
 import java.awt.*;
-import java.time.Clock;
 
 /**
  * Builds the main window. Each {@code add} method connects one use case and its view. Pass {@code catalog} to every use
@@ -85,22 +84,27 @@ public final class AppBuilder {
 
         AcademicPlannerPresenter plannerPresenter = new AcademicPlannerPresenter(academicPlannerViewModel,
                 new AddCourseToPlanOutputData(TermRow.fromPlan(plan), "Drag courses into term rows to add them to your planner!"));
+        DgxPane dgxPane = getDgxPane(plannerPresenter, plan, academicPlannerViewModel);
+
+        root.add(dgxPane, BorderLayout.CENTER);
+
+        return this;
+    }
+
+    private DgxPane getDgxPane(AcademicPlannerPresenter plannerPresenter, Plan plan, AcademicPlannerViewModel academicPlannerViewModel) {
         AddCourseToPlanInputBoundary addCourseInteractor = new AddCourseToPlanInteractor(
                 plans, catalog, plannerPresenter);
         AddCourseToPlanController addCourseController =
                 new AddCourseToPlanController(addCourseInteractor);
         AddTermToPlanInputBoundary addTermInteractor =
-                new AddTermToPlanInteractor(plans, plannerPresenter, Clock.systemDefaultZone());
+                new AddTermToPlanInteractor(plans, plannerPresenter);
         AddTermToPlanController addTermController = new AddTermToPlanController(addTermInteractor);
 
         DgxPane dgxPane = new DgxPane(
             searchPanel,
             new AcademicPlannerPanel(plan.getId(), academicPlannerViewModel, addCourseController, addTermController)
         );
-
-        root.add(dgxPane, BorderLayout.CENTER);
-
-        return this;
+        return dgxPane;
     }
 
     /** Returns the main window. The caller makes it visible. */

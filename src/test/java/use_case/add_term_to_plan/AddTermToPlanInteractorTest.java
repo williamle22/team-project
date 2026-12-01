@@ -3,13 +3,11 @@ package use_case.add_term_to_plan;
 import data_access.plan.InMemoryPlanRepository;
 import entity.plan.Plan;
 import entity.term.AcademicTerm;
+import entity.term.Season;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import use_case.PlanRepository;
 
-import java.time.Clock;
-import java.time.Instant;
-import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -23,21 +21,19 @@ class AddTermToPlanInteractorTest {
     private PlanRepository plans;
     private RecordingPresenter presenter;
     private AddTermToPlanInteractor interactor;
-    private Clock clock;
 
     @BeforeEach
     void setUp() {
         plans = new InMemoryPlanRepository();
         presenter = new RecordingPresenter();
-        clock = Clock.fixed(Instant.parse("2027-06-15T12:00:00Z"), ZoneOffset.UTC);
-        interactor = new AddTermToPlanInteractor(plans, presenter, clock);
+        interactor = new AddTermToPlanInteractor(plans, presenter);
     }
 
     @Test
-    void addsFallOfAcademicYearInProgressToEmptyPlan() {
+    void addsSelectedTermToEmptyPlan() {
         savePlan();
 
-        interactor.execute(new AddTermToPlanInputData(PLAN_ID));
+        interactor.execute(new AddTermToPlanInputData(PLAN_ID, Season.FALL, 2026));
 
         assertEquals(List.of("success"), presenter.calls);
         assertEquals(List.of(AcademicTerm.fall(2026)), storedPlan().getTerms());
@@ -45,31 +41,20 @@ class AddTermToPlanInteractorTest {
     }
 
     @Test
-    void emptyPlanStartsNewAcademicYearInSeptember() {
-        clock = Clock.fixed(Instant.parse("2027-09-01T12:00:00Z"), ZoneOffset.UTC);
-        interactor = new AddTermToPlanInteractor(plans, presenter, clock);
-        savePlan();
-
-        interactor.execute(new AddTermToPlanInputData(PLAN_ID));
-
-        assertEquals(List.of(AcademicTerm.fall(2027)), storedPlan().getTerms());
-    }
-
-    @Test
-    void addsSummerAfterWinter() {
+    void addsSelectedSummerAfterWinter() {
         savePlan(AcademicTerm.winter(2027));
 
-        interactor.execute(new AddTermToPlanInputData(PLAN_ID));
+        interactor.execute(new AddTermToPlanInputData(PLAN_ID, Season.SUMMER, 2027));
 
         assertEquals(List.of(AcademicTerm.winter(2027), AcademicTerm.summer(2027)), storedPlan().getTerms());
         assertEquals("Added Summer 2027 to your plan.", presenter.data.getMessage());
     }
 
     @Test
-    void addsFallAfterSummer() {
+    void addsSelectedFallAfterSummer() {
         savePlan(AcademicTerm.summer(2027));
 
-        interactor.execute(new AddTermToPlanInputData(PLAN_ID));
+        interactor.execute(new AddTermToPlanInputData(PLAN_ID, Season.FALL, 2027));
 
         assertEquals(List.of(AcademicTerm.summer(2027), AcademicTerm.fall(2027)), storedPlan().getTerms());
         assertEquals("Added Fall 2027 to your plan.", presenter.data.getMessage());
@@ -77,28 +62,25 @@ class AddTermToPlanInteractorTest {
 
     @Test
     void missingPlanReportsFailure() {
-        interactor.execute(new AddTermToPlanInputData(PLAN_ID));
+        interactor.execute(new AddTermToPlanInputData(PLAN_ID, Season.WINTER, 2027));
 
         assertEquals(List.of("fail"), presenter.calls);
         assertEquals("The academic plan couldn't be found.", presenter.failMessage);
     }
 
     @Test
-    void duplicateNextTermThrowsAndDoesNotSave() {
-        Plan plan = savePlan(AcademicTerm.winter(Integer.MIN_VALUE), AcademicTerm.fall(Integer.MAX_VALUE));
-
-        assertThrows(IllegalArgumentException.class,
-                () -> interactor.execute(new AddTermToPlanInputData(PLAN_ID)));
-
-        assertEquals(List.of(), presenter.calls);
+    void duplicateSelectedTermReportsFailure() {
+        Plan plan = savePlan(AcademicTerm.winter(2027));
+        interactor.execute(new AddTermToPlanInputData(PLAN_ID, Season.WINTER, 2027));
+        assertEquals(List.of("fail"), presenter.calls);
+        assertEquals("Winter 2027 is already in your plan.", presenter.failMessage);
         assertEquals(plan.getTerms(), storedPlan().getTerms());
     }
 
     @Test
     void rejectsNullDependenciesAndInput() {
-        assertThrows(NullPointerException.class, () -> new AddTermToPlanInteractor(null, presenter, clock));
-        assertThrows(NullPointerException.class, () -> new AddTermToPlanInteractor(plans, null, clock));
-        assertThrows(NullPointerException.class, () -> new AddTermToPlanInteractor(plans, presenter, null));
+        assertThrows(NullPointerException.class, () -> new AddTermToPlanInteractor(null, presenter));
+        assertThrows(NullPointerException.class, () -> new AddTermToPlanInteractor(plans, null));
         assertThrows(NullPointerException.class, () -> interactor.execute(null));
     }
 

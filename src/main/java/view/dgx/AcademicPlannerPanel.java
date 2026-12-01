@@ -5,14 +5,15 @@ import interface_adapter.dgx.PlannerTerm;
 import interface_adapter.dgx.AcademicPlannerViewModel;
 import interface_adapter.dgx.AddCourseToPlanController;
 import interface_adapter.dgx.AddTermToPlanController;
+import entity.term.Season;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
-import java.awt.BorderLayout;
-import java.awt.Dimension;
+import java.awt.*;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.UUID;
+import java.time.Year;
 
 /** Displays plan terms and accepts dragged course codes on each term. */
 public class AcademicPlannerPanel extends JPanel implements PropertyChangeListener {
@@ -31,7 +32,7 @@ public class AcademicPlannerPanel extends JPanel implements PropertyChangeListen
         JPanel titleRow = new JPanel(new BorderLayout());
         titleRow.add(new JLabel("Academic Planner"), BorderLayout.WEST);
         JButton addTermButton = new JButton("Add Term");
-        addTermButton.addActionListener(e -> addTermController.execute(planId));
+        addTermButton.addActionListener(e -> showAddTermDialog(addTermController));
         titleRow.add(addTermButton, BorderLayout.EAST);
         header.add(titleRow, BorderLayout.NORTH);
         header.add(message, BorderLayout.SOUTH);
@@ -43,6 +44,31 @@ public class AcademicPlannerPanel extends JPanel implements PropertyChangeListen
         add(header, BorderLayout.NORTH);
         add(new JScrollPane(termsPanel), BorderLayout.CENTER);
         redraw(viewModel.getState());
+    }
+
+    private void showAddTermDialog(AddTermToPlanController addTermController) {
+        JComboBox<String> season = new JComboBox<>(new String[]{"Winter", "Summer", "Fall"});
+        int currentYear = Year.now().getValue();
+        Integer[] years = new Integer[13];
+        for (int i = 0; i < years.length; i++) {
+            years[i] = currentYear - 6 + i;
+        }
+        JComboBox<Integer> year = new JComboBox<>(years);
+        JPanel form = new JPanel(new GridLayout(2, 2, 8, 8));
+        form.add(new JLabel("Term"));
+        form.add(season);
+        form.add(new JLabel("Academic year"));
+        form.add(year);
+        JOptionPane pane = new JOptionPane(form, JOptionPane.PLAIN_MESSAGE, JOptionPane.OK_CANCEL_OPTION);
+        JDialog dialog = pane.createDialog(this, "Add term");
+        dialog.setLocationRelativeTo(this);
+        dialog.setVisible(true);
+        Object selectedValue = pane.getValue();
+        int result = selectedValue instanceof Integer ? (Integer) selectedValue : JOptionPane.CLOSED_OPTION;
+        if (result == JOptionPane.OK_OPTION) {
+            Season selectedSeason = Season.valueOf(((String) season.getSelectedItem()).toUpperCase());
+            addTermController.execute(planId, selectedSeason, (Integer) year.getSelectedItem());
+        }
     }
 
     @Override

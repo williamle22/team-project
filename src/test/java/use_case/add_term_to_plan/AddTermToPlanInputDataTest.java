@@ -1,41 +1,34 @@
 package use_case.add_term_to_plan;
 
+import entity.term.Season;
 import org.junit.jupiter.api.Test;
-
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 class AddTermToPlanInputDataTest {
     private static final UUID PLAN_ID = UUID.randomUUID();
 
     @Test
-    void getterReturnsPlanId() {
-        assertEquals(PLAN_ID, new AddTermToPlanInputData(PLAN_ID).getPlanId());
+    void storesPlanSeasonAndYear() {
+        AddTermToPlanInputData input = new AddTermToPlanInputData(PLAN_ID, Season.SUMMER, 2027);
+        assertEquals(PLAN_ID, input.getPlanId());
+        assertEquals(Season.SUMMER, input.getSeason());
+        assertEquals(2027, input.getYear());
     }
 
     @Test
-    void rejectsNullPlanId() {
-        assertThrows(NullPointerException.class, () -> new AddTermToPlanInputData(null));
+    void validatesRequiredValues() {
+        assertThrows(NullPointerException.class, () -> new AddTermToPlanInputData(null, Season.FALL, 2027));
+        assertThrows(NullPointerException.class, () -> new AddTermToPlanInputData(PLAN_ID, null, 2027));
+        assertThrows(IllegalArgumentException.class, () -> new AddTermToPlanInputData(PLAN_ID, Season.FALL, 0));
     }
 
     @Test
-    void comparesByPlanId() {
-        AddTermToPlanInputData input = new AddTermToPlanInputData(PLAN_ID);
-        AddTermToPlanInputData same = new AddTermToPlanInputData(PLAN_ID);
-
-        assertEquals(input, input);
-        assertEquals(input, same);
-        assertEquals(input.hashCode(), same.hashCode());
-        assertNotEquals(input, new AddTermToPlanInputData(UUID.randomUUID()));
-        assertNotEquals(input, "other");
-    }
-
-    @Test
-    void toStringShowsPlanId() {
-        assertTrue(new AddTermToPlanInputData(PLAN_ID).toString().contains(PLAN_ID.toString()));
+    void equalityAndStringIncludeTerm() {
+        AddTermToPlanInputData input = new AddTermToPlanInputData(PLAN_ID, Season.SUMMER, 2027);
+        assertEquals(input, new AddTermToPlanInputData(PLAN_ID, Season.SUMMER, 2027));
+        assertNotEquals(input, new AddTermToPlanInputData(PLAN_ID, Season.FALL, 2027));
+        assertTrue(input.toString().contains("Summer 2027"));
     }
 }
