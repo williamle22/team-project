@@ -92,6 +92,19 @@ class BuildTimetablePresenterTest {
     }
 
     @Test
+    void conflictsShownAfterWarnings() {
+        String clash = "CSC148H1 LEC0101 and MAT135H1 LEC0101 overlap on Monday at 10:30";
+        String winterClash = "CSC148H1 TUT0101 and MAT135H1 TUT0101 overlap on Tuesday at 10:00";
+        presenter.prepareSuccessView(new BuildTimetableOutputData(PLAN, List.of(
+                new TermTimetable("Fall 2026", List.of(LEC0101_MON, MAT135_MON), List.of(clash)),
+                new TermTimetable("Winter 2027", List.of(), List.of(winterClash))),
+                List.of(csc148("TUT0101"), mat135()), List.of("CSC148H1: choose a PRA.")));
+
+        assertEquals(List.of("CSC148H1: choose a PRA.", clash, winterClash), viewModel.getState().getWarnings());
+        assertEquals("", viewModel.getState().getMessage());
+    }
+
+    @Test
     void blockPosition() {
         showTimetable();
 
@@ -176,16 +189,25 @@ class BuildTimetablePresenterTest {
     void optionLabel() {
         showTimetable();
 
-        assertEquals("LEC0101 · Mon 10:00–11:00, Wed 9:00–11:00 · S. Sharmin",
-                label("CSC148H1", "LEC", "LEC0101"));
+        assertEquals("LEC0101 · Mon 10:00–11:00, Wed 9:00–11:00", label("CSC148H1", "LEC", "LEC0101"));
         assertEquals("TUT0101 · Tue 10:00–11:00", label("CSC148H1", "TUT", "TUT0101"));
     }
 
     @Test
-    void oneWordInstructorKept() {
+    void instructorsHidden() {
         showTimetable();
 
-        assertEquals("TUT0201 · Fri 10:00–11:00 · A. Liu, Staff", label("CSC148H1", "TUT", "TUT0201"));
+        assertEquals("TUT0201 · Fri 10:00–11:00", label("CSC148H1", "TUT", "TUT0201"));
+    }
+
+    @Test
+    void fullYearMeetingListedOnce() {
+        MeetingBlock thursday = block("ANT100Y1", "LEC0101", "LEC", DayOfWeek.THURSDAY, 15, 0, 17, null, null, false);
+        presenter.prepareSuccessView(data(List.of(), List.of(new CourseSections(UUID.randomUUID(), "ANT100Y1",
+                "Fall-Winter 2026-2027 (Y)", List.of(new ActivityChoice("LEC", List.of(
+                        new SectionOption("LEC0101", List.of(thursday, thursday), List.of())), null)))), List.of()));
+
+        assertEquals("LEC0101 · Thu 15:00–17:00", label("ANT100Y1", "LEC", "LEC0101"));
     }
 
     @Test

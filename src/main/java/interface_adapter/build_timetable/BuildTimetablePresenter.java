@@ -50,6 +50,8 @@ public final class BuildTimetablePresenter implements BuildTimetableOutputBounda
                 .collect(Collectors.toList());
         List<SectionDropdown> dropdowns = new ArrayList<>();
         data.getCourses().forEach(c -> c.getActivities().forEach(a -> dropdowns.add(dropdown(c, a))));
+        List<String> warnings = new ArrayList<>(data.getWarnings());
+        data.getTerms().forEach(t -> warnings.addAll(t.getConflicts()));
 
         boolean empty = terms.isEmpty() && data.getCourses().isEmpty() && data.getWarnings().isEmpty();
         TimetableState state = new TimetableState(viewModel.getState());
@@ -58,7 +60,7 @@ public final class BuildTimetablePresenter implements BuildTimetableOutputBounda
         state.setLoading(false);
         state.setTerms(terms);
         state.setDropdowns(dropdowns);
-        state.setWarnings(data.getWarnings());
+        state.setWarnings(warnings);
         state.setMessage(empty ? "No courses in this plan are in the current academic year." : "");
 
         show(state);
@@ -122,12 +124,7 @@ public final class BuildTimetablePresenter implements BuildTimetableOutputBounda
         } else {
             parts.add(option.getMeetings().stream()
                     .map(BuildTimetablePresenter::meetingLabel)
-                    .collect(Collectors.joining(", ")));
-        }
-
-        if (!option.getInstructors().isEmpty()) {
-            parts.add(option.getInstructors().stream()
-                    .map(BuildTimetablePresenter::shortName)
+                    .distinct()
                     .collect(Collectors.joining(", ")));
         }
 
@@ -137,14 +134,6 @@ public final class BuildTimetablePresenter implements BuildTimetableOutputBounda
     private static String meetingLabel(MeetingBlock block) {
         return block.getDay().getDisplayName(TextStyle.SHORT, Locale.ENGLISH) + " "
                 + TIME.format(block.getStart()) + DASH + TIME.format(block.getEnd());
-    }
-
-    private static String shortName(String name) {
-        if (!name.contains(" ")) {
-            return name;
-        }
-
-        return name.charAt(0) + ". " + name.substring(name.lastIndexOf(" ") + 1);
     }
 
 }
