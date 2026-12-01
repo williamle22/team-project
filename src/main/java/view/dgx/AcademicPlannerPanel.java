@@ -1,7 +1,7 @@
 package view.dgx;
 
 import interface_adapter.dgx.AcademicPlannerState;
-import use_case.TermRow;
+import interface_adapter.dgx.PlannerTerm;
 import interface_adapter.dgx.AcademicPlannerViewModel;
 import interface_adapter.dgx.AddCourseToPlanController;
 import interface_adapter.dgx.AddTermToPlanController;
@@ -57,7 +57,7 @@ public class AcademicPlannerPanel extends JPanel implements PropertyChangeListen
     private void redraw(AcademicPlannerState state) {
         message.setText(state.getMessage().isEmpty() ? " " : state.getMessage());
         termsPanel.removeAll();
-        for (TermRow term : state.getTerms()) {
+        for (PlannerTerm term : state.getTerms()) {
             termsPanel.add(new TermPanel(planId, term, controller));
             termsPanel.add(Box.createRigidArea(new Dimension(0, 8)));
         }

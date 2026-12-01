@@ -21,8 +21,10 @@ import use_case.sync_catalog.SyncCatalogInputBoundary;
 import use_case.sync_catalog.SyncCatalogInteractor;
 import use_case.add_course_to_plan.AddCourseToPlanInputBoundary;
 import use_case.add_course_to_plan.AddCourseToPlanInteractor;
+import use_case.add_course_to_plan.AddCourseToPlanOutputData;
 import use_case.add_term_to_plan.AddTermToPlanInputBoundary;
 import use_case.add_term_to_plan.AddTermToPlanInteractor;
+import use_case.TermRow;
 import view.CatalogStatusBar;
 import view.dgx.AcademicPlannerPanel;
 import view.dgx.DgxPane;
@@ -81,14 +83,15 @@ public final class AppBuilder {
         AcademicPlannerViewModel academicPlannerViewModel = new AcademicPlannerViewModel();
         Plan plan = TemporaryPlanStub.createAndSave(plans);
 
-        AcademicPlannerPresenter plannerPresenter = new AcademicPlannerPresenter(academicPlannerViewModel);
+        AcademicPlannerPresenter plannerPresenter = new AcademicPlannerPresenter(academicPlannerViewModel,
+                new AddCourseToPlanOutputData(TermRow.fromPlan(plan), "Drag courses into term rows to add them to your planner!"));
         AddCourseToPlanInputBoundary addCourseInteractor = new AddCourseToPlanInteractor(
                 plans, catalog, plannerPresenter);
         AddCourseToPlanController addCourseController =
                 new AddCourseToPlanController(addCourseInteractor);
         AddTermToPlanInputBoundary addTermInteractor =
                 new AddTermToPlanInteractor(plans, plannerPresenter, Clock.systemDefaultZone());
-        AddTermToPlanController addTermController = new AddTermToPlanController(plan.getId(), addTermInteractor);
+        AddTermToPlanController addTermController = new AddTermToPlanController(addTermInteractor);
 
         DgxPane dgxPane = new DgxPane(
             searchPanel,

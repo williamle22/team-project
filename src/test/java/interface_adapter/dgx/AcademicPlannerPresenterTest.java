@@ -5,10 +5,9 @@ import entity.term.AcademicTerm;
 import entity.term.Placement;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import use_case.TermRow;
 import use_case.add_course_to_plan.AddCourseToPlanOutputData;
 import use_case.add_term_to_plan.AddTermToPlanOutputData;
-import use_case.TermRow;
-import use_case.CourseRow;
 
 import java.beans.PropertyChangeEvent;
 import java.util.ArrayList;
@@ -43,9 +42,9 @@ class AcademicPlannerPresenterTest {
 
         presenter.prepareSuccessView(new AddCourseToPlanOutputData(TermRow.fromPlan(plan), "Added course."));
 
-        List<TermRow> terms = viewModel.getState().getTerms();
+        List<PlannerTerm> terms = viewModel.getState().getTerms();
         assertEquals(List.of("Summer 2027", "Winter 2027", "Fall 2026"),
-                terms.stream().map(TermRow::getLabel).collect(Collectors.toList()));
+                terms.stream().map(PlannerTerm::getLabel).collect(Collectors.toList()));
         assertEquals(List.of("BIO130H1"), courseCodes(terms.get(0)));
         assertEquals(List.of("MAT137Y1", "CSC207H1"), courseCodes(terms.get(1)));
         assertEquals(List.of("CSC148H1", "MAT137Y1"), courseCodes(terms.get(2)));
@@ -60,7 +59,7 @@ class AcademicPlannerPresenterTest {
         presenter.prepareSuccessView(new AddTermToPlanOutputData(TermRow.fromPlan(plan), "Added Summer 2027."));
 
         assertEquals(List.of("Summer 2027", "Winter 2027", "Fall 2026"),
-                viewModel.getState().getTerms().stream().map(TermRow::getLabel)
+                viewModel.getState().getTerms().stream().map(PlannerTerm::getLabel)
                         .collect(Collectors.toList()));
         assertEquals("Added Summer 2027.", viewModel.getState().getMessage());
         assertStateChange();
@@ -68,8 +67,8 @@ class AcademicPlannerPresenterTest {
 
     @Test
     void failurePreservesTermsAndUpdatesMessage() {
-        presenter.presentRows(TermRow.fromPlan(planWithTerms()), "");
-        List<TermRow> previousTerms = viewModel.getState().getTerms();
+        presenter.presentRows(use_case.TermRow.fromPlan(planWithTerms()), "");
+        List<PlannerTerm> previousTerms = viewModel.getState().getTerms();
         events.clear();
 
         presenter.prepareFailView("Course isn't available.");
@@ -85,8 +84,8 @@ class AcademicPlannerPresenterTest {
         assertSame(viewModel.getState(), events.get(0).getNewValue());
     }
 
-    private static List<String> courseCodes(TermRow term) {
-        return term.getCourses().stream().map(CourseRow::getCode).collect(Collectors.toList());
+    private static List<String> courseCodes(PlannerTerm term) {
+        return term.getCourses();
     }
 
     private static Plan planWithTerms() {

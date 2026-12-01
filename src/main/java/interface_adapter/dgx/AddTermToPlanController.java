@@ -10,7 +10,7 @@ import java.util.UUID;
 public final class AddTermToPlanController {
     private final AddTermToPlanInputBoundary interactor;
 
-    public AddTermToPlanController(UUID planId, AddTermToPlanInputBoundary interactor) {
+    public AddTermToPlanController(AddTermToPlanInputBoundary interactor) {
         this.interactor = Objects.requireNonNull(interactor, "interactor");
     }
 

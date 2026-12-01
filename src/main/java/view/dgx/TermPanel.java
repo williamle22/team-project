@@ -1,8 +1,7 @@
 package view.dgx;
 
 import interface_adapter.dgx.AddCourseToPlanController;
-import use_case.CourseRow;
-import use_case.TermRow;
+import interface_adapter.dgx.PlannerTerm;
 
 import javax.swing.*;
 import javax.swing.border.TitledBorder;
@@ -16,7 +15,7 @@ import java.util.UUID;
 
 /** A single academic-term drop target with its planned courses. */
 public final class TermPanel extends JPanel {
-    public TermPanel(UUID planId, TermRow term, AddCourseToPlanController controller) {
+    public TermPanel(UUID planId, PlannerTerm term, AddCourseToPlanController controller) {
         super(new FlowLayout(FlowLayout.LEFT, 8, 4));
         setBorder(new TitledBorder(term.getLabel()));
 
@@ -26,13 +25,13 @@ public final class TermPanel extends JPanel {
             Dimension courseBoxSize = new CourseBox("", dropHandler).getPreferredSize();
             add(Box.createRigidArea(new Dimension(1, courseBoxSize.height)));
         }
-        for (CourseRow course : term.getCourses()) {
-            add(new CourseBox(course.getCode(), dropHandler));
+        for (String course : term.getCourses()) {
+            add(new CourseBox(course, dropHandler));
         }
         setMaximumSize(new Dimension(Integer.MAX_VALUE, getPreferredSize().height));
     }
 
-    private TransferHandler createDropHandler(UUID planId, TermRow term, AddCourseToPlanController controller) {
+    private TransferHandler createDropHandler(UUID planId, PlannerTerm term, AddCourseToPlanController controller) {
         return new TransferHandler() {
             @Override
             public boolean canImport(TransferSupport support) {
@@ -50,9 +49,9 @@ public final class TermPanel extends JPanel {
                     if (courseCode.isEmpty()) {
                         return false;
                     }
-                    controller.execute(planId, courseCode, term.getYear(), term.getSeason().name());
+                    controller.execute(planId, courseCode, term.getYear(), term.getSeason());
                     return true;
-                } catch (UnsupportedOperationException | IllegalArgumentException | UnsupportedFlavorException |
+                } catch (IllegalArgumentException | UnsupportedFlavorException |
                          IOException e) {
                     return false;
                 }
