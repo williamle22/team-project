@@ -16,9 +16,13 @@ public final class CourseBox extends JPanel {
     public CourseBox(String courseCode, String sourceSeason, int sourceYear, TransferHandler dropHandler) {
         super(new FlowLayout(FlowLayout.LEFT, 0, 0));
         JLabel label = new JLabel(courseCode);
+        label.setForeground(UIManager.getColor("Label.foreground"));
+        label.setFont(label.getFont().deriveFont(java.awt.Font.PLAIN, 14f));
         add(label);
+        setOpaque(true);
+        setBackground(UIManager.getColor("Panel.background"));
         setBorder(BorderFactory.createCompoundBorder(
-                new LineBorder(new Color(0x8A9BA8)), new EmptyBorder(2, 8, 2, 8)));
+                new LineBorder(new Color(0xD9D9D9), 1, true), new EmptyBorder(2, 5, 2, 5)));
         setAlignmentY(Component.CENTER_ALIGNMENT);
         setTransferHandler(dropHandler);
         if (!courseCode.isEmpty()) {

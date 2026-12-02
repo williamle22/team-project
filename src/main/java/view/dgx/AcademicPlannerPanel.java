@@ -55,7 +55,7 @@ public class AcademicPlannerPanel extends JPanel implements PropertyChangeListen
         int currentYear = Year.now().getValue();
         Integer[] years = new Integer[13];
         for (int i = 0; i < years.length; i++) {
-            years[i] = currentYear - 6 + i;
+            years[i] = currentYear + 6 - i;
         }
         JComboBox<Integer> year = new JComboBox<>(years);
         int academicYear = LocalDate.now().getMonthValue() >= 9 ? currentYear : currentYear - 1;
@@ -89,14 +89,40 @@ public class AcademicPlannerPanel extends JPanel implements PropertyChangeListen
     private void redraw(AcademicPlannerState state) {
         message.setText(state.getMessage().isEmpty() ? " " : state.getMessage());
         termsPanel.removeAll();
+        termsPanel.add(columnHeader());
         for (PlannerTerm term : state.getTerms()) {
             termsPanel.add(new TermPanel(planId, term, controller, removeTermController));
-            termsPanel.add(Box.createRigidArea(new Dimension(0, 8)));
         }
         if (state.getTerms().isEmpty()) {
             termsPanel.add(new JLabel("No terms in this plan."));
         }
         termsPanel.revalidate();
         termsPanel.repaint();
+    }
+
+    private JPanel columnHeader() {
+        JPanel header = new JPanel(new BorderLayout(16, 0));
+        header.setOpaque(false);
+        header.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(0xE5E5E5)),
+                new EmptyBorder(4, 8, 5, 8)));
+        JLabel semester = new JLabel("SEMESTER");
+        JLabel courses = new JLabel("COURSES", SwingConstants.CENTER);
+        Color heading = UIManager.getColor("Label.disabledForeground");
+        semester.setForeground(heading);
+        courses.setForeground(heading);
+        semester.setFont(semester.getFont().deriveFont(Font.BOLD, 15f));
+        courses.setFont(courses.getFont().deriveFont(Font.BOLD, 15f));
+        JPanel left = new JPanel(new BorderLayout());
+        left.setOpaque(false);
+        left.setPreferredSize(new Dimension(300, 30));
+        left.add(semester, BorderLayout.CENTER);
+        header.add(left, BorderLayout.WEST);
+        header.add(courses, BorderLayout.CENTER);
+        JLabel spacer = new JLabel();
+        spacer.setPreferredSize(new Dimension(30, 1));
+        header.add(spacer, BorderLayout.EAST);
+        header.setMaximumSize(new Dimension(Integer.MAX_VALUE, 60));
+        return header;
     }
 }

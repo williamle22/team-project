@@ -7,9 +7,9 @@ import entity.term.Season;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
-import javax.swing.border.LineBorder;
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
@@ -24,16 +24,25 @@ import java.util.UUID;
 public final class TermPanel extends JPanel {
     public TermPanel(UUID planId, PlannerTerm term, AddCourseToPlanController controller,
                      RemoveTermController removeTermController) {
-        super(new BorderLayout(8, 4));
-        setBorder(BorderFactory.createCompoundBorder(new LineBorder(new Color(0xD6DDE2)),
-                new EmptyBorder(4, 6, 5, 6)));
+        super(new BorderLayout(0, 0));
+        setOpaque(false);
+        setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(0xE5E5E5)),
+                new EmptyBorder(6, 8, 6, 8)));
 
-        JPanel header = new JPanel(new FlowLayout(FlowLayout.LEFT, 3, 0));
+        JPanel row = new JPanel(new BorderLayout(16, 0));
+        row.setOpaque(false);
+        JPanel header = new JPanel(new BorderLayout());
+        header.setOpaque(false);
+        header.setPreferredSize(new Dimension(300, 34));
+        JPanel titleRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        titleRow.setOpaque(false);
         JLabel title = new JLabel(term.getLabel());
-        title.setFont(title.getFont().deriveFont(Font.BOLD));
-        header.add(title);
+        title.setForeground(UIManager.getColor("Label.foreground"));
+        title.setFont(title.getFont().deriveFont(Font.PLAIN, 17f));
+        titleRow.add(title);
+        header.add(titleRow, BorderLayout.CENTER);
 
-        // TODO: style this a little better
         JButton removeButton = new JButton("×");
         removeButton.setToolTipText("Remove " + term.getLabel());
         removeButton.getAccessibleContext().setAccessibleName("Remove " + term.getLabel());
@@ -41,15 +50,18 @@ public final class TermPanel extends JPanel {
         removeButton.setBorderPainted(false);
         removeButton.setContentAreaFilled(false);
         removeButton.setMargin(new Insets(0, 3, 0, 3));
-        removeButton.setFont(removeButton.getFont().deriveFont(15f));
+        removeButton.setForeground(UIManager.getColor("Label.disabledForeground"));
+        removeButton.setFont(removeButton.getFont().deriveFont(20f));
+        removeButton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         removeButton.addActionListener(e -> removeTermController.execute(planId,
                 Season.valueOf(term.getSeason()), term.getYear()));
-        header.add(removeButton);
-        add(header, BorderLayout.NORTH);
+        row.add(header, BorderLayout.WEST);
+        row.add(removeButton, BorderLayout.EAST);
 
         TransferHandler dropHandler = createDropHandler(planId, term, controller);
         setTransferHandler(dropHandler);
-        JPanel courses = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 2));
+        JPanel courses = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 2));
+        courses.setOpaque(false);
         courses.setTransferHandler(dropHandler);
         if (term.getCourses().isEmpty()) {
             Dimension courseBoxSize = new CourseBox("", term.getSeason(), term.getYear(), dropHandler).getPreferredSize();
@@ -58,8 +70,10 @@ public final class TermPanel extends JPanel {
         for (String course : term.getCourses()) {
             courses.add(new CourseBox(course, term.getSeason(), term.getYear(), dropHandler));
         }
-        add(courses, BorderLayout.CENTER);
-        setMaximumSize(new Dimension(Integer.MAX_VALUE, getPreferredSize().height));
+        row.add(courses, BorderLayout.CENTER);
+        add(row, BorderLayout.CENTER);
+        setPreferredSize(new Dimension(700, 54));
+        setMaximumSize(new Dimension(Integer.MAX_VALUE, 54));
     }
 
     private TransferHandler createDropHandler(UUID planId, PlannerTerm term, AddCourseToPlanController controller) {
