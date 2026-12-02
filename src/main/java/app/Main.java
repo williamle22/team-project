@@ -9,7 +9,8 @@ public final class Main {
     public static void main(String[] args) {
         FlatLightLaf.setup();
         SwingUtilities.invokeLater(() -> {
-            AppBuilder builder = new AppBuilder().addCatalogSync().addSearch().addCourseDetails();
+            AppBuilder builder = new AppBuilder()
+                .addCatalogSync().addSearch().addCourseDetails().addDgxPane();
             JFrame frame = builder.build();
             frame.setVisible(true);
             builder.startCatalogSync();
