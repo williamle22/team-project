@@ -12,6 +12,7 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import java.awt.*;
 import java.awt.datatransfer.Transferable;
+import java.awt.dnd.DragSource;
 import java.awt.event.ActionEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -26,6 +27,7 @@ import java.util.function.Consumer;
  * The search sidebar for Use Case 2: a search box, optional filters, and the list of matching courses. It searches
  * 200 ms after the user stops typing, and right away when a filter changes.
  */
+// TODO: get rid of drag and drop preview image
 public final class SearchPanel extends JPanel implements PropertyChangeListener {
     private static final int DEBOUNCE_MS = 200;
     private static final int[] LEVELS = {100, 200, 300, 400};
@@ -84,6 +86,10 @@ public final class SearchPanel extends JPanel implements PropertyChangeListener 
             @Override
             protected Transferable createTransferable(JComponent component) {
                 SearchResultRow selected = list.getSelectedValue();
+                if (selected != null && DragSource.isDragImageSupported()) {
+                    setDragImage(null); // TODO: change this to preview of the box later
+//                    setDragImageOffset(new Point(16, 16));
+                }
                 return selected == null ? null : new StringSelection(selected.getCode());
             }
 

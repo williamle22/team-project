@@ -52,11 +52,11 @@ public final class TermPanel extends JPanel {
         JPanel courses = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 2));
         courses.setTransferHandler(dropHandler);
         if (term.getCourses().isEmpty()) {
-            Dimension courseBoxSize = new CourseBox("", dropHandler).getPreferredSize();
+            Dimension courseBoxSize = new CourseBox("", term.getSeason(), term.getYear(), dropHandler).getPreferredSize();
             courses.add(Box.createRigidArea(new Dimension(1, courseBoxSize.height)));
         }
         for (String course : term.getCourses()) {
-            courses.add(new CourseBox(course, dropHandler));
+            courses.add(new CourseBox(course, term.getSeason(), term.getYear(), dropHandler));
         }
         add(courses, BorderLayout.CENTER);
         setMaximumSize(new Dimension(Integer.MAX_VALUE, getPreferredSize().height));
@@ -76,7 +76,15 @@ public final class TermPanel extends JPanel {
                 }
                 try {
                     Transferable transferable = support.getTransferable();
-                    String courseCode = ((String) transferable.getTransferData(DataFlavor.stringFlavor)).trim();
+                    String payload = ((String) transferable.getTransferData(DataFlavor.stringFlavor)).trim();
+                    if (payload.startsWith("MOVE|")) {
+                        String[] parts = payload.split("\\|", 4);
+                        if (parts.length != 4 || parts[3].isBlank()) return false;
+                        controller.move(planId, parts[3], Integer.parseInt(parts[1]), parts[2],
+                                term.getYear(), term.getSeason());
+                        return true;
+                    }
+                    String courseCode = payload;
                     if (courseCode.isEmpty()) {
                         return false;
                     }

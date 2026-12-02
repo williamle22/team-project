@@ -20,4 +20,11 @@ public final class AddCourseToPlanController {
         Season targetSeason = Season.valueOf(season);
         interactor.execute(new AddCourseToPlanInputData(planId, courseCode, new AcademicTerm(targetSeason, year)));
     }
+
+    public void move(UUID planId, String courseCode, int sourceYear, String sourceSeason,
+                     int targetYear, String targetSeason) {
+        interactor.execute(new AddCourseToPlanInputData(planId, courseCode,
+                new AcademicTerm(Season.valueOf(targetSeason), targetYear),
+                new AcademicTerm(Season.valueOf(sourceSeason), sourceYear)));
+    }
 }
