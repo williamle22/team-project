@@ -13,6 +13,7 @@ import interface_adapter.dgx.AcademicPlannerPresenter;
 import interface_adapter.dgx.AcademicPlannerViewModel;
 import interface_adapter.dgx.AddCourseToPlanController;
 import interface_adapter.dgx.AddTermToPlanController;
+import interface_adapter.dgx.RemoveTermController;
 import interface_adapter.sync_catalog.SyncCatalogController;
 import interface_adapter.sync_catalog.SyncCatalogPresenter;
 import interface_adapter.sync_catalog.SyncCatalogViewModel;
@@ -24,6 +25,8 @@ import use_case.add_course_to_plan.AddCourseToPlanInteractor;
 import use_case.add_course_to_plan.AddCourseToPlanOutputData;
 import use_case.add_term_to_plan.AddTermToPlanInputBoundary;
 import use_case.add_term_to_plan.AddTermToPlanInteractor;
+import use_case.remove_term_from_plan.RemoveTermInputBoundary;
+import use_case.remove_term_from_plan.RemoveTermInteractor;
 import use_case.TermRow;
 import view.CatalogStatusBar;
 import view.dgx.AcademicPlannerPanel;
@@ -99,10 +102,13 @@ public final class AppBuilder {
         AddTermToPlanInputBoundary addTermInteractor =
                 new AddTermToPlanInteractor(plans, plannerPresenter);
         AddTermToPlanController addTermController = new AddTermToPlanController(addTermInteractor);
+        RemoveTermInputBoundary removeTermInteractor = new RemoveTermInteractor(plans, plannerPresenter);
+        RemoveTermController removeTermController = new RemoveTermController(removeTermInteractor);
 
         return new DgxPane(
                 searchPanel,
-                new AcademicPlannerPanel(plan.getId(), academicPlannerViewModel, addCourseController, addTermController)
+                new AcademicPlannerPanel(plan.getId(), academicPlannerViewModel, addCourseController, addTermController,
+                        removeTermController)
         );
     }
 

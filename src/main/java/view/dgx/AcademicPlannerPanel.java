@@ -5,6 +5,7 @@ import interface_adapter.dgx.PlannerTerm;
 import interface_adapter.dgx.AcademicPlannerViewModel;
 import interface_adapter.dgx.AddCourseToPlanController;
 import interface_adapter.dgx.AddTermToPlanController;
+import interface_adapter.dgx.RemoveTermController;
 import entity.term.Season;
 
 import javax.swing.*;
@@ -14,19 +15,22 @@ import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.UUID;
 import java.time.Year;
+import java.time.LocalDate;
 
 /** Displays plan terms and accepts dragged course codes on each term. */
 public class AcademicPlannerPanel extends JPanel implements PropertyChangeListener {
     private final AddCourseToPlanController controller;
+    private final RemoveTermController removeTermController;
     private final UUID planId;
     private final JLabel message = new JLabel(" ");
     private final JPanel termsPanel = new JPanel();
 
     public AcademicPlannerPanel(UUID planId, AcademicPlannerViewModel viewModel, AddCourseToPlanController controller,
-                                AddTermToPlanController addTermController) {
+                                AddTermToPlanController addTermController, RemoveTermController removeTermController) {
         super(new BorderLayout(8, 8));
         this.planId = planId;
         this.controller = controller;
+        this.removeTermController = removeTermController;
 
         JPanel header = new JPanel(new BorderLayout());
         JPanel titleRow = new JPanel(new BorderLayout());
@@ -47,13 +51,15 @@ public class AcademicPlannerPanel extends JPanel implements PropertyChangeListen
     }
 
     private void showAddTermDialog(AddTermToPlanController addTermController) {
-        JComboBox<String> season = new JComboBox<>(new String[]{"Winter", "Summer", "Fall"});
+        JComboBox<String> season = new JComboBox<>(new String[]{"Fall", "Winter", "Summer"});
         int currentYear = Year.now().getValue();
         Integer[] years = new Integer[13];
         for (int i = 0; i < years.length; i++) {
             years[i] = currentYear - 6 + i;
         }
         JComboBox<Integer> year = new JComboBox<>(years);
+        int academicYear = LocalDate.now().getMonthValue() >= 9 ? currentYear : currentYear - 1;
+        year.setSelectedItem(academicYear);
         JPanel form = new JPanel(new GridLayout(2, 2, 8, 8));
         form.add(new JLabel("Term"));
         form.add(season);
@@ -84,7 +90,7 @@ public class AcademicPlannerPanel extends JPanel implements PropertyChangeListen
         message.setText(state.getMessage().isEmpty() ? " " : state.getMessage());
         termsPanel.removeAll();
         for (PlannerTerm term : state.getTerms()) {
-            termsPanel.add(new TermPanel(planId, term, controller));
+            termsPanel.add(new TermPanel(planId, term, controller, removeTermController));
             termsPanel.add(Box.createRigidArea(new Dimension(0, 8)));
         }
         if (state.getTerms().isEmpty()) {
