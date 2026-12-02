@@ -1,0 +1,157 @@
+@startuml
+skinparam dpi 150
+skinparam ParticipantBackgroundColor white
+skinparam ParticipantBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+title Use Case 1: Sync Catalog
+
+actor Student
+box "Frameworks & Drivers" #D4E4F6
+  participant Main
+  participant AppBuilder
+  participant CatalogStatusBar
+  participant SearchPanel
+end box
+box "Interface Adapters" #D3EDD4
+  participant SyncCatalogController
+  participant SyncCatalogPresenter
+  participant SyncCatalogViewModel
+end box
+box "Application Business Rules" #F9D3CF
+  participant SyncCatalogInteractor
+end box
+box "Frameworks & Drivers" #D4E4F6
+  participant FileCatalogCache
+  participant HttpCatalogDownloader
+  participant LiveCatalogRepository
+end box
+
+alt on launch
+  Main -> AppBuilder : startCatalogSync()
+  activate AppBuilder
+  AppBuilder -> SyncCatalogController : execute()
+  activate SyncCatalogController
+  SyncCatalogController ->> SyncCatalogInteractor : execute() on a background thread
+  activate SyncCatalogInteractor
+  SyncCatalogController --> AppBuilder
+  deactivate SyncCatalogController
+  AppBuilder --> Main
+  deactivate AppBuilder
+else Student clicks Retry
+  Student -> CatalogStatusBar : clicks Retry
+  activate CatalogStatusBar
+  CatalogStatusBar -> SyncCatalogController : execute()
+  activate SyncCatalogController
+  SyncCatalogController ->> SyncCatalogInteractor : execute() on a background thread
+  SyncCatalogController --> CatalogStatusBar
+  deactivate SyncCatalogController
+  deactivate CatalogStatusBar
+end
+
+SyncCatalogInteractor -> SyncCatalogPresenter : prepareLoadingView()
+activate SyncCatalogPresenter
+SyncCatalogPresenter -> SyncCatalogViewModel : setState(SyncCatalogState)
+SyncCatalogPresenter -> SyncCatalogViewModel : firePropertyChanged()
+activate SyncCatalogViewModel
+SyncCatalogViewModel -> CatalogStatusBar : propertyChange(evt)
+activate CatalogStatusBar
+CatalogStatusBar ->> CatalogStatusBar : invokeLater(redraw(SyncCatalogState))
+CatalogStatusBar --> SyncCatalogViewModel
+deactivate CatalogStatusBar
+SyncCatalogViewModel --> SyncCatalogPresenter
+deactivate SyncCatalogViewModel
+SyncCatalogPresenter --> SyncCatalogInteractor
+deactivate SyncCatalogPresenter
+
+SyncCatalogInteractor -> FileCatalogCache : hasCache()
+activate FileCatalogCache
+FileCatalogCache --> SyncCatalogInteractor : boolean
+deactivate FileCatalogCache
+opt a cached catalog exists
+  SyncCatalogInteractor -> FileCatalogCache : cachedTime()
+  activate FileCatalogCache
+  FileCatalogCache --> SyncCatalogInteractor : Optional<Instant>
+  deactivate FileCatalogCache
+end
+
+SyncCatalogInteractor -> HttpCatalogDownloader : fetchIfNewer(cachedTime)
+activate HttpCatalogDownloader
+HttpCatalogDownloader -> HttpCatalogDownloader : GET /db, with If-Modified-Since\nif cachedTime is present
+
+alt network error or other status
+  HttpCatalogDownloader --> SyncCatalogInteractor : CatalogUnavailableException
+  deactivate HttpCatalogDownloader
+  SyncCatalogInteractor -> SyncCatalogInteractor : useCacheBecause(OFFLINE_USING_CACHE, message):\nloadCached() if hasCache(), else prepareFailView(message)
+else 304 Not Modified
+  HttpCatalogDownloader --> SyncCatalogInteractor : FetchResult NOT_MODIFIED
+  deactivate HttpCatalogDownloader
+  SyncCatalogInteractor -> FileCatalogCache : loadCached()
+  activate FileCatalogCache
+  alt cache readable
+    FileCatalogCache --> SyncCatalogInteractor : CatalogReader
+    deactivate FileCatalogCache
+  else CatalogLoadException
+    FileCatalogCache --> SyncCatalogInteractor : CatalogLoadException
+    deactivate FileCatalogCache
+    SyncCatalogInteractor -> SyncCatalogInteractor : downloadFresh(): fetchIfNewer(empty), then\ninstallDownload(DownloadedCatalog) or prepareFailView(message)
+  end
+else 200 OK
+  HttpCatalogDownloader --> SyncCatalogInteractor : FetchResult DOWNLOADED
+  deactivate HttpCatalogDownloader
+  SyncCatalogInteractor -> SyncCatalogInteractor : installDownload(DownloadedCatalog)
+  alt load and install succeed
+    SyncCatalogInteractor -> FileCatalogCache : load(DownloadedCatalog)
+    activate FileCatalogCache
+    FileCatalogCache --> SyncCatalogInteractor : CatalogReader
+    deactivate FileCatalogCache
+    SyncCatalogInteractor -> FileCatalogCache : install(DownloadedCatalog)
+    activate FileCatalogCache
+    FileCatalogCache --> SyncCatalogInteractor
+    deactivate FileCatalogCache
+  else load or install throws CatalogLoadException
+    SyncCatalogInteractor -> FileCatalogCache : discard(DownloadedCatalog)
+    activate FileCatalogCache
+    FileCatalogCache --> SyncCatalogInteractor
+    deactivate FileCatalogCache
+    SyncCatalogInteractor -> SyncCatalogInteractor : useCacheBecause(UPDATE_FAILED_USING_CACHE, message):\nloadCached() if hasCache(), else prepareFailView(message)
+  end
+end
+
+alt a catalog was loaded
+  SyncCatalogInteractor -> SyncCatalogInteractor : finish(CatalogReader, Outcome)
+  SyncCatalogInteractor -> LiveCatalogRepository : replace(CatalogReader)
+  activate LiveCatalogRepository
+  LiveCatalogRepository --> SyncCatalogInteractor
+  deactivate LiveCatalogRepository
+  SyncCatalogInteractor -> SyncCatalogInteractor : build SyncCatalogOutputData from\nthe catalog's version() and course and program counts
+  SyncCatalogInteractor -> SyncCatalogPresenter : prepareSuccessView(SyncCatalogOutputData)
+  activate SyncCatalogPresenter
+else no usable catalog
+  SyncCatalogInteractor -> SyncCatalogPresenter : prepareFailView(message)
+end
+
+SyncCatalogPresenter -> SyncCatalogViewModel : setState(SyncCatalogState)
+SyncCatalogPresenter -> SyncCatalogViewModel : firePropertyChanged()
+activate SyncCatalogViewModel
+SyncCatalogViewModel -> CatalogStatusBar : propertyChange(evt)
+activate CatalogStatusBar
+CatalogStatusBar ->> CatalogStatusBar : invokeLater(redraw(SyncCatalogState))
+CatalogStatusBar --> Student : shows the status, with Retry on a warning or error
+CatalogStatusBar --> SyncCatalogViewModel
+deactivate CatalogStatusBar
+SyncCatalogViewModel -> SearchPanel : refresh(), from AppBuilder's listener when not loading
+activate SearchPanel
+SearchPanel ->> SearchPanel : invokeLater(search())
+SearchPanel --> SyncCatalogViewModel
+deactivate SearchPanel
+SyncCatalogViewModel --> SyncCatalogPresenter
+deactivate SyncCatalogViewModel
+SyncCatalogPresenter --> SyncCatalogInteractor
+deactivate SyncCatalogPresenter
+deactivate SyncCatalogInteractor
+
+opt execute() throws
+  SyncCatalogController -> SyncCatalogPresenter : prepareFailView("Something went wrong\nloading course data.")
+end
+@enduml
