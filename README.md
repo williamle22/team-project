@@ -302,10 +302,251 @@ _The data source is still to be decided; see [API Usage](#api-usage)._
 
 ## Design Diagrams
 
-### UML Class Diagram
+PlantUML sources are in [`docs/diagrams/plantuml`](docs/diagrams/plantuml).
 
+### UML Class Diagrams
+
+#### Clean Architecture
+
+<details>
+<summary>Show diagram</summary>
+
+![Clean Architecture overview of dgx](docs/diagrams/images/architecture.png)
+
+</details>
+
+#### Use Case 1: Sync Catalog
+
+<details>
+<summary>Show diagram</summary>
+
+![Use Case 1 class diagram](docs/diagrams/images/uc1-sync-catalog-class.png)
+
+</details>
+
+#### Use Case 2: Search Courses
+
+<details>
+<summary>Show diagram</summary>
+
+![Use Case 2 search Courses class diagram](docs/diagrams/images/uc2-search-courses-class.png)
+
+</details>
+
+#### Use Case 2: Search Programs
+
+<details>
+<summary>Show diagram</summary>
+
+![Use Case 2 search Programs class diagram](docs/diagrams/images/uc2-search-programs-class.png)
+
+</details>
+
+#### Use Case 3: View Course Details
+
+<details>
+<summary>Show diagram</summary>
+
+_Not added yet._
+
+<!-- ![Use Case 3 class diagram](docs/diagrams/images/uc3-view-course-details-class.png) -->
+
+</details>
+
+#### Use Case 4: View Course Evaluations
+
+<details>
+<summary>Show diagram</summary>
+
+_Not added yet._
+
+<!-- ![Use Case 4 class diagram](docs/diagrams/images/uc4-view-course-evaluations-class.png) -->
+
+</details>
+
+#### Use Case 5: Edit a Plan
+
+<details>
+<summary>Show diagram</summary>
+
+_Not added yet._
+
+<!-- ![Use Case 5 class diagram](docs/diagrams/images/uc5-edit-plan-class.png) -->
+
+</details>
+
+#### Use Case 6: Manage Plans
+
+<details>
+<summary>Show diagram</summary>
+
+_Not added yet._
+
+<!-- ![Use Case 6 class diagram](docs/diagrams/images/uc6-manage-plans-class.png) -->
+
+</details>
+
+#### Use Case 7: Import and Export Plans
+
+<details>
+<summary>Show diagram</summary>
+
+_Not added yet._
+
+<!-- ![Use Case 7 class diagram](docs/diagrams/images/uc7-import-export-plans-class.png) -->
+
+</details>
+
+#### Use Case 8: Check Eligibility
+
+<details>
+<summary>Show diagram</summary>
+
+![Use Case 8 class diagram](docs/diagrams/images/uc8-check-eligibility-class.png)
+
+</details>
+
+#### Use Case 9: Record Grades and Calculate CGPA
+
+<details>
+<summary>Show diagram</summary>
+
+_Not added yet._
+
+<!-- ![Use Case 9 class diagram](docs/diagrams/images/uc9-record-grades-class.png) -->
+
+</details>
+
+#### Use Case 10: Check Graduation Eligibility
+
+<details>
+<summary>Show diagram</summary>
+
+![Use Case 10 class diagram](docs/diagrams/images/uc10-check-graduation-class.png)
+
+</details>
+
+#### Use Case 11: Build Timetable
+
+<details>
+<summary>Show diagram</summary>
+
+![Use Case 11 class diagram](docs/diagrams/images/uc11-build-timetable-class.png)
+
+</details>
 
 ### Sequence Diagrams
+
+#### Use Case 1: Sync Catalog
+
+<details>
+<summary>Show diagram</summary>
+
+![Use Case 1 sequence diagram](docs/diagrams/images/uc1-sync-catalog-sequence.png)
+
+</details>
+
+#### Use Case 2: Search Courses
+
+<details>
+<summary>Show diagram</summary>
+
+![Use Case 2 search Courses sequence diagram](docs/diagrams/images/uc2-search-courses-sequence.png)
+
+</details>
+
+#### Use Case 3: View Course Details
+
+<details>
+<summary>Show diagram</summary>
+
+_Not added yet._
+
+<!-- ![Use Case 3 sequence diagram](docs/diagrams/images/uc3-view-course-details-sequence.png) -->
+
+</details>
+
+#### Use Case 4: View Course Evaluations
+
+<details>
+<summary>Show diagram</summary>
+
+_Not added yet._
+
+<!-- ![Use Case 4 sequence diagram](docs/diagrams/images/uc4-view-course-evaluations-sequence.png) -->
+
+</details>
+
+#### Use Case 5: Edit a Plan
+
+<details>
+<summary>Show diagram</summary>
+
+_Not added yet._
+
+<!-- ![Use Case 5 sequence diagram](docs/diagrams/images/uc5-edit-plan-sequence.png) -->
+
+</details>
+
+#### Use Case 6: Manage Plans
+
+<details>
+<summary>Show diagram</summary>
+
+_Not added yet._
+
+<!-- ![Use Case 6 sequence diagram](docs/diagrams/images/uc6-manage-plans-sequence.png) -->
+
+</details>
+
+#### Use Case 7: Import and Export Plans
+
+<details>
+<summary>Show diagram</summary>
+
+_Not added yet._
+
+<!-- ![Use Case 7 sequence diagram](docs/diagrams/images/uc7-import-export-plans-sequence.png) -->
+
+</details>
+
+#### Use Case 8: Check Eligibility
+
+<details>
+<summary>Show diagram</summary>
+
+![Use Case 8 sequence diagram](docs/diagrams/images/uc8-check-eligibility-sequence.png)
+
+</details>
+
+#### Use Case 9: Record Grades and Calculate CGPA
+
+<details>
+<summary>Show diagram</summary>
+
+_Not added yet._
+
+<!-- ![Use Case 9 sequence diagram](docs/diagrams/images/uc9-record-grades-sequence.png) -->
+
+</details>
+
+#### Use Case 10: Check Graduation Eligibility
+
+<details>
+<summary>Show diagram</summary>
+
+![Use Case 10 sequence diagram](docs/diagrams/images/uc10-check-graduation-sequence.png)
+
+</details>
+
+#### Use Case 11: Build Timetable
+
+<details>
+<summary>Show diagram</summary>
+
+![Use Case 11 sequence diagram](docs/diagrams/images/uc11-build-timetable-sequence.png)
+
+</details>
 
 ---
 
