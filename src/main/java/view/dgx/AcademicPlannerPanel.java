@@ -6,6 +6,10 @@ import interface_adapter.dgx.AcademicPlannerViewModel;
 import interface_adapter.dgx.AddCourseToPlanController;
 import interface_adapter.dgx.AddTermToPlanController;
 import interface_adapter.dgx.RemoveTermController;
+import interface_adapter.dgx.AddProgramToPlanController;
+import interface_adapter.dgx.ProgramSectionViewModel;
+import interface_adapter.search_programs.SearchProgramsController;
+import interface_adapter.search_programs.SearchProgramsViewModel;
 import entity.term.Season;
 
 import javax.swing.*;
@@ -25,14 +29,20 @@ public class AcademicPlannerPanel extends JPanel implements PropertyChangeListen
     private final JLabel message = new JLabel(" ");
     private final JPanel termsPanel = new JPanel();
     private final JPanel plannerContent = new JPanel();
-    private final ProgramSectionPanel programSection = new ProgramSectionPanel();
+    private final ProgramSectionPanel programSection;
 
     public AcademicPlannerPanel(UUID planId, AcademicPlannerViewModel viewModel, AddCourseToPlanController controller,
-                                AddTermToPlanController addTermController, RemoveTermController removeTermController) {
+                                AddTermToPlanController addTermController, RemoveTermController removeTermController,
+                                ProgramSectionViewModel programSectionViewModel,
+                                SearchProgramsViewModel searchProgramsViewModel,
+                                SearchProgramsController searchProgramsController,
+                                AddProgramToPlanController addProgramController) {
         super(new BorderLayout(8, 8));
         this.planId = planId;
         this.controller = controller;
         this.removeTermController = removeTermController;
+        this.programSection = new ProgramSectionPanel(planId, programSectionViewModel,
+                searchProgramsViewModel, searchProgramsController, addProgramController);
 
         JPanel header = new JPanel(new BorderLayout());
         JPanel titleRow = new JPanel(new BorderLayout());
