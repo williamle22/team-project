@@ -17,7 +17,7 @@ class PlanControllerCourseActionsTest {
 
     private final List<AddCourseToPlanInputData> inputs = new ArrayList<>();
     private final PlanController controller = new PlanController(inputs::add, input -> { }, input -> { },
-            input -> { }, input -> { });
+            input -> { }, input -> { }, input -> { });
 
     @Test
     void sendsPlanCourseAndTermToInteractor() {

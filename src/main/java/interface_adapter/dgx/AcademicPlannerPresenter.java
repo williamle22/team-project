@@ -13,6 +13,8 @@ import use_case.add_program_to_plan.AddProgramToPlanOutputData;
 import use_case.remove_program_from_plan.RemoveProgramFromPlanOutputBoundary;
 import use_case.remove_program_from_plan.RemoveProgramFromPlanOutputData;
 import use_case.ProgramRow;
+import use_case.update_program_status.UpdateProgramStatusOutputBoundary;
+import use_case.update_program_status.UpdateProgramStatusOutputData;
 
 import java.util.List;
 import java.util.Objects;
@@ -20,7 +22,8 @@ import java.util.stream.Collectors;
 
 /** Presents ready-to-display term rows in the planner view model. */
 public final class AcademicPlannerPresenter implements AddCourseToPlanOutputBoundary, AddTermToPlanOutputBoundary,
-        RemoveTermOutputBoundary, AddProgramToPlanOutputBoundary, RemoveProgramFromPlanOutputBoundary {
+        RemoveTermOutputBoundary, AddProgramToPlanOutputBoundary, RemoveProgramFromPlanOutputBoundary,
+        UpdateProgramStatusOutputBoundary {
     private final AcademicPlannerViewModel viewModel;
 
     public AcademicPlannerPresenter(AcademicPlannerViewModel viewModel) {
@@ -73,9 +76,15 @@ public final class AcademicPlannerPresenter implements AddCourseToPlanOutputBoun
         presentPrograms(data.getPrograms(), data.getMessage());
     }
 
+    @Override
+    public void prepareSuccessView(UpdateProgramStatusOutputData data) {
+        Objects.requireNonNull(data, "data");
+        presentPrograms(data.getPrograms(), data.getMessage());
+    }
+
     private void presentPrograms(List<ProgramRow> programs, String message) {
         List<PlannerProgram> displayPrograms = programs.stream()
-                .map(program -> new PlannerProgram(program.getCode(), program.getName()))
+                .map(program -> new PlannerProgram(program.getCode(), program.getName(), program.getStatus()))
                 .collect(Collectors.toList());
         AcademicPlannerState current = viewModel.getState();
         viewModel.setState(new AcademicPlannerState(current.getTerms(), displayPrograms,

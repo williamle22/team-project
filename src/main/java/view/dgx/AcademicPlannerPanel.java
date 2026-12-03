@@ -79,7 +79,7 @@ public class AcademicPlannerPanel extends JPanel implements PropertyChangeListen
         int result = selectedValue instanceof Integer ? (Integer) selectedValue : JOptionPane.CLOSED_OPTION;
         if (result == JOptionPane.OK_OPTION) {
             Season selectedSeason = Season.valueOf(((String) season.getSelectedItem()).toUpperCase());
-            planController.addTerm(planId, selectedSeason, (Integer) year.getSelectedItem());
+            planController.addTerm(planId, selectedSeason.name(), (Integer) year.getSelectedItem());
         }
     }
 

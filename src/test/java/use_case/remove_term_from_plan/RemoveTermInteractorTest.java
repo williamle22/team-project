@@ -33,7 +33,7 @@ class RemoveTermInteractorTest {
     void removesTermAndPresentsUpdatedPlan() {
         Plan plan = newPlan(AcademicTerm.fall(2026), AcademicTerm.winter(2027));
         plans.save(plan);
-        interactor.execute(new RemoveTermInputData(planId, Season.FALL, 2026));
+        interactor.execute(new RemoveTermInputData(planId, Season.FALL.name(), 2026));
         assertEquals(List.of(AcademicTerm.winter(2027)), plans.findPlan(planId).orElseThrow().getTerms());
         assertEquals("Removed Fall 2026 from your plan.", presenter.data.getMessage());
         assertEquals(1, presenter.successCount);
@@ -41,14 +41,14 @@ class RemoveTermInteractorTest {
 
     @Test
     void missingPlanReportsFailure() {
-        interactor.execute(new RemoveTermInputData(planId, Season.FALL, 2026));
+        interactor.execute(new RemoveTermInputData(planId, Season.FALL.name(), 2026));
         assertEquals(List.of("The academic plan couldn't be found."), presenter.failures);
     }
 
     @Test
     void missingTermReportsFailure() {
         plans.save(newPlan(AcademicTerm.fall(2026)));
-        interactor.execute(new RemoveTermInputData(planId, Season.SUMMER, 2027));
+        interactor.execute(new RemoveTermInputData(planId, Season.SUMMER.name(), 2027));
         assertEquals(List.of("Summer 2027 isn't in this plan"), presenter.failures);
     }
 
@@ -57,7 +57,7 @@ class RemoveTermInteractorTest {
         Plan plan = newPlan(AcademicTerm.fall(2026));
         plan.addCourse("CSC148H1", Placement.fallWinter(2026, F));
         plans.save(plan);
-        interactor.execute(new RemoveTermInputData(planId, Season.FALL, 2026));
+        interactor.execute(new RemoveTermInputData(planId, Season.FALL.name(), 2026));
         assertEquals(List.of("Fall 2026 still has courses in it"), presenter.failures);
         assertEquals(List.of(AcademicTerm.fall(2026)), plans.findPlan(planId).orElseThrow().getTerms());
     }

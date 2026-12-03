@@ -2,6 +2,7 @@ package use_case.add_term_to_plan;
 
 import entity.plan.Plan;
 import entity.term.AcademicTerm;
+import entity.term.Season;
 import use_case.PlanRepository;
 import use_case.TermRow;
 
@@ -20,6 +21,13 @@ public final class AddTermToPlanInteractor implements AddTermToPlanInputBoundary
     @Override
     public void execute(AddTermToPlanInputData input) {
         Objects.requireNonNull(input, "input");
+        Season season;
+        try {
+            season = Season.valueOf(input.getSeason());
+        } catch (IllegalArgumentException e) {
+            presenter.prepareFailView("Unknown season: " + input.getSeason() + ".");
+            return;
+        }
         Optional<Plan> storedPlan = plans.findPlan(input.getPlanId());
         if (storedPlan.isEmpty()) {
             presenter.prepareFailView("The academic plan couldn't be found.");
@@ -27,7 +35,7 @@ public final class AddTermToPlanInteractor implements AddTermToPlanInputBoundary
         }
 
         Plan plan = storedPlan.get();
-        AcademicTerm term = new AcademicTerm(input.getSeason(), input.getYear());
+        AcademicTerm term = new AcademicTerm(season, input.getYear());
         if (plan.getTerms().contains(term)) {
             presenter.prepareFailView(term + " is already in your plan.");
             return;

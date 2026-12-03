@@ -52,7 +52,7 @@ public final class TermPanel extends JPanel {
         removeButton.setFont(removeButton.getFont().deriveFont(20f));
         removeButton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         removeButton.addActionListener(e -> controller.removeTerm(planId,
-                Season.valueOf(term.getSeason()), term.getYear()));
+                term.getSeason(), term.getYear()));
         row.add(header, BorderLayout.WEST);
         row.add(removeButton, BorderLayout.EAST);
 

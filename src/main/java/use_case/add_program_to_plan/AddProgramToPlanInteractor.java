@@ -9,7 +9,7 @@ import use_case.PlanRepository;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Adds an intended program to a plan and returns the updated program names. */
+/** Adds an intended program to a plan and returns the updated program rows. */
 public final class AddProgramToPlanInteractor implements AddProgramToPlanInputBoundary {
     private final PlanRepository plans;
     private final CatalogReader catalog;
