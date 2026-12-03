@@ -8,10 +8,12 @@ import use_case.check_eligibility.CheckEligibilityInputData;
 public final class CheckEligibilityController {
     private final CheckEligibilityInputBoundary interactor;
 
+    /** Creates a controller. */
     public CheckEligibilityController(CheckEligibilityInputBoundary interactor) {
         this.interactor = interactor;
     }
 
+    /** Checks each planned course in plan {@code planId}. */
     public void execute(UUID planId) {
         interactor.execute(new CheckEligibilityInputData(planId));
     }

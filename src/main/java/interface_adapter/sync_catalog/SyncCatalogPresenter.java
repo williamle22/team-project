@@ -17,6 +17,7 @@ public final class SyncCatalogPresenter implements SyncCatalogOutputBoundary {
 
     private final SyncCatalogViewModel viewModel;
 
+    /** Creates a presenter that updates {@code viewModel}. */
     public SyncCatalogPresenter(SyncCatalogViewModel viewModel) {
         this.viewModel = viewModel;
     }

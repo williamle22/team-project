@@ -14,6 +14,7 @@ public final class SearchProgramsInteractor implements SearchProgramsInputBounda
     private final SearchProgramsDataAccessInterface catalog;
     private final SearchProgramsOutputBoundary presenter;
 
+    /** Creates the Use Case 2 program search interactor. */
     public SearchProgramsInteractor(SearchProgramsDataAccessInterface catalog,
                                     SearchProgramsOutputBoundary presenter) {
         this.catalog = catalog;

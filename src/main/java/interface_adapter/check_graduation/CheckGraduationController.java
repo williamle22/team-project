@@ -8,6 +8,7 @@ import use_case.check_graduation.CheckGraduationInputData;
 public final class CheckGraduationController {
     private final CheckGraduationInputBoundary interactor;
 
+    /** Creates a controller. */
     public CheckGraduationController(CheckGraduationInputBoundary interactor) {
         this.interactor = interactor;
     }

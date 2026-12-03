@@ -42,6 +42,7 @@ public final class CourseFilter {
         this.perDesignator = b.perDesignator;
     }
 
+    /** Returns a builder with every field unset, which builds a filter that matches every course. */
     public static Builder builder() {
         return new Builder();
     }
@@ -194,6 +195,7 @@ public final class CourseFilter {
         sb.append(name).append('=').append(value);
     }
 
+    /** Builds a {@link CourseFilter}. Fields that you don't set stay empty, absent, or {@code false}. */
     public static final class Builder {
         private List<String> courses = List.of();
         private List<String> designators = List.of();
@@ -211,72 +213,96 @@ public final class CourseFilter {
 
         private Builder() {}
 
+        /**
+         * Sets the course codes to match. A course matches if it's in this list or has one of the
+         * {@code designators}.
+         */
         public Builder courses(List<String> v) {
             this.courses = Objects.requireNonNull(v);
             return this;
         }
 
+        /**
+         * Sets the designators to match, such as {@code CSC}. A course matches if it has one of them or is in
+         * {@code courses}.
+         */
         public Builder designators(List<String> v) {
             this.designators = Objects.requireNonNull(v);
             return this;
         }
 
+        /** Sets the levels a matching course must be at, such as {@code 300} or {@code 400}. */
         public Builder levels(List<Integer> v) {
             this.levels = Objects.requireNonNull(v);
             return this;
         }
 
+        /** Sets the breadth categories, 1-5. A matching course must have one of them. */
         public Builder breadth(List<Integer> v) {
             this.breadth = Objects.requireNonNull(v);
             return this;
         }
 
+        /** Sets the names of course lists in the program's completion. A matching course must be on one of them. */
         public Builder lists(List<String> v) {
             this.lists = Objects.requireNonNull(v);
             return this;
         }
 
+        /** Sets the completion row numbers. A matching course must count toward one of them. */
         public Builder requirements(List<Integer> v) {
             this.requirements = Objects.requireNonNull(v);
             return this;
         }
 
+        /** Sets the course codes that never match. */
         public Builder exclude(List<String> v) {
             this.exclude = Objects.requireNonNull(v);
             return this;
         }
 
+        /** Sets the designators whose courses never match. */
         public Builder excludeDesignators(List<String> v) {
             this.excludeDesignators = Objects.requireNonNull(v);
             return this;
         }
 
+        /** Sets the most credits a matching course can be worth, such as {@code 0.5}. */
         public Builder maxCourseAmount(Double v) {
             this.maxCourseAmount = Objects.requireNonNull(v);
             return this;
         }
 
+        /** Sets the minimum percent each matching course needs. {@link AverageReq} rejects a filter that sets it. */
         public Builder minGrade(Integer v) {
             this.minGrade = Objects.requireNonNull(v);
             return this;
         }
 
+        /** Sets whether only transfer credits match. */
         public Builder transfer(boolean v) {
             this.transfer = v;
             return this;
         }
 
+        /** Sets whether only courses taken Credit/No Credit match. */
         public Builder crNcr(boolean v) {
             this.crNcr = v;
             return this;
         }
 
+        /**
+         * Sets whether a limit applies to each designator separately, such as at most 15.0 credits with any one
+         * designator.
+         */
         public Builder perDesignator(boolean v) {
             this.perDesignator = v;
             return this;
         }
 
         /**
+         * Returns a filter with the values set on this builder.
+         *
          * @throws IllegalArgumentException if {@code maxCourseAmount} is negative or not finite, or {@code minGrade} is
          *     outside 0-100
          */

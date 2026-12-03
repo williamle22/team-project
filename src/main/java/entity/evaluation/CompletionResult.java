@@ -13,6 +13,7 @@ public final class CompletionResult {
     private final List<RowResult> rows;
     private final Status overall;
 
+    /** Creates a completion result. */
     public CompletionResult(List<RowResult> rows, Status overall) {
         this.rows = List.copyOf(Objects.requireNonNull(rows, "rows"));
         this.overall = Objects.requireNonNull(overall, "overall");
@@ -26,6 +27,7 @@ public final class CompletionResult {
         return overall;
     }
 
+    /** Returns the result for row {@code number}, or empty if there's no such row. */
     public Optional<RowResult> row(int number) {
         return rows.stream().filter(r -> r.getNumber() == number).findFirst();
     }

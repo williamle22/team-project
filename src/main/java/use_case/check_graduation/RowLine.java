@@ -17,6 +17,7 @@ public final class RowLine {
     private final List<String> claimed;
     private final List<RowLine> children;
 
+    /** Creates a line. {@code reason} is {@code null} if there's nothing to explain. */
     public RowLine(String label, String text, Status status, String reason, List<String> claimed,
                    List<RowLine> children) {
         this.label = Objects.requireNonNull(label, "label");

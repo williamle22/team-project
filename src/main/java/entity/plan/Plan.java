@@ -148,10 +148,12 @@ public final class Plan {
                 .collect(Collectors.toUnmodifiableList());
     }
 
+    /** Returns the codes of programs with status {@code ENROLLED}, in plan order. */
     public List<String> enrolledPrograms() {
         return programCodesWith(ProgramStatus.ENROLLED);
     }
 
+    /** Returns the codes of programs with status {@code INTENDED}, in plan order. */
     public List<String> intendedPrograms() {
         return programCodesWith(ProgramStatus.INTENDED);
     }
@@ -161,6 +163,11 @@ public final class Plan {
                 .collect(Collectors.toUnmodifiableList());
     }
 
+    /**
+     * Sets the plan's name.
+     *
+     * @throws IllegalArgumentException if {@code name} is {@code null} or blank
+     */
     public void rename(String name) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("name must not be blank");
@@ -173,6 +180,11 @@ public final class Plan {
         this.degree = degree;
     }
 
+    /**
+     * Adds a program to the plan.
+     *
+     * @throws IllegalArgumentException if the plan already has a program with {@code code}
+     */
     public void addProgram(String code, ProgramStatus status) {
         if (programs.stream().anyMatch(p -> p.getCode().equals(code))) {
             throw new IllegalArgumentException(code + " is already in this plan");
@@ -180,11 +192,21 @@ public final class Plan {
         programs.add(new ProgramSelection(code, status));
     }
 
+    /**
+     * Changes the status of program {@code code}.
+     *
+     * @throws IllegalArgumentException if the plan doesn't have program {@code code}
+     */
     public void setProgramStatus(String code, ProgramStatus status) {
         int i = programIndex(code);
         programs.set(i, programs.get(i).withStatus(status));
     }
 
+    /**
+     * Removes program {@code code}.
+     *
+     * @throws IllegalArgumentException if the plan doesn't have program {@code code}
+     */
     public void removeProgram(String code) {
         if (!programs.removeIf(p -> p.getCode().equals(code))) {
             throw new IllegalArgumentException(code + " isn't in this plan");
@@ -200,6 +222,11 @@ public final class Plan {
         throw new IllegalArgumentException(code + " isn't in this plan");
     }
 
+    /**
+     * Adds {@code term} and keeps the terms sorted.
+     *
+     * @throws IllegalArgumentException if the plan already has {@code term}
+     */
     public void addTerm(AcademicTerm term) {
         Objects.requireNonNull(term, "term");
         if (terms.contains(term)) {
@@ -210,6 +237,8 @@ public final class Plan {
     }
 
     /**
+     * Removes {@code term} from the plan.
+     *
      * @throws IllegalArgumentException if {@code term} isn't in the plan
      * @throws IllegalStateException if a course occupies {@code term}
      */
@@ -257,6 +286,11 @@ public final class Plan {
         replaceCourse(courses.get(courseIndex(id)).withPlacement(to));
     }
 
+    /**
+     * Removes the entry with id {@code id}.
+     *
+     * @throws IllegalArgumentException if no entry has that id
+     */
     public void removeCourse(UUID id) {
         courses.remove(courseIndex(id));
     }
@@ -292,6 +326,11 @@ public final class Plan {
         throw new IllegalArgumentException("no course with id " + id);
     }
 
+    /**
+     * Adds a transfer credit.
+     *
+     * @throws IllegalArgumentException if the plan already has a transfer credit with the same code
+     */
     public void addTransferCredit(TransferCredit credit) {
         Objects.requireNonNull(credit, "credit");
         if (transferCredits.stream().anyMatch(t -> t.getCode().equals(credit.getCode()))) {
@@ -300,6 +339,11 @@ public final class Plan {
         transferCredits.add(credit);
     }
 
+    /**
+     * Removes the transfer credit with code {@code code}.
+     *
+     * @throws IllegalArgumentException if the plan has no transfer credit with that code
+     */
     public void removeTransferCredit(String code) {
         if (!transferCredits.removeIf(t -> t.getCode().equals(code))) {
             throw new IllegalArgumentException(code + " isn't a transfer credit in this plan");

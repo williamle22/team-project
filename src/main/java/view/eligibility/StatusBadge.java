@@ -20,6 +20,7 @@ public final class StatusBadge extends JComponent {
 
     private String status = "";
 
+    /** Sets the status, such as {@code "met"}, and updates the color and tooltip. */
     public void setStatus(String status) {
         this.status = status;
         setToolTipText(tooltipFor(status));
@@ -41,6 +42,7 @@ public final class StatusBadge extends JComponent {
         paintDot(g, status, (getWidth() - size) / 2, (getHeight() - size) / 2, size);
     }
 
+    /** Returns the dot color for {@code status}, or gray for an unknown status. */
     public static Color colourFor(String status) {
         switch (status) {
             case "met":

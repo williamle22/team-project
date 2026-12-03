@@ -27,6 +27,7 @@ public final class CatalogStatusBar extends JPanel implements PropertyChangeList
     private final JProgressBar progress = new JProgressBar();
     private final JButton retry = new JButton("Retry");
 
+    /** Creates a status bar that shows {@code viewModel}'s current state and listens for changes. */
     public CatalogStatusBar(SyncCatalogViewModel viewModel, SyncCatalogController controller) {
         super(new FlowLayout(FlowLayout.LEFT));
         progress.setIndeterminate(true);

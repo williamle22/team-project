@@ -9,6 +9,12 @@ public final class AndReq extends Requirement {
     private final List<Requirement> items;
     private final Double weight;
 
+    /**
+     * Creates an {@code and} node. {@code weight} is the credit that a pair of courses contributes, or {@code null} if
+     * it isn't set.
+     *
+     * @throws IllegalArgumentException if {@code weight} is negative or not finite
+     */
     public AndReq(List<Requirement> items, Double weight, boolean concurrent) {
         super(concurrent);
         this.items = List.copyOf(Objects.requireNonNull(items, "items"));

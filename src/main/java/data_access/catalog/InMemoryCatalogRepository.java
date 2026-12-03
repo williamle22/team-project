@@ -18,7 +18,11 @@ public final class InMemoryCatalogRepository implements CatalogReader {
     private final Map<String, Program> programs = new TreeMap<>();
     private final CatalogVersion version;
 
-    /** @throws IllegalArgumentException if two courses or two programs share a code */
+    /**
+     * Creates a repository with a loaded catalog.
+     *
+     * @throws IllegalArgumentException if two courses or two programs share a code
+     */
     public InMemoryCatalogRepository(Collection<Course> courses, Collection<Program> programs,
                                      CatalogVersion version) {
         for (Course course : courses) {

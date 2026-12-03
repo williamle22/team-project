@@ -12,10 +12,12 @@ import java.util.Objects;
 public final class CurrentAcademicYear {
     private final Clock clock;
 
+    /** Creates a check that reads today's date from {@code clock}. */
     public CurrentAcademicYear(Clock clock) {
         this.clock = Objects.requireNonNull(clock, "clock");
     }
 
+    /** Returns whether {@code placement} is in the current academic year. */
     public boolean isCurrent(Placement placement) {
         LocalDate today = LocalDate.now(clock);
         int month = today.getMonthValue();

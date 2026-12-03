@@ -25,6 +25,10 @@ public final class CompletionResolver implements MembershipResolver {
     private final Map<Integer, RowResult> finished = new HashMap<>();
     private final Set<String> visiting = new HashSet<>();
 
+    /**
+     * Creates a resolver for {@code completion}'s lists and rows. It uses {@code snapshot}'s course codes to match
+     * course groups.
+     */
     public CompletionResolver(Completion completion, AcademicSnapshot snapshot) {
         this.completion = completion;
         for (CourseRecord r : snapshot.allRecords()) {

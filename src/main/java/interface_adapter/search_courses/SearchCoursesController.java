@@ -15,6 +15,7 @@ import use_case.search_courses.SearchFilters;
 public final class SearchCoursesController {
     private final SearchCoursesInputBoundary interactor;
 
+    /** Creates a controller. */
     public SearchCoursesController(SearchCoursesInputBoundary interactor) {
         this.interactor = interactor;
     }

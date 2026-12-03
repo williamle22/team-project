@@ -9,6 +9,7 @@ public final class SyncCatalogController {
     private final SyncCatalogInputBoundary interactor;
     private final SyncCatalogOutputBoundary presenter;
 
+    /** Creates a controller that reports unexpected errors to {@code presenter}. */
     public SyncCatalogController(SyncCatalogInputBoundary interactor, SyncCatalogOutputBoundary presenter) {
         this.interactor = interactor;
         this.presenter = presenter;

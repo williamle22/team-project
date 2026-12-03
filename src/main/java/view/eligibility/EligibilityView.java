@@ -19,6 +19,7 @@ public final class EligibilityView implements PropertyChangeListener {
     private final List<Runnable> listeners = new ArrayList<>();
     private EligibilityState state;
 
+    /** Creates a view that starts with {@code viewModel}'s current state and listens for changes. */
     public EligibilityView(EligibilityViewModel viewModel) {
         state = viewModel.getState();
         viewModel.addPropertyChangeListener(this);

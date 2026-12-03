@@ -10,6 +10,7 @@ public final class ProgramProgress {
     private final EnrolmentResult enrolment;
     private final CompletionResult completion;
 
+    /** Creates a program's progress. */
     public ProgramProgress(String programCode, ProgramType type,
                            EnrolmentResult enrolment, CompletionResult completion) {
         this.programCode = Objects.requireNonNull(programCode, "programCode");

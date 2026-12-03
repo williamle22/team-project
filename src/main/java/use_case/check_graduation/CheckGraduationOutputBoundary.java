@@ -2,6 +2,7 @@ package use_case.check_graduation;
 
 /** Receives Use Case 10's results. For each check, the interactor calls exactly one of these methods. */
 public interface CheckGraduationOutputBoundary {
+    /** Called with the results of checking the plan. */
     void prepareSuccessView(CheckGraduationOutputData data);
 
     /**

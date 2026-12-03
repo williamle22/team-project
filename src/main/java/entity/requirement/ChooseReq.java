@@ -8,7 +8,11 @@ public final class ChooseReq extends Requirement {
     private final int count;
     private final List<Requirement> items;
 
-    /** @throws IllegalArgumentException if {@code count} is less than 1 */
+    /**
+     * Creates a {@code choose} node.
+     *
+     * @throws IllegalArgumentException if {@code count} is less than 1
+     */
     public ChooseReq(int count, List<Requirement> items, boolean concurrent) {
         super(concurrent);
         if (count < 1) {

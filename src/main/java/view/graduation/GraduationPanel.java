@@ -46,6 +46,7 @@ public final class GraduationPanel extends JPanel implements PropertyChangeListe
     private final JTree tree = new JTree(new DefaultTreeModel(new DefaultMutableTreeNode()));
     private UUID planId;
 
+    /** Creates a panel that shows {@code viewModel}'s current state and listens for changes. */
     public GraduationPanel(GraduationViewModel viewModel, CheckGraduationController controller) {
         super(new BorderLayout(0, 8));
         this.controller = controller;

@@ -13,6 +13,13 @@ public final class CreditsReq extends Requirement {
     private final Double weight;
     private final CourseFilter filter;
 
+    /**
+     * Creates a {@code credits} node. {@code maxAmount} is {@code null} for no cap, and {@code weight} is {@code null}
+     * to use each course's own weight.
+     *
+     * @throws IllegalArgumentException if {@code amount}, {@code maxAmount}, or {@code weight} is negative or not
+     *     finite
+     */
     public CreditsReq(double amount, Double maxAmount, Double weight, CourseFilter filter, boolean concurrent) {
         super(concurrent);
         if (!Double.isFinite(amount) || amount < 0) {

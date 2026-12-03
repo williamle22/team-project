@@ -19,6 +19,10 @@ public final class RowResult {
     private final EvaluationNode detail;
     private final List<String> claimed;
 
+    /**
+     * Creates a row result. {@code detail} is {@code null} for a limit row or a row without a requirement, and
+     * {@code reason} is {@code null} if there's nothing to explain.
+     */
     public RowResult(CompletionRow row, boolean applicable, Status status, String reason,
                      EvaluationNode detail, List<String> claimed) {
         this.row = Objects.requireNonNull(row, "row");

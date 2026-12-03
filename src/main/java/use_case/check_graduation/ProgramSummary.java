@@ -14,6 +14,7 @@ public final class ProgramSummary {
     private final RowLine completion;
     private final List<String> notes;
 
+    /** Creates one program's result. */
     public ProgramSummary(String code, String title, RowLine enrolment, RowLine completion, List<String> notes) {
         this.code = Objects.requireNonNull(code, "code");
         this.title = Objects.requireNonNull(title, "title");

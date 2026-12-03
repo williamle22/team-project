@@ -16,6 +16,11 @@ public enum Campus {
         return this.value;
     }
 
+    /**
+     * Returns the campus whose backend string is {@code value}, such as {@code "utsg"}.
+     *
+     * @throws IllegalArgumentException if no campus matches {@code value}
+     */
     public static Campus fromString(String value) throws IllegalArgumentException {
         for (Campus c : values()) {
             if (c.value.equals(value)) {

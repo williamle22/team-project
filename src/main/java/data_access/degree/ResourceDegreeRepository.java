@@ -27,6 +27,7 @@ import use_case.DegreeReader;
 public final class ResourceDegreeRepository implements DegreeReader {
     private final Map<DegreeType, Degree> degrees = new EnumMap<>(DegreeType.class);
 
+    /** Creates a repository with the HBA, HBSc, and BCom rules from {@code /degrees} on the classpath. */
     public ResourceDegreeRepository() {
         this("/degrees/hba.json", "/degrees/hbsc.json", "/degrees/bcom.json");
     }

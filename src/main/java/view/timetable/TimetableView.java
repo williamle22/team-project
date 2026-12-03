@@ -44,6 +44,7 @@ public final class TimetableView extends JPanel implements PropertyChangeListene
     private final JPanel sections = new JPanel();
     private UUID planId;
 
+    /** Creates a view that shows {@code viewModel}'s current state and listens for changes. */
     public TimetableView(TimetableViewModel viewModel, BuildTimetableController controller) {
         super(new BorderLayout());
         this.controller = controller;

@@ -15,6 +15,7 @@ public final class SearchCoursesPresenter implements SearchCoursesOutputBoundary
 
     private final SearchCoursesViewModel viewModel;
 
+    /** Creates a presenter that updates {@code viewModel}. */
     public SearchCoursesPresenter(SearchCoursesViewModel viewModel) {
         this.viewModel = viewModel;
     }

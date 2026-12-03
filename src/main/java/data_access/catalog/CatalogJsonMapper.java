@@ -37,10 +37,16 @@ import org.json.JSONObject;
 public final class CatalogJsonMapper {
     private final RequirementJsonMapper requirements;
 
+    /** Creates a mapper. */
     public CatalogJsonMapper() {
         this.requirements = new RequirementJsonMapper();
     }
 
+    /**
+     * Parses a {@code prerequisites} or {@code corequisites} column. Returns {@code null} for a {@code null} column.
+     *
+     * @throws CatalogFormatException if the JSON doesn't match the dgx-backend schema
+     */
     public Requisite parseRequisite(String json) {
         if (json == null) {
             return null;
@@ -54,6 +60,11 @@ public final class CatalogJsonMapper {
         }
     }
 
+    /**
+     * Parses an {@code exclusions} column. Returns {@code null} for a {@code null} column.
+     *
+     * @throws CatalogFormatException if the JSON doesn't match the dgx-backend schema
+     */
     public Exclusions parseExclusions(String json) {
         if (json == null) {
             return null;
@@ -82,6 +93,12 @@ public final class CatalogJsonMapper {
         }
     }
 
+    /**
+     * Parses a {@code breadth} column, a JSON array of category numbers 1-5. Returns an empty list for a {@code null}
+     * column.
+     *
+     * @throws CatalogFormatException if the JSON doesn't match the dgx-backend schema
+     */
     public List<BreadthCategory> parseBreadth(String json) {
         if (json == null) {
             return List.of();
@@ -101,6 +118,12 @@ public final class CatalogJsonMapper {
         }
     }
 
+    /**
+     * Parses a program's {@code areas} column, a JSON array of subject area names. Returns an empty list for a
+     * {@code null} column.
+     *
+     * @throws CatalogFormatException if the JSON doesn't match the dgx-backend schema
+     */
     public List<String> parseAreas(String json) {
         if (json == null) {
             return List.of();
@@ -120,6 +143,11 @@ public final class CatalogJsonMapper {
         }
     }
 
+    /**
+     * Parses a {@code sessions} column. Returns {@code null} for a {@code null} column.
+     *
+     * @throws CatalogFormatException if the JSON doesn't match the dgx-backend schema
+     */
     public Sessions parseSessions(String json) {
         if (json == null) {
             return null;
@@ -143,6 +171,11 @@ public final class CatalogJsonMapper {
         }
     }
 
+    /**
+     * Parses a program's {@code enrolment} column. Returns {@code null} for a {@code null} column.
+     *
+     * @throws CatalogFormatException if the JSON doesn't match the dgx-backend schema, or an exclusion isn't a program
+     */
     public Enrolment parseEnrolment(String json) {
         if (json == null) {
             return null;
@@ -169,6 +202,13 @@ public final class CatalogJsonMapper {
         }
     }
 
+    /**
+     * Parses a program's {@code completion} column, or a degree's completion rules in the same format. Returns
+     * {@code null} if {@code json} is {@code null}.
+     *
+     * @throws CatalogFormatException if the JSON doesn't match the dgx-backend schema, or a row's audience isn't a
+     *     profile
+     */
     public Completion parseCompletion(String json) {
         if (json == null) {
             return null;

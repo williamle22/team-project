@@ -13,6 +13,7 @@ public final class SearchResultItem {
     private final List<Integer> breadth;
     private final boolean offeredThisYear;
 
+    /** Creates a result. {@code weight} is in credits, and {@code breadth} holds breadth category numbers (1-5). */
     public SearchResultItem(String code, String title, double weight,
                             Campus campus, List<Integer> breadth, boolean offeredThisYear) {
         this.code = Objects.requireNonNull(code, "code");

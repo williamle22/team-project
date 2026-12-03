@@ -49,6 +49,7 @@ public final class CheckGraduationInteractor implements CheckGraduationInputBoun
     private final DegreeEvaluator degreeEvaluator = new DegreeEvaluator(completion);
     private final RequirementPrinter printer = new RequirementPrinter();
 
+    /** Creates the Use Case 10 interactor. */
     public CheckGraduationInteractor(PlanReader plans, CatalogReader catalog, DegreeReader degrees,
                                      SnapshotFactory snapshots, CheckGraduationOutputBoundary presenter) {
         this.plans = plans;

@@ -17,6 +17,7 @@ public final class CourseOffering {
     private final Placement placement;
     private final List<Activity> activities;
 
+    /** Creates a course offering. */
     public CourseOffering(String courseCode, Placement placement, List<Activity> activities) {
         this.courseCode = Objects.requireNonNull(courseCode, "courseCode");
         this.placement = Objects.requireNonNull(placement, "placement");
@@ -46,6 +47,7 @@ public final class CourseOffering {
                 .collect(Collectors.toCollection(() -> EnumSet.noneOf(ActivityType.class)));
     }
 
+    /** Returns the activities of type {@code type}, in offering order. */
     public List<Activity> activitiesOf(ActivityType type) {
         return activities.stream().filter(a -> a.getType() == type).collect(Collectors.toUnmodifiableList());
     }

@@ -11,6 +11,10 @@ public final class CheckGraduationInputData {
     private final UUID planId;
     private final boolean projected;
 
+    /**
+     * Creates the input for checking the plan with ID {@code planId}. If {@code projected} is true, the whole plan
+     * counts. Otherwise, only completed courses count.
+     */
     public CheckGraduationInputData(UUID planId, boolean projected) {
         this.planId = Objects.requireNonNull(planId, "planId");
         this.projected = projected;

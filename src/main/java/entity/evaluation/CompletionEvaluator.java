@@ -34,6 +34,10 @@ import java.util.TreeMap;
  * requirement gives {@code REVIEW}. Options of a choice row count only through the choice row.
  */
 public final class CompletionEvaluator {
+    /**
+     * Evaluates {@code completion} against {@code snapshot}. The result has an entry for every row, in the order of
+     * {@code completion}'s rows.
+     */
     public CompletionResult evaluate(Completion completion, AcademicSnapshot snapshot) {
         Walk walk = new Walk(completion, snapshot, true);
         List<CompletionRow> top = completion.topLevelRows();

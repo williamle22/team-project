@@ -36,6 +36,7 @@ public final class BuildTimetableInteractor implements BuildTimetableInputBounda
     private final CurrentAcademicYear currentYear;
     private final BuildTimetableOutputBoundary presenter;
 
+    /** Creates the Use Case 11 interactor. */
     public BuildTimetableInteractor(PlanRepository plans, TimetableSource source,
                                     CurrentAcademicYear currentYear, BuildTimetableOutputBoundary presenter) {
         this.plans = plans;

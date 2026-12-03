@@ -12,6 +12,7 @@ public final class SectionOption {
     private final List<MeetingBlock> meetings;
     private final List<String> instructors;
 
+    /** Creates a section option. */
     public SectionOption(String code, List<MeetingBlock> meetings, List<String> instructors) {
         this.code = Objects.requireNonNull(code, "code");
         this.meetings = List.copyOf(Objects.requireNonNull(meetings, "meetings"));

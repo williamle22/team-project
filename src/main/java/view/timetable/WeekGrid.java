@@ -46,6 +46,7 @@ public final class WeekGrid extends JComponent {
     private int[] lane = new int[0];
     private int[] laneCount = new int[0];
 
+    /** Creates a grid with no meetings. */
     public WeekGrid() {
         addMouseListener(new MouseAdapter() {
             @Override
@@ -57,6 +58,7 @@ public final class WeekGrid extends JComponent {
         ToolTipManager.sharedInstance().registerComponent(this);
     }
 
+    /** Shows the meetings in {@code grid}. */
     public void setGrid(TermGrid grid) {
         this.grid = grid;
         assignLanes();

@@ -14,6 +14,7 @@ public final class BuildTimetableController {
     private final BuildTimetableInputBoundary interactor;
     private final BuildTimetableOutputBoundary presenter;
 
+    /** Creates a controller that reports unexpected errors to {@code presenter}. */
     public BuildTimetableController(BuildTimetableInputBoundary interactor, BuildTimetableOutputBoundary presenter) {
         this.interactor = interactor;
         this.presenter = presenter;

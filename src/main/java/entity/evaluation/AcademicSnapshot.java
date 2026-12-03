@@ -39,6 +39,7 @@ public final class AcademicSnapshot {
         this.asOf = asOf;
     }
 
+    /** Returns a new, empty builder. */
     public static Builder builder() {
         return new Builder();
     }
@@ -135,6 +136,7 @@ public final class AcademicSnapshot {
         private Double cgpa;
         private AcademicTerm asOf;
 
+        /** Adds {@code records} as courses finished before the snapshot's point in time. */
         public Builder taken(Collection<CourseRecord> records) {
             for (CourseRecord r : records) {
                 taken.put(r.getCode(), r);
@@ -143,10 +145,12 @@ public final class AcademicSnapshot {
             return this;
         }
 
+        /** Adds {@code records} as courses finished before the snapshot's point in time. */
         public Builder taken(CourseRecord... records) {
             return taken(Arrays.asList(records));
         }
 
+        /** Adds {@code records} as courses taken at the same time. */
         public Builder concurrent(Collection<CourseRecord> records) {
             for (CourseRecord r : records) {
                 concurrent.put(r.getCode(), r);
@@ -155,41 +159,51 @@ public final class AcademicSnapshot {
             return this;
         }
 
+        /** Adds {@code records} as courses taken at the same time. */
         public Builder concurrent(CourseRecord... records) {
             return concurrent(Arrays.asList(records));
         }
 
+        /** Adds a program the student is enrolled in. */
         public Builder enrolledProgram(String code) {
             enrolledPrograms.add(code);
 
             return this;
         }
 
+        /** Adds a program the student intends to enrol in. */
         public Builder intendedProgram(String code) {
             intendedPrograms.add(code);
 
             return this;
         }
 
+        /** Sets the student's CGPA. {@code null} means it's unknown. */
         public Builder cgpa(Double cgpa) {
             this.cgpa = cgpa;
 
             return this;
         }
 
+        /** Sets the student's value for a profile attribute, such as {@code min_year_of_study}. */
         public Builder profileFact(String attr, Object value) {
             profileFacts.put(attr, value);
 
             return this;
         }
 
+        /** Sets the term to check. {@code null} means no particular term. */
         public Builder asOf(AcademicTerm term) {
             this.asOf = term;
 
             return this;
         }
 
-        /** @throws IllegalArgumentException if a code is both taken and concurrent */
+        /**
+         * Builds the snapshot.
+         *
+         * @throws IllegalArgumentException if a code is both taken and concurrent
+         */
         public AcademicSnapshot build() {
             for (String code : taken.keySet()) {
                 if (concurrent.containsKey(code)) {

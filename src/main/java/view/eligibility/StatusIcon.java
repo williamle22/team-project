@@ -9,6 +9,7 @@ public final class StatusIcon implements Icon {
     private final String status;
     private final int size;
 
+    /** Creates an icon for {@code status} that's {@code size} pixels wide and high. */
     public StatusIcon(String status, int size) {
         this.status = status;
         this.size = size;

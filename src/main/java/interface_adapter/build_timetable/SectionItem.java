@@ -11,6 +11,7 @@ public final class SectionItem {
     private final String code;
     private final String label;
 
+    /** Creates a row. {@code code} is {@code null} for the row that clears the choice. */
     public SectionItem(String code, String label) {
         this.code = code;
         this.label = Objects.requireNonNull(label, "label");

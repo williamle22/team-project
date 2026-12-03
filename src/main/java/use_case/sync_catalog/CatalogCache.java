@@ -10,11 +10,13 @@ import use_case.CatalogReader;
  * supports.
  */
 public interface CatalogCache {
+    /** Returns whether a local copy exists. It doesn't check that the copy can load. */
     boolean hasCache();
 
     /** Returns the cached copy's server time, or an empty {@code Optional} if there's no cache. */
     Optional<Instant> cachedTime();
 
+    /** Loads the local copy. */
     CatalogReader loadCached();
 
     /** Loads a download without installing it, so a bad download can't replace a good cache. */

@@ -16,6 +16,8 @@ public final class AverageReq extends Requirement {
     private final List<Requirement> items;
 
     /**
+     * Creates an {@code average} node. {@code amount} is {@code null} to average all matching courses.
+     *
      * @throws IllegalArgumentException if {@code minGrade} is outside 0-100, {@code filter} sets {@code minGrade}, or
      *     {@code amount} is negative or not finite
      */

@@ -17,6 +17,10 @@ public final class CourseRecord {
     private final boolean crNcr;
     private final double weight;
 
+    /**
+     * Creates a record whose weight is the course's weight. {@code grade} is {@code null} if there's no final grade
+     * yet.
+     */
     public CourseRecord(Course course, Integer grade, boolean transfer, boolean crNcr) {
         this(course, grade, transfer, crNcr, Objects.requireNonNull(course, "course").getWeight());
     }

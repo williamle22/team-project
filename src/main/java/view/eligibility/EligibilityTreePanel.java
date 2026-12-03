@@ -31,6 +31,7 @@ public final class EligibilityTreePanel extends JPanel {
     private final WarningList warnings = new WarningList();
     private final JTree tree = new JTree(new DefaultTreeModel(new DefaultMutableTreeNode()));
 
+    /** Creates a panel that prompts the user to select a course. */
     public EligibilityTreePanel() {
         super(new BorderLayout(0, 8));
 
@@ -56,6 +57,7 @@ public final class EligibilityTreePanel extends JPanel {
         clear();
     }
 
+    /** Shows {@code course}, with every tree row expanded. */
     public void show(CourseEligibilityView course) {
         badge.setStatus(course.getStatus());
         badge.setVisible(true);

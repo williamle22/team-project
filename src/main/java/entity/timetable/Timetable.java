@@ -16,6 +16,7 @@ import java.util.stream.Collectors;
 public final class Timetable {
     private final List<ScheduledCourse> courses;
 
+    /** Creates a timetable. */
     public Timetable(List<ScheduledCourse> courses) {
         this.courses = List.copyOf(Objects.requireNonNull(courses, "courses"));
     }

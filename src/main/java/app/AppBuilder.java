@@ -62,6 +62,10 @@ public final class AppBuilder {
     private CheckEligibilityController checkEligibilityController;
     private EligibilityView eligibilityView;
 
+    /**
+     * Adds Use Case 1 (Sync Catalog), with its status bar at the bottom of the window. After the window shows, call
+     * {@link #startCatalogSync()}.
+     */
     public AppBuilder addCatalogSync() {
         SyncCatalogPresenter presenter = new SyncCatalogPresenter(syncCatalogViewModel);
         SyncCatalogInputBoundary interactor = new SyncCatalogInteractor(
@@ -76,6 +80,7 @@ public final class AppBuilder {
         return this;
     }
 
+    /** Adds the course search panel for Use Case 2. When a catalog sync finishes, the panel refreshes. */
     public AppBuilder addSearch() {
         SearchCoursesViewModel viewModel = new SearchCoursesViewModel();
         SearchCoursesPresenter presenter = new SearchCoursesPresenter(viewModel);
@@ -92,6 +97,7 @@ public final class AppBuilder {
         return this;
     }
 
+    /** Sets up Use Case 8 (Check Eligibility), which reads plans from {@code plans}. */
     public AppBuilder addEligibility(PlanReader plans) {
         EligibilityViewModel viewModel = new EligibilityViewModel();
         CheckEligibilityInteractor interactor = new CheckEligibilityInteractor(plans, catalog,

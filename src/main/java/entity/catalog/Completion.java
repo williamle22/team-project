@@ -19,7 +19,11 @@ public final class Completion {
     private final List<String> notes;
     private final String raw;
 
-    /** @throws IllegalArgumentException if two rows share a number or two lists share a name */
+    /**
+     * Creates a program's completion requirements.
+     *
+     * @throws IllegalArgumentException if two rows share a number or two lists share a name
+     */
     public Completion(List<CompletionRow> requirements, List<CourseList> lists,
                       List<Requirement> exclusions, List<String> notes, String raw) {
         this.requirements = List.copyOf(Objects.requireNonNull(requirements, "requirements"));
@@ -64,6 +68,7 @@ public final class Completion {
         return raw;
     }
 
+    /** Returns the row numbered {@code number}, or empty if there's none. */
     public Optional<CompletionRow> row(int number) {
         return requirements.stream().filter(r -> r.getNumber() == number).findFirst();
     }
@@ -80,6 +85,7 @@ public final class Completion {
         return requirements.stream().filter(CompletionRow::isTopLevel).collect(Collectors.toUnmodifiableList());
     }
 
+    /** Returns the course list named {@code name}, or empty if there's none. */
     public Optional<CourseList> list(String name) {
         return lists.stream().filter(l -> l.getName().equals(name)).findFirst();
     }

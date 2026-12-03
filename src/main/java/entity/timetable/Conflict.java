@@ -8,6 +8,7 @@ public final class Conflict {
     private final ScheduledMeeting first;
     private final ScheduledMeeting second;
 
+    /** Creates a conflict between two meetings. */
     public Conflict(ScheduledMeeting first, ScheduledMeeting second) {
         this.first = Objects.requireNonNull(first, "first");
         this.second = Objects.requireNonNull(second, "second");

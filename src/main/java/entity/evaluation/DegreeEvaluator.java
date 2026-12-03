@@ -20,6 +20,7 @@ public final class DegreeEvaluator {
 
     private final CompletionEvaluator completion;
 
+    /** Creates a degree evaluator that checks completion rows with {@code completion}. */
     public DegreeEvaluator(CompletionEvaluator completion) {
         this.completion = completion;
     }

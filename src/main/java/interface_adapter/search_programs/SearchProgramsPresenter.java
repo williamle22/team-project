@@ -12,6 +12,7 @@ public final class SearchProgramsPresenter implements SearchProgramsOutputBounda
 
     private final SearchProgramsViewModel viewModel;
 
+    /** Creates a presenter that updates {@code viewModel}. */
     public SearchProgramsPresenter(SearchProgramsViewModel viewModel) {
         this.viewModel = viewModel;
     }

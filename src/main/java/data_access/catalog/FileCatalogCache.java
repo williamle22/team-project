@@ -38,6 +38,7 @@ public final class FileCatalogCache implements CatalogCache {
         System.err.println("catalog cache: " + path());
     }
 
+    /** Returns the path of the cached catalog, {@code dgx.db} in the data folder. The file might not exist. */
     public Path path() {
         return dataDirectory.resolve("dgx.db");
     }

@@ -7,6 +7,7 @@ import java.util.Objects;
 public final class SearchProgramsOutputData {
     private final List<ProgramResultItem> results;
 
+    /** Creates the results of one program search. */
     public SearchProgramsOutputData(List<ProgramResultItem> results) {
         this.results = List.copyOf(results);
     }

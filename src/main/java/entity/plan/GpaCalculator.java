@@ -34,6 +34,7 @@ public final class GpaCalculator {
 
     private final CreditWeights weights;
 
+    /** Creates a calculator that gets each course's credit weight from {@code weights}. */
     public GpaCalculator(CreditWeights weights) {
         this.weights = Objects.requireNonNull(weights, "weights");
     }

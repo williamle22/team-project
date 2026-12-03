@@ -10,6 +10,11 @@ public final class CourseReq extends Requirement {
     private final String code;
     private final Integer minGrade;
 
+    /**
+     * Creates a {@code course} node. {@code minGrade} is a percent, or {@code null} when any passing grade counts.
+     *
+     * @throws IllegalArgumentException if {@code code} is blank or {@code minGrade} is outside 0-100
+     */
     public CourseReq(String code, Integer minGrade, boolean concurrent) {
         super(concurrent);
         this.code = Objects.requireNonNull(code, "code");

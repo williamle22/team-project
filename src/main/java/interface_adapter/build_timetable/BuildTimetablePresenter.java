@@ -26,6 +26,7 @@ public final class BuildTimetablePresenter implements BuildTimetableOutputBounda
 
     private final TimetableViewModel viewModel;
 
+    /** Creates a presenter that updates {@code viewModel}. */
     public BuildTimetablePresenter(TimetableViewModel viewModel) {
         this.viewModel = viewModel;
     }

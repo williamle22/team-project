@@ -23,6 +23,7 @@ public final class CheckEligibilityPresenter implements CheckEligibilityOutputBo
 
     private final EligibilityViewModel viewModel;
 
+    /** Creates a presenter that updates {@code viewModel}. */
     public CheckEligibilityPresenter(EligibilityViewModel viewModel) {
         this.viewModel = viewModel;
     }

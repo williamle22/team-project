@@ -23,5 +23,6 @@ public interface CatalogReader {
     /** Returns the catalog's version, or an empty {@code Optional} until a catalog loads. */
     Optional<CatalogVersion> version();
 
+    /** Returns whether a catalog has loaded. */
     boolean isLoaded();
 }

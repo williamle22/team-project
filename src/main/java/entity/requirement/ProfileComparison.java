@@ -15,6 +15,10 @@ package entity.requirement;
 public enum ProfileComparison {
     EQUALS, HAS, MIN, MAX, BY;
 
+    /**
+     * Returns the comparison that the prefix or suffix of {@code attr} selects, or {@link #EQUALS} if neither
+     * applies.
+     */
     public static ProfileComparison forAttribute(String attr) {
         if (attr.startsWith("has_")) {
             return HAS;

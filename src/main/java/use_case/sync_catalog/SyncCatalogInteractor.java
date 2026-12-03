@@ -17,6 +17,7 @@ public final class SyncCatalogInteractor implements SyncCatalogInputBoundary {
     private final LiveCatalog live;
     private final SyncCatalogOutputBoundary presenter;
 
+    /** Creates the Use Case 1 interactor. */
     public SyncCatalogInteractor(CatalogSource source, CatalogCache cache,
                                  LiveCatalog live, SyncCatalogOutputBoundary presenter) {
         this.source = source;

@@ -49,6 +49,7 @@ public final class CheckEligibilityInteractor implements CheckEligibilityInputBo
     private final CheckEligibilityOutputBoundary presenter;
     private final RequirementPrinter printer = new RequirementPrinter();
 
+    /** Creates the Use Case 8 interactor. */
     public CheckEligibilityInteractor(PlanReader plans, CatalogReader catalog, SnapshotFactory snapshots,
                                       CurrentAcademicYear currentYear, EligibilityEvaluator evaluator,
                                       CheckEligibilityOutputBoundary presenter) {

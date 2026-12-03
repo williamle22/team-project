@@ -18,6 +18,10 @@ public final class EvaluationNode {
     private final List<EvaluationNode> children;
     private final List<String> counted;
 
+    /**
+     * Creates a node. {@code requirement} is {@code null} for a node with no requirement, such as one from
+     * {@link #none(String)}.
+     */
     public EvaluationNode(Requirement requirement, Status status, String reason,
                           List<EvaluationNode> children, List<String> counted) {
         this.requirement = requirement;
@@ -27,10 +31,12 @@ public final class EvaluationNode {
         this.counted = List.copyOf(Objects.requireNonNull(counted, "counted"));
     }
 
+    /** Returns a node with no children that counts no courses. */
     public static EvaluationNode leaf(Requirement r, Status s, String reason) {
         return new EvaluationNode(r, s, reason, List.of(), List.of());
     }
 
+    /** Returns a node with no children that counts the course codes in {@code counted}. */
     public static EvaluationNode leaf(Requirement r, Status s, String reason, List<String> counted) {
         return new EvaluationNode(r, s, reason, List.of(), counted);
     }

@@ -32,6 +32,7 @@ public final class SnapshotFactory {
     private final CatalogReader catalog;
     private final GpaCalculator gpa;
 
+    /** Creates a factory that looks up courses in {@code catalog} and calculates the CGPA with {@code gpa}. */
     public SnapshotFactory(CatalogReader catalog, GpaCalculator gpa) {
         this.catalog = Objects.requireNonNull(catalog, "catalog");
         this.gpa = Objects.requireNonNull(gpa, "gpa");

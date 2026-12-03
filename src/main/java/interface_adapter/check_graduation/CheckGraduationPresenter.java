@@ -17,6 +17,7 @@ public final class CheckGraduationPresenter implements CheckGraduationOutputBoun
 
     private final GraduationViewModel viewModel;
 
+    /** Creates a presenter that updates {@code viewModel}. */
     public CheckGraduationPresenter(GraduationViewModel viewModel) {
         this.viewModel = viewModel;
     }

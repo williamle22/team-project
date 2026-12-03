@@ -9,6 +9,7 @@ public final class ProgramResultItem {
     private final String title;
     private final ProgramType type;
 
+    /** Creates a program search result. */
     public ProgramResultItem(String code, String title, ProgramType type) {
         this.code = Objects.requireNonNull(code, "code");
         this.title = Objects.requireNonNull(title, "title");

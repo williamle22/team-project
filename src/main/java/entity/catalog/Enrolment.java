@@ -16,6 +16,8 @@ public final class Enrolment {
     private final String raw;
 
     /**
+     * Creates a program's enrolment rules.
+     *
      * @throws IllegalArgumentException if {@code req} is {@code null} for a kind other than {@code SUSPENDED}, or
      *     non-null for {@code SUSPENDED}
      */

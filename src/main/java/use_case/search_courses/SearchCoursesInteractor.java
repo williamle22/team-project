@@ -17,6 +17,7 @@ public final class SearchCoursesInteractor implements SearchCoursesInputBoundary
     private final SearchCoursesDataAccessInterface catalog;
     private final SearchCoursesOutputBoundary presenter;
 
+    /** Creates the Use Case 2 course search interactor. */
     public SearchCoursesInteractor(SearchCoursesDataAccessInterface catalog, SearchCoursesOutputBoundary presenter) {
         this.catalog = catalog;
         this.presenter = presenter;

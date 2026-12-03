@@ -17,7 +17,11 @@ public final class CourseGrade {
     private final Integer finalGrade;
     private final List<Assessment> assessments;
 
-    /** @throws IllegalArgumentException if {@code finalGrade} isn't 0-100 */
+    /**
+     * Creates a grade record. {@code finalGrade} is {@code null} when there's no final grade.
+     *
+     * @throws IllegalArgumentException if {@code finalGrade} isn't 0-100
+     */
     public CourseGrade(Integer finalGrade, List<Assessment> assessments) {
         if (finalGrade != null && (finalGrade < 0 || finalGrade > 100)) {
             throw new IllegalArgumentException("finalGrade must be 0-100, was " + finalGrade);
@@ -26,6 +30,7 @@ public final class CourseGrade {
         this.assessments = List.copyOf(Objects.requireNonNull(assessments, "assessments"));
     }
 
+    /** Returns a grade record with no final grade and no assessments. */
     public static CourseGrade empty() {
         return new CourseGrade(null, List.of());
     }
@@ -34,6 +39,7 @@ public final class CourseGrade {
         return Optional.ofNullable(finalGrade);
     }
 
+    /** Returns whether a final grade is set. */
     public boolean hasFinalGrade() {
         return finalGrade != null;
     }
@@ -42,36 +48,43 @@ public final class CourseGrade {
         return assessments;
     }
 
+    /** Returns a copy with {@code finalGrade}, or with no final grade if it's {@code null}. */
     public CourseGrade withFinalGrade(Integer finalGrade) {
         return new CourseGrade(finalGrade, assessments);
     }
 
+    /** Returns a copy with {@code assessments} in place of the current ones. */
     public CourseGrade withAssessments(List<Assessment> assessments) {
         return new CourseGrade(finalGrade, assessments);
     }
 
+    /** Returns a copy with {@code a} added at the end. */
     public CourseGrade withAssessmentAdded(Assessment a) {
         List<Assessment> list = new ArrayList<>(assessments);
         list.add(a);
         return withAssessments(list);
     }
 
+    /** Returns a copy that has {@code a} in place of the assessment at {@code index}. */
     public CourseGrade withAssessmentReplaced(int index, Assessment a) {
         List<Assessment> list = new ArrayList<>(assessments);
         list.set(index, a);
         return withAssessments(list);
     }
 
+    /** Returns a copy without the assessment at {@code index}. */
     public CourseGrade withAssessmentRemoved(int index) {
         List<Assessment> list = new ArrayList<>(assessments);
         list.remove(index);
         return withAssessments(list);
     }
 
+    /** Returns the total weight of all assessments, as a percent of the final grade. */
     public double totalWeight() {
         return assessments.stream().mapToDouble(Assessment::getWeight).sum();
     }
 
+    /** Returns the total weight of graded assessments. */
     public double gradedWeight() {
         return assessments.stream().filter(Assessment::isGraded).mapToDouble(Assessment::getWeight).sum();
     }

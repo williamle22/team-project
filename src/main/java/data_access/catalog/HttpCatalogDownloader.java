@@ -36,6 +36,10 @@ public final class HttpCatalogDownloader implements CatalogSource {
             .followRedirects(HttpClient.Redirect.NORMAL)
             .build();
 
+    /**
+     * Creates a downloader. {@code baseUrl} is dgx-backend's URL, without a trailing slash. {@code downloadDirectory}
+     * must exist.
+     */
     public HttpCatalogDownloader(String baseUrl, Path downloadDirectory) {
         this.baseUrl = baseUrl;
         this.downloadDirectory = downloadDirectory;

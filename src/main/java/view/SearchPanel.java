@@ -77,6 +77,11 @@ public final class SearchPanel extends JPanel implements PropertyChangeListener 
     private Consumer<String> onCourseActivated = code -> {
     };
 
+    /**
+     * Creates the search panel. Typing in the query or designator field searches through {@code controller} 200 ms
+     * after the last keystroke. Changing any other filter searches right away. When {@code viewModel} changes, the
+     * panel redraws.
+     */
     public SearchPanel(SearchCoursesViewModel viewModel, SearchCoursesController controller) {
         super(new BorderLayout());
         this.controller = controller;

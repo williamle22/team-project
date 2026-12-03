@@ -13,6 +13,9 @@ public final class DownloadedCatalog {
     private final Path file;
     private final Instant serverTime;
 
+    /**
+     * Creates a download. {@code serverTime} is {@code null} if the server didn't send a {@code Last-Modified} time.
+     */
     public DownloadedCatalog(Path file, Instant serverTime) {
         this.file = Objects.requireNonNull(file, "file");
         this.serverTime = serverTime;

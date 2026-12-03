@@ -15,6 +15,7 @@ public final class EligibilityLine {
     private final String reason;
     private final List<EligibilityLine> children;
 
+    /** Creates a line. {@code reason} is {@code null} if there's nothing to explain. */
     public EligibilityLine(String text, Status status, String reason, List<EligibilityLine> children) {
         this.text = Objects.requireNonNull(text, "text");
         this.status = Objects.requireNonNull(status, "status");

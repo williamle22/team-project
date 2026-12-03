@@ -11,6 +11,7 @@ public final class CourseList {
     private final String title;
     private final List<Requirement> items;
 
+    /** Creates a course list. {@code title} is {@code null} when the list has no title. */
     public CourseList(String name, String title, List<Requirement> items) {
         this.name = Objects.requireNonNull(name, "name");
         this.title = title;

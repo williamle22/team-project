@@ -16,16 +16,19 @@ public final class Placement {
     private final int year;
     private final Section section;
 
+    /** Creates a placement. For {@code FALL_WINTER}, {@code year} is the year of the Fall term. */
     public Placement(SessionPeriod period, int year, Section section) {
         this.period = Objects.requireNonNull(period, "period");
         this.year = year;
         this.section = Objects.requireNonNull(section, "section");
     }
 
+    /** Returns a {@code FALL_WINTER} placement in the academic year that starts in Fall {@code fallYear}. */
     public static Placement fallWinter(int fallYear, Section section) {
         return new Placement(SessionPeriod.FALL_WINTER, fallYear, section);
     }
 
+    /** Returns a {@code SUMMER} placement in Summer {@code year}. */
     public static Placement summer(int year, Section section) {
         return new Placement(SessionPeriod.SUMMER, year, section);
     }
@@ -63,6 +66,7 @@ public final class Placement {
         return period == SessionPeriod.SUMMER;
     }
 
+    /** Returns the first term the placement occupies. */
     public AcademicTerm startTerm() {
         if (isSummer()) {
             return AcademicTerm.summer(year);
@@ -70,6 +74,10 @@ public final class Placement {
         return section == Section.S ? AcademicTerm.winter(year + 1) : AcademicTerm.fall(year);
     }
 
+    /**
+     * Returns the last term the placement occupies. It differs from {@link #startTerm()} only for a Fall-Winter
+     * {@code Y} placement.
+     */
     public AcademicTerm endTerm() {
         if (isSummer()) {
             return AcademicTerm.summer(year);
@@ -84,6 +92,7 @@ public final class Placement {
         return start.equals(end) ? List.of(start) : List.of(start, end);
     }
 
+    /** Returns whether {@code term} is between the start and end terms, inclusive. */
     public boolean occupies(AcademicTerm term) {
         return !term.isBefore(startTerm()) && !term.isAfter(endTerm());
     }

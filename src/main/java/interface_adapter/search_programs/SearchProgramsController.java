@@ -10,6 +10,7 @@ import use_case.search_programs.SearchProgramsInputData;
 public final class SearchProgramsController {
     private final SearchProgramsInputBoundary interactor;
 
+    /** Creates a controller. */
     public SearchProgramsController(SearchProgramsInputBoundary interactor) {
         this.interactor = interactor;
     }
