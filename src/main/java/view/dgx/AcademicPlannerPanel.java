@@ -24,6 +24,8 @@ public class AcademicPlannerPanel extends JPanel implements PropertyChangeListen
     private final UUID planId;
     private final JLabel message = new JLabel(" ");
     private final JPanel termsPanel = new JPanel();
+    private final JPanel plannerContent = new JPanel();
+    private final ProgramSectionPanel programSection = new ProgramSectionPanel();
 
     public AcademicPlannerPanel(UUID planId, AcademicPlannerViewModel viewModel, AddCourseToPlanController controller,
                                 AddTermToPlanController addTermController, RemoveTermController removeTermController) {
@@ -43,10 +45,13 @@ public class AcademicPlannerPanel extends JPanel implements PropertyChangeListen
 
         termsPanel.setLayout(new BoxLayout(termsPanel, BoxLayout.Y_AXIS));
         termsPanel.setBorder(new EmptyBorder(4, 4, 4, 4));
+        plannerContent.setLayout(new BoxLayout(plannerContent, BoxLayout.Y_AXIS));
+        plannerContent.add(new JScrollPane(termsPanel));
+        plannerContent.add(programSection);
         viewModel.addPropertyChangeListener(this);
         setBorder(BorderFactory.createEmptyBorder(8, 4, 8, 8));
         add(header, BorderLayout.NORTH);
-        add(new JScrollPane(termsPanel), BorderLayout.CENTER);
+        add(new JScrollPane(plannerContent), BorderLayout.CENTER);
         redraw(viewModel.getState());
     }
 
@@ -96,6 +101,8 @@ public class AcademicPlannerPanel extends JPanel implements PropertyChangeListen
         if (state.getTerms().isEmpty()) {
             termsPanel.add(new JLabel("No terms in this plan."));
         }
+        Dimension preferredTermsSize = termsPanel.getPreferredSize();
+        termsPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 10));
         termsPanel.revalidate();
         termsPanel.repaint();
     }
