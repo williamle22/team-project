@@ -4,7 +4,6 @@ import interface_adapter.dgx.AcademicPlannerState;
 import interface_adapter.dgx.PlannerTerm;
 import interface_adapter.dgx.AcademicPlannerViewModel;
 import interface_adapter.dgx.PlanController;
-import interface_adapter.dgx.ProgramSectionViewModel;
 import interface_adapter.search_programs.SearchProgramsController;
 import interface_adapter.search_programs.SearchProgramsViewModel;
 import entity.term.Season;
@@ -28,13 +27,12 @@ public class AcademicPlannerPanel extends JPanel implements PropertyChangeListen
     private final ProgramSectionPanel programSection;
 
     public AcademicPlannerPanel(UUID planId, AcademicPlannerViewModel viewModel, PlanController planController,
-                                ProgramSectionViewModel programSectionViewModel,
                                 SearchProgramsViewModel searchProgramsViewModel,
                                 SearchProgramsController searchProgramsController) {
         super(new BorderLayout(8, 8));
         this.planId = planId;
         this.planController = planController;
-        this.programSection = new ProgramSectionPanel(planId, programSectionViewModel,
+        this.programSection = new ProgramSectionPanel(planId, viewModel,
                 searchProgramsViewModel, searchProgramsController, planController);
 
         JPanel header = new JPanel(new BorderLayout());

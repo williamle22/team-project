@@ -12,8 +12,6 @@ import entity.plan.Plan;
 import interface_adapter.dgx.AcademicPlannerPresenter;
 import interface_adapter.dgx.AcademicPlannerViewModel;
 import interface_adapter.dgx.PlanController;
-import interface_adapter.dgx.ProgramSectionPresenter;
-import interface_adapter.dgx.ProgramSectionViewModel;
 import interface_adapter.search_programs.SearchProgramsController;
 import interface_adapter.search_programs.SearchProgramsPresenter;
 import interface_adapter.search_programs.SearchProgramsViewModel;
@@ -34,6 +32,8 @@ import use_case.TermRow;
 import use_case.search_programs.SearchProgramsInteractor;
 import use_case.add_program_to_plan.AddProgramToPlanInputBoundary;
 import use_case.add_program_to_plan.AddProgramToPlanInteractor;
+import use_case.remove_program_from_plan.RemoveProgramFromPlanInputBoundary;
+import use_case.remove_program_from_plan.RemoveProgramFromPlanInteractor;
 import view.CatalogStatusBar;
 import view.dgx.AcademicPlannerPanel;
 import view.dgx.DgxPane;
@@ -111,17 +111,17 @@ public final class AppBuilder {
         SearchProgramsPresenter searchProgramsPresenter = new SearchProgramsPresenter(searchProgramsViewModel);
         SearchProgramsController searchProgramsController = new SearchProgramsController(
                 new SearchProgramsInteractor(catalog, searchProgramsPresenter));
-        ProgramSectionViewModel programSectionViewModel = new ProgramSectionViewModel();
-        ProgramSectionPresenter programSectionPresenter = new ProgramSectionPresenter(programSectionViewModel);
         AddProgramToPlanInputBoundary addProgramInteractor = new AddProgramToPlanInteractor(
-                plans, catalog, programSectionPresenter);
+                plans, catalog, plannerPresenter);
+        RemoveProgramFromPlanInputBoundary removeProgramInteractor = new RemoveProgramFromPlanInteractor(
+                plans, catalog, plannerPresenter);
         PlanController planController = new PlanController(addCourseInteractor, addTermInteractor,
-                removeTermInteractor, addProgramInteractor);
+                removeTermInteractor, addProgramInteractor, removeProgramInteractor);
 
         return new DgxPane(
                 searchPanel,
                 new AcademicPlannerPanel(plan.getId(), academicPlannerViewModel, planController,
-                        programSectionViewModel, searchProgramsViewModel, searchProgramsController)
+                        searchProgramsViewModel, searchProgramsController)
         );
     }
 

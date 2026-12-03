@@ -12,7 +12,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class PlanControllerTermActionsTest {
     private final List<AddTermToPlanInputData> inputs = new ArrayList<>();
-    private final PlanController controller = new PlanController(input -> { }, inputs::add, input -> { }, input -> { });
+    private final PlanController controller = new PlanController(input -> { }, inputs::add, input -> { },
+            input -> { }, input -> { });
 
     @Test
     void sendsInputForPlanIdArgument() {

@@ -16,7 +16,8 @@ class PlanControllerCourseActionsTest {
     private static final UUID PLAN_ID = UUID.randomUUID();
 
     private final List<AddCourseToPlanInputData> inputs = new ArrayList<>();
-    private final PlanController controller = new PlanController(inputs::add, input -> { }, input -> { }, input -> { });
+    private final PlanController controller = new PlanController(inputs::add, input -> { }, input -> { },
+            input -> { }, input -> { });
 
     @Test
     void sendsPlanCourseAndTermToInteractor() {

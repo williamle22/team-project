@@ -8,6 +8,8 @@ import use_case.add_program_to_plan.AddProgramToPlanInputBoundary;
 import use_case.add_program_to_plan.AddProgramToPlanInputData;
 import use_case.add_term_to_plan.AddTermToPlanInputBoundary;
 import use_case.add_term_to_plan.AddTermToPlanInputData;
+import use_case.remove_program_from_plan.RemoveProgramFromPlanInputBoundary;
+import use_case.remove_program_from_plan.RemoveProgramFromPlanInputData;
 import use_case.remove_term_from_plan.RemoveTermInputBoundary;
 import use_case.remove_term_from_plan.RemoveTermInputData;
 
@@ -20,15 +22,18 @@ public final class PlanController {
     private final AddTermToPlanInputBoundary addTerm;
     private final RemoveTermInputBoundary removeTerm;
     private final AddProgramToPlanInputBoundary addProgram;
+    private final RemoveProgramFromPlanInputBoundary removeProgram;
 
     public PlanController(AddCourseToPlanInputBoundary addCourse,
                           AddTermToPlanInputBoundary addTerm,
                           RemoveTermInputBoundary removeTerm,
-                          AddProgramToPlanInputBoundary addProgram) {
+                          AddProgramToPlanInputBoundary addProgram,
+                          RemoveProgramFromPlanInputBoundary removeProgram) {
         this.addCourse = Objects.requireNonNull(addCourse, "addCourse");
         this.addTerm = Objects.requireNonNull(addTerm, "addTerm");
         this.removeTerm = Objects.requireNonNull(removeTerm, "removeTerm");
         this.addProgram = Objects.requireNonNull(addProgram, "addProgram");
+        this.removeProgram = Objects.requireNonNull(removeProgram, "removeProgram");
     }
 
     public void addCourse(UUID planId, String courseCode, int year, String season) {
@@ -53,5 +58,9 @@ public final class PlanController {
 
     public void addProgram(UUID planId, String programCode) {
         addProgram.execute(new AddProgramToPlanInputData(planId, programCode));
+    }
+
+    public void removeProgram(UUID planId, String programCode) {
+        removeProgram.execute(new RemoveProgramFromPlanInputData(planId, programCode));
     }
 }
