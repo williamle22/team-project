@@ -20,8 +20,8 @@ import java.util.UUID;
 import java.util.function.Consumer;
 
 /** A single academic-term drop target with its planned courses. */
-public final class TermPanel extends JPanel {
-    public TermPanel(UUID planId, PlannerTerm term, PlanController controller,
+public final class TermRowPanel extends JPanel {
+    public TermRowPanel(UUID planId, PlannerTerm term, PlanController controller,
                      Consumer<Boolean> dragStateChanged) {
         super(new BorderLayout(0, 0));
         setOpaque(false);
