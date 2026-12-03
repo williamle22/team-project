@@ -1,9 +1,8 @@
 package interface_adapter.sync_catalog;
 
+import java.util.concurrent.CompletableFuture;
 import use_case.sync_catalog.SyncCatalogInputBoundary;
 import use_case.sync_catalog.SyncCatalogOutputBoundary;
-
-import java.util.concurrent.CompletableFuture;
 
 /** Starts UC1 when the app starts or when the user clicks Retry. */
 public final class SyncCatalogController {

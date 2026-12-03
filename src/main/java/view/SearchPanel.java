@@ -6,21 +6,46 @@ import interface_adapter.search_courses.SearchCoursesController;
 import interface_adapter.search_courses.SearchCoursesState;
 import interface_adapter.search_courses.SearchCoursesViewModel;
 import interface_adapter.search_courses.SearchResultRow;
-
-import javax.swing.*;
-import javax.swing.event.DocumentEvent;
-import javax.swing.event.DocumentListener;
-import java.awt.*;
+import java.awt.BorderLayout;
+import java.awt.CardLayout;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.GridLayout;
+import java.awt.datatransfer.StringSelection;
 import java.awt.datatransfer.Transferable;
 import java.awt.event.ActionEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.awt.datatransfer.StringSelection;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.function.Consumer;
+import javax.swing.AbstractAction;
+import javax.swing.BorderFactory;
+import javax.swing.JCheckBox;
+import javax.swing.JComboBox;
+import javax.swing.JComponent;
+import javax.swing.JLabel;
+import javax.swing.JList;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextField;
+import javax.swing.JToggleButton;
+import javax.swing.KeyStroke;
+import javax.swing.ListCellRenderer;
+import javax.swing.ListSelectionModel;
+import javax.swing.ScrollPaneConstants;
+import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
+import javax.swing.Timer;
+import javax.swing.TransferHandler;
+import javax.swing.UIManager;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 
 /**
  * The search sidebar for Use Case 2: a search box, optional filters, and the list of matching courses. It searches
@@ -172,12 +197,12 @@ public final class SearchPanel extends JPanel implements PropertyChangeListener 
             levelRow.add(levels[i]);
         }
 
-        JPanel campusRow = row("Campus");
         campus.addItem("Any");
         for (Campus c : Campus.values()) {
             campus.addItem(c.name());
         }
         campus.addActionListener(e -> search());
+        JPanel campusRow = row("Campus");
         campusRow.add(campus);
 
         JPanel breadthRow = row("Breadth");

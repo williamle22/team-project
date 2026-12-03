@@ -1,8 +1,11 @@
 package entity.evaluation;
 
 import entity.requirement.Requirement;
-
-import java.util.*;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
 
 /**
  * The result of evaluating one requirement node. The nodes form a tree with the same shape as the requirement tree.

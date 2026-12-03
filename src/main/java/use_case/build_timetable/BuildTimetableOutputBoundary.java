@@ -6,7 +6,9 @@ package use_case.build_timetable;
  */
 public interface BuildTimetableOutputBoundary {
     void prepareLoadingView();
+
     void prepareSuccessView(BuildTimetableOutputData data);
+
     /**
      * The interactor calls this when the plan, or the course whose section is changing, no longer exists. The view
      * shows the message to the user.

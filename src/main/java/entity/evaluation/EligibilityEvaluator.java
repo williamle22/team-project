@@ -4,7 +4,6 @@ import entity.catalog.Course;
 import entity.catalog.Requisite;
 import entity.requirement.Requirement;
 import entity.term.Placement;
-
 import java.util.List;
 import java.util.Optional;
 

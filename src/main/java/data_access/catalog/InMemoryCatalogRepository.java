@@ -3,8 +3,6 @@ package data_access.catalog;
 import entity.catalog.CatalogVersion;
 import entity.catalog.Course;
 import entity.catalog.Program;
-import use_case.CatalogReader;
-
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Locale;
@@ -12,6 +10,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.TreeMap;
+import use_case.CatalogReader;
 
 /** A {@link CatalogReader} that holds the whole catalog in memory. */
 public final class InMemoryCatalogRepository implements CatalogReader {

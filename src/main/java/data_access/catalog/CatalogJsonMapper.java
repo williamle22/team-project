@@ -1,15 +1,32 @@
 package data_access.catalog;
 
-import entity.catalog.*;
-import entity.requirement.*;
+import static data_access.catalog.JsonHelpers.bool;
+import static data_access.catalog.JsonHelpers.ints;
+import static data_access.catalog.JsonHelpers.nullableInt;
+import static data_access.catalog.JsonHelpers.nullableString;
+import static data_access.catalog.JsonHelpers.strings;
+
+import entity.catalog.BreadthCategory;
+import entity.catalog.Completion;
+import entity.catalog.CompletionRow;
+import entity.catalog.CourseList;
+import entity.catalog.Enrolment;
+import entity.catalog.EnrolmentKind;
+import entity.catalog.ExclusionItem;
+import entity.catalog.Exclusions;
+import entity.catalog.Requisite;
+import entity.catalog.RowKind;
+import entity.catalog.Section;
+import entity.catalog.Sessions;
+import entity.requirement.ProfileReq;
+import entity.requirement.ProgramReq;
+import entity.requirement.Requirement;
+import entity.requirement.TextKind;
+import java.util.ArrayList;
+import java.util.List;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
-
-import java.util.ArrayList;
-import java.util.List;
-
-import static data_access.catalog.JsonHelpers.*;
 
 /**
  * Converts the JSON columns of the catalog's {@code courses} and {@code programs} tables into catalog entities. Each
@@ -53,8 +70,9 @@ public final class CatalogJsonMapper {
                 TextKind kind = k == null ? null : TextKind.fromString(k);
 
                 items.add(new ExclusionItem(
-                        strings(item, "courses"), strings(item, "designators"), ints(item, "levels"), strings(item, "exclude"),
-                        bool(item, "concurrent"), nullableString(item, "note"), kind, nullableString(item, "text")
+                        strings(item, "courses"), strings(item, "designators"), ints(item, "levels"),
+                        strings(item, "exclude"), bool(item, "concurrent"), nullableString(item, "note"), kind,
+                        nullableString(item, "text")
                 ));
             }
 
@@ -144,7 +162,8 @@ public final class CatalogJsonMapper {
                 exclusions.add((ProgramReq) r);
             }
 
-            return new Enrolment(kind, req, exclusions, bool(obj, "first_round_only"), strings(obj, "notes"), obj.getString("raw"));
+            return new Enrolment(kind, req, exclusions, bool(obj, "first_round_only"), strings(obj, "notes"),
+                    obj.getString("raw"));
         } catch (JSONException | IllegalArgumentException e) {
             throw new CatalogFormatException("bad enrolment: " + json, e);
         }
@@ -187,8 +206,9 @@ public final class CatalogJsonMapper {
         }
 
         return new CompletionRow(
-                row.getInt("number"), RowKind.fromString(row.getString("kind")), nullableString(row, "label"), nullableString(row, "section"),
-                nullableInt(row, "parent"), ints(row, "overlaps"), nullableNode(row, "req"), (ProfileReq) a,
+                row.getInt("number"), RowKind.fromString(row.getString("kind")), nullableString(row, "label"),
+                nullableString(row, "section"), nullableInt(row, "parent"), ints(row, "overlaps"),
+                nullableNode(row, "req"), (ProfileReq) a,
                 "transcript".equals(nullableString(row, "scope")), strings(row, "notes"), row.getString("raw")
         );
     }

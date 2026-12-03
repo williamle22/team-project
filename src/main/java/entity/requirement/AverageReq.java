@@ -87,6 +87,7 @@ public final class AverageReq extends Requirement {
     @Override
     public String toString() {
         return "AverageReq{min " + minGrade + (amount == null ? "" : ", amount " + amount) + (best ? ", best" : "")
-                + ", " + filter + (items.isEmpty() ? "" : ", items " + items) + (isConcurrent() ? ", concurrent" : "") + "}";
+                + ", " + filter + (items.isEmpty() ? "" : ", items " + items) + (isConcurrent() ? ", concurrent" : "")
+                + "}";
     }
 }

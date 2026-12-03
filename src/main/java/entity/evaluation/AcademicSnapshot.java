@@ -1,8 +1,17 @@
 package entity.evaluation;
 
 import entity.term.AcademicTerm;
-
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.OptionalDouble;
+import java.util.Set;
 
 /**
  * What a student has done at one point in time, for checking requirements. {@code taken} holds courses finished before

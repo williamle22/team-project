@@ -2,12 +2,11 @@ package interface_adapter.search_courses;
 
 import entity.catalog.BreadthCategory;
 import entity.catalog.Campus;
+import java.util.Set;
+import java.util.stream.Collectors;
 import use_case.search_courses.SearchCoursesInputBoundary;
 import use_case.search_courses.SearchCoursesInputData;
 import use_case.search_courses.SearchFilters;
-
-import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * Starts Use Case 2 when the search text or a filter changes. The search runs on the calling thread, because it's

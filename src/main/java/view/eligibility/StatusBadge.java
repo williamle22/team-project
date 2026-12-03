@@ -1,7 +1,11 @@
 package view.eligibility;
 
-import javax.swing.*;
-import java.awt.*;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import javax.swing.JComponent;
 
 /**
  * A colored dot that shows a status: green for met, red for not met, amber for review, and gray otherwise. Its tooltip

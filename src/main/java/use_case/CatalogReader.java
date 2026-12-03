@@ -3,7 +3,6 @@ package use_case;
 import entity.catalog.CatalogVersion;
 import entity.catalog.Course;
 import entity.catalog.Program;
-
 import java.util.Collection;
 import java.util.Optional;
 

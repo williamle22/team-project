@@ -3,7 +3,6 @@ package entity.evaluation;
 import entity.catalog.Enrolment;
 import entity.catalog.EnrolmentKind;
 import entity.requirement.ProgramReq;
-
 import java.util.ArrayList;
 import java.util.List;
 

@@ -1,11 +1,10 @@
 package interface_adapter.build_timetable;
 
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import use_case.build_timetable.BuildTimetableInputBoundary;
 import use_case.build_timetable.BuildTimetableInputData;
 import use_case.build_timetable.BuildTimetableOutputBoundary;
-
-import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
 
 /**
  * Starts Use Case 11 on a background thread. If the use case throws, the controller shows a general error through the

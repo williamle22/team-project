@@ -1,7 +1,6 @@
 package entity.degree;
 
 import entity.catalog.Completion;
-
 import java.util.List;
 import java.util.Objects;
 

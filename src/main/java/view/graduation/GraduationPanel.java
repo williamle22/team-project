@@ -5,19 +5,30 @@ import interface_adapter.check_graduation.GraduationLineView;
 import interface_adapter.check_graduation.GraduationState;
 import interface_adapter.check_graduation.GraduationViewModel;
 import interface_adapter.check_graduation.ProgramView;
-import view.eligibility.StatusBadge;
-import view.eligibility.StatusIcon;
-import view.eligibility.WarningList;
-
-import javax.swing.*;
-import javax.swing.tree.DefaultMutableTreeNode;
-import javax.swing.tree.DefaultTreeCellRenderer;
-import javax.swing.tree.DefaultTreeModel;
-import java.awt.*;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.FlowLayout;
+import java.awt.Font;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.List;
 import java.util.UUID;
+import javax.swing.BorderFactory;
+import javax.swing.ButtonGroup;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JRadioButton;
+import javax.swing.JScrollPane;
+import javax.swing.JTree;
+import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
+import javax.swing.tree.DefaultMutableTreeNode;
+import javax.swing.tree.DefaultTreeCellRenderer;
+import javax.swing.tree.DefaultTreeModel;
+import view.eligibility.StatusBadge;
+import view.eligibility.StatusIcon;
+import view.eligibility.WarningList;
 
 /**
  * Shows a plan's graduation check: the overall status and summary, a toggle between completed courses only and the

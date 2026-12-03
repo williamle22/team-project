@@ -6,14 +6,28 @@ import interface_adapter.build_timetable.SectionItem;
 import interface_adapter.build_timetable.TermGrid;
 import interface_adapter.build_timetable.TimetableState;
 import interface_adapter.build_timetable.TimetableViewModel;
-import view.eligibility.WarningList;
-
-import javax.swing.*;
-import java.awt.*;
+import java.awt.BorderLayout;
+import java.awt.CardLayout;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.Font;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.List;
 import java.util.UUID;
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JProgressBar;
+import javax.swing.JScrollPane;
+import javax.swing.JTabbedPane;
+import javax.swing.ScrollPaneConstants;
+import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
+import view.eligibility.WarningList;
 
 /**
  * Shows a plan's timetable: its warnings, a tab with a week grid for each term, and a section dropdown for each course

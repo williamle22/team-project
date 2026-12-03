@@ -49,6 +49,7 @@ public final class GpaReq extends Requirement {
 
     @Override
     public String toString() {
-        return "GpaReq{min " + minGpa + (scope == null ? "" : ", " + scope) + (isConcurrent() ? ", concurrent" : "") + "}";
+        return "GpaReq{min " + minGpa + (scope == null ? "" : ", " + scope)
+                + (isConcurrent() ? ", concurrent" : "") + "}";
     }
 }

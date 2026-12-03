@@ -1,10 +1,5 @@
 package data_access.catalog;
 
-import use_case.sync_catalog.CatalogSource;
-import use_case.sync_catalog.CatalogUnavailableException;
-import use_case.sync_catalog.DownloadedCatalog;
-import use_case.sync_catalog.FetchResult;
-
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -19,6 +14,10 @@ import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.Optional;
+import use_case.sync_catalog.CatalogSource;
+import use_case.sync_catalog.CatalogUnavailableException;
+import use_case.sync_catalog.DownloadedCatalog;
+import use_case.sync_catalog.FetchResult;
 
 /**
  * A {@link CatalogSource} that sends {@code GET /db} to dgx-backend. It writes each download to a temporary

@@ -74,6 +74,7 @@ public final class CreditsReq extends Requirement {
     @Override
     public String toString() {
         return "CreditsReq{" + amount + (maxAmount == null ? "" : ", max " + maxAmount)
-                + (weight == null ? "" : ", weight " + weight) + ", " + filter + (isConcurrent() ? ", concurrent" : "") + "}";
+                + (weight == null ? "" : ", weight " + weight) + ", " + filter + (isConcurrent() ? ", concurrent" : "")
+                + "}";
     }
 }

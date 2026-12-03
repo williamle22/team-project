@@ -1,7 +1,6 @@
 package entity.catalog;
 
 import entity.requirement.TextKind;
-
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;

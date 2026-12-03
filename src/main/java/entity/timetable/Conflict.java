@@ -1,7 +1,6 @@
 package entity.timetable;
 
 import entity.term.AcademicTerm;
-
 import java.util.Objects;
 
 /** Two chosen meetings in the same term whose times overlap. */

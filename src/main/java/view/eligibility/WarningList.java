@@ -1,8 +1,8 @@
 package view.eligibility;
 
-import javax.swing.*;
-import java.awt.*;
+import java.awt.Color;
 import java.util.List;
+import javax.swing.JLabel;
 
 /** Shows warnings, one per line, each with a bullet. It hides itself when there are no warnings. */
 public final class WarningList extends JLabel {

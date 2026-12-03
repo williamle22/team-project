@@ -1,10 +1,5 @@
 package data_access.catalog;
 
-import use_case.CatalogLoadException;
-import use_case.CatalogReader;
-import use_case.sync_catalog.CatalogCache;
-import use_case.sync_catalog.DownloadedCatalog;
-
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -13,6 +8,10 @@ import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.FileTime;
 import java.time.Instant;
 import java.util.Optional;
+import use_case.CatalogLoadException;
+import use_case.CatalogReader;
+import use_case.sync_catalog.CatalogCache;
+import use_case.sync_catalog.DownloadedCatalog;
 
 /**
  * A {@link CatalogCache} that keeps the catalog in {@code dgx.db} in the data folder. It sets the file's modified time
@@ -85,8 +84,6 @@ public final class FileCatalogCache implements CatalogCache {
 
     @Override
     public void discard(DownloadedCatalog d) {
-        try {
-            Files.deleteIfExists(d.getFile());
-        } catch (IOException ignored) {}
+        d.getFile().toFile().delete();
     }
 }

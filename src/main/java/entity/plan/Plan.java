@@ -3,7 +3,6 @@ package entity.plan;
 import entity.degree.DegreeType;
 import entity.term.AcademicTerm;
 import entity.term.Placement;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;

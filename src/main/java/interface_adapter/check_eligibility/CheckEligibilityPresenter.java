@@ -1,11 +1,6 @@
 package interface_adapter.check_eligibility;
 
 import entity.evaluation.Status;
-import use_case.check_eligibility.CheckEligibilityOutputBoundary;
-import use_case.check_eligibility.CheckEligibilityOutputData;
-import use_case.check_eligibility.CourseEligibility;
-import use_case.check_eligibility.EligibilityLine;
-
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -14,6 +9,10 @@ import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import use_case.check_eligibility.CheckEligibilityOutputBoundary;
+import use_case.check_eligibility.CheckEligibilityOutputData;
+import use_case.check_eligibility.CourseEligibility;
+import use_case.check_eligibility.EligibilityLine;
 
 /**
  * Turns Use Case 8's results into view lines and a one-line summary for each course. The summary names the deepest line

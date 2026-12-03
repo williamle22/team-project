@@ -5,18 +5,31 @@ import entity.catalog.CompletionRow;
 import entity.catalog.Enrolment;
 import entity.catalog.Program;
 import entity.degree.Degree;
-import entity.evaluation.*;
+import entity.evaluation.AcademicSnapshot;
+import entity.evaluation.CompletionEvaluator;
+import entity.evaluation.CompletionResult;
+import entity.evaluation.DegreeEvaluator;
+import entity.evaluation.DegreeProgress;
+import entity.evaluation.EnrolmentEvaluator;
+import entity.evaluation.EnrolmentResult;
+import entity.evaluation.EvaluationNode;
+import entity.evaluation.ProgramProgress;
+import entity.evaluation.RowResult;
+import entity.evaluation.Status;
 import entity.plan.Plan;
 import entity.plan.PlannedCourse;
 import entity.plan.ProgramSelection;
 import entity.plan.TransferCredit;
 import entity.requirement.RequirementPrinter;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 import use_case.CatalogReader;
 import use_case.DegreeReader;
 import use_case.PlanReader;
 import use_case.SnapshotFactory;
-
-import java.util.*;
 
 /**
  * Use Case 10: checks the plan's degree with a {@link DegreeEvaluator}, and each of its programs with an

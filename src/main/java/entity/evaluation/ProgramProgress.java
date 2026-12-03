@@ -1,7 +1,6 @@
 package entity.evaluation;
 
 import entity.catalog.ProgramType;
-
 import java.util.Objects;
 
 /** One program's enrolment and completion results, for {@link DegreeEvaluator}. */

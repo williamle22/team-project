@@ -1,12 +1,5 @@
 package interface_adapter.build_timetable;
 
-import use_case.build_timetable.ActivityChoice;
-import use_case.build_timetable.BuildTimetableOutputBoundary;
-import use_case.build_timetable.BuildTimetableOutputData;
-import use_case.build_timetable.CourseSections;
-import use_case.build_timetable.MeetingBlock;
-import use_case.build_timetable.SectionOption;
-
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.util.ArrayList;
@@ -15,6 +8,12 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
+import use_case.build_timetable.ActivityChoice;
+import use_case.build_timetable.BuildTimetableOutputBoundary;
+import use_case.build_timetable.BuildTimetableOutputData;
+import use_case.build_timetable.CourseSections;
+import use_case.build_timetable.MeetingBlock;
+import use_case.build_timetable.SectionOption;
 
 /**
  * Turns Use Case 11's results into week grids, section dropdowns, and warnings. Each course code gets its own colour,
@@ -22,8 +21,8 @@ import java.util.stream.Collectors;
  */
 public final class BuildTimetablePresenter implements BuildTimetableOutputBoundary {
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("H:mm");
-    private static final String DOT = " \u00b7 ";
-    private static final String DASH = "\u2013";
+    private static final String DOT = " · ";
+    private static final String DASH = "–";
 
     private final TimetableViewModel viewModel;
 

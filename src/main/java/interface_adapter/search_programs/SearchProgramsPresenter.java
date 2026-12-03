@@ -1,11 +1,10 @@
 package interface_adapter.search_programs;
 
+import java.util.List;
+import java.util.stream.Collectors;
 import use_case.search_programs.ProgramResultItem;
 import use_case.search_programs.SearchProgramsOutputBoundary;
 import use_case.search_programs.SearchProgramsOutputData;
-
-import java.util.List;
-import java.util.stream.Collectors;
 
 /** Turns the program search's results into rows and a message. */
 public final class SearchProgramsPresenter implements SearchProgramsOutputBoundary {

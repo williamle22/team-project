@@ -3,7 +3,6 @@ package entity.plan;
 import entity.grades.CourseGrade;
 import entity.term.Placement;
 import entity.timetable.TimetableChoice;
-
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;

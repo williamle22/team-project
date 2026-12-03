@@ -1,7 +1,6 @@
 package entity.degree;
 
 import entity.catalog.ProgramType;
-
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.EnumMap;

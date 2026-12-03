@@ -1,7 +1,6 @@
 package entity.timetable;
 
 import entity.term.Placement;
-
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;

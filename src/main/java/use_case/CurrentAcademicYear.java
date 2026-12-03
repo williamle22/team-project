@@ -1,7 +1,6 @@
 package use_case;
 
 import entity.term.Placement;
-
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.Objects;

@@ -2,7 +2,6 @@ package entity.catalog;
 
 import entity.requirement.ProfileReq;
 import entity.requirement.Requirement;
-
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -87,7 +86,8 @@ public final class CompletionRow {
     }
 
     /**
-     * Returns whether the JSON {@code scope} is {@code "transcript"}. A constraint row then checks the whole transcript.
+     * Returns whether the JSON {@code scope} is {@code "transcript"}. A constraint row then checks the whole
+     * transcript.
      */
     public boolean isTranscriptScope() {
         return transcriptScope;

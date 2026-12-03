@@ -51,6 +51,7 @@ public final class CourseReq extends Requirement {
 
     @Override
     public String toString() {
-        return "CourseReq{" + code + (minGrade == null ? "" : ", min " + minGrade) + (isConcurrent() ? ", concurrent" : "") + "}";
+        return "CourseReq{" + code + (minGrade == null ? "" : ", min " + minGrade)
+                + (isConcurrent() ? ", concurrent" : "") + "}";
     }
 }

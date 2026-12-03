@@ -8,7 +8,9 @@ import java.util.Optional;
  */
 public interface MembershipResolver {
     Match onList(String listName, CourseRecord record);
+
     Match inRowPool(int rowNumber, CourseRecord record);
+
     /** Returns the status of completion row {@code rowNumber}, or empty if this resolver doesn't evaluate rows. */
     Optional<Status> rowStatus(int rowNumber);
 

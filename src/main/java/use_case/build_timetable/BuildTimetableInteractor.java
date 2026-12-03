@@ -11,9 +11,6 @@ import entity.timetable.ScheduledCourse;
 import entity.timetable.ScheduledMeeting;
 import entity.timetable.Timetable;
 import entity.timetable.TimetableChoice;
-import use_case.CurrentAcademicYear;
-import use_case.PlanRepository;
-
 import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -25,6 +22,8 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import use_case.CurrentAcademicYear;
+import use_case.PlanRepository;
 
 /**
  * Use Case 11: builds a timetable for the plan's courses in the current academic year, with sections from a

@@ -55,32 +55,72 @@ public final class CourseFilter {
      * Returns whether {@code courses} and {@code designators} are both empty. The other fields can still narrow the
      * match.
      */
-    public boolean matchesAnyCourse() { return courses.isEmpty() && designators.isEmpty(); }
+    public boolean matchesAnyCourse() {
+        return courses.isEmpty() && designators.isEmpty();
+    }
 
-    public List<String> getCourses() { return courses; }
-    public List<String> getDesignators() { return designators; }
-    public List<Integer> getLevels() { return levels; }
+    public List<String> getCourses() {
+        return courses;
+    }
+
+    public List<String> getDesignators() {
+        return designators;
+    }
+
+    public List<Integer> getLevels() {
+        return levels;
+    }
+
     /** Returns breadth category numbers, 1-5. */
-    public List<Integer> getBreadth() { return breadth; }
+    public List<Integer> getBreadth() {
+        return breadth;
+    }
+
     /** Returns names of course lists in the program's completion. A course matches if it's on any of them. */
-    public List<String> getLists() { return lists; }
+    public List<String> getLists() {
+        return lists;
+    }
+
     /** Returns completion row numbers. A course matches if it counts toward any of them. */
-    public List<Integer> getRequirements() { return requirements; }
-    public List<String> getExclude() { return exclude; }
-    public List<String> getExcludeDesignators() { return excludeDesignators; }
+    public List<Integer> getRequirements() {
+        return requirements;
+    }
+
+    public List<String> getExclude() {
+        return exclude;
+    }
+
+    public List<String> getExcludeDesignators() {
+        return excludeDesignators;
+    }
+
     /** Returns the {@code max_course_amount} cap, or empty for no cap. */
-    public Optional<Double> getMaxCourseAmount() { return Optional.ofNullable(maxCourseAmount); }
+    public Optional<Double> getMaxCourseAmount() {
+        return Optional.ofNullable(maxCourseAmount);
+    }
+
     /** Returns the minimum percent each matching course needs. Only {@code credits} nodes set it. */
-    public Optional<Integer> getMinGrade() { return Optional.ofNullable(minGrade); }
+    public Optional<Integer> getMinGrade() {
+        return Optional.ofNullable(minGrade);
+    }
+
     /** Returns whether only transfer credits match. */
-    public boolean isTransfer() { return transfer; }
+    public boolean isTransfer() {
+        return transfer;
+    }
+
     /** Returns whether only courses taken Credit/No Credit match. */
-    public boolean isCrNcr() { return crNcr; }
+    public boolean isCrNcr() {
+        return crNcr;
+    }
+
     /**
      * Returns whether a limit applies to each designator separately, such as at most 15.0 credits with any one
      * designator.
      */
-    public boolean isPerDesignator() { return perDesignator; }
+    public boolean isPerDesignator() {
+        return perDesignator;
+    }
 
     @Override
     public boolean equals(Object o) {
@@ -171,19 +211,70 @@ public final class CourseFilter {
 
         private Builder() {}
 
-        public Builder courses(List<String> v) { this.courses = Objects.requireNonNull(v); return this; };
-        public Builder designators(List<String> v) { this.designators = Objects.requireNonNull(v); return this; };
-        public Builder levels(List<Integer> v) { this.levels = Objects.requireNonNull(v); return this; };
-        public Builder breadth(List<Integer> v) { this.breadth = Objects.requireNonNull(v); return this; };
-        public Builder lists(List<String> v) { this.lists = Objects.requireNonNull(v); return this; };
-        public Builder requirements(List<Integer> v) { this.requirements = Objects.requireNonNull(v); return this; };
-        public Builder exclude(List<String> v) { this.exclude = Objects.requireNonNull(v); return this; };
-        public Builder excludeDesignators(List<String> v) { this.excludeDesignators = Objects.requireNonNull(v); return this; };
-        public Builder maxCourseAmount(Double v) { this.maxCourseAmount = Objects.requireNonNull(v); return this; };
-        public Builder minGrade(Integer v) { this.minGrade = Objects.requireNonNull(v); return this; };
-        public Builder transfer(boolean v) { this.transfer = v; return this; };
-        public Builder crNcr(boolean v) { this.crNcr = v; return this; };
-        public Builder perDesignator(boolean v) { this.perDesignator = v; return this; };
+        public Builder courses(List<String> v) {
+            this.courses = Objects.requireNonNull(v);
+            return this;
+        }
+
+        public Builder designators(List<String> v) {
+            this.designators = Objects.requireNonNull(v);
+            return this;
+        }
+
+        public Builder levels(List<Integer> v) {
+            this.levels = Objects.requireNonNull(v);
+            return this;
+        }
+
+        public Builder breadth(List<Integer> v) {
+            this.breadth = Objects.requireNonNull(v);
+            return this;
+        }
+
+        public Builder lists(List<String> v) {
+            this.lists = Objects.requireNonNull(v);
+            return this;
+        }
+
+        public Builder requirements(List<Integer> v) {
+            this.requirements = Objects.requireNonNull(v);
+            return this;
+        }
+
+        public Builder exclude(List<String> v) {
+            this.exclude = Objects.requireNonNull(v);
+            return this;
+        }
+
+        public Builder excludeDesignators(List<String> v) {
+            this.excludeDesignators = Objects.requireNonNull(v);
+            return this;
+        }
+
+        public Builder maxCourseAmount(Double v) {
+            this.maxCourseAmount = Objects.requireNonNull(v);
+            return this;
+        }
+
+        public Builder minGrade(Integer v) {
+            this.minGrade = Objects.requireNonNull(v);
+            return this;
+        }
+
+        public Builder transfer(boolean v) {
+            this.transfer = v;
+            return this;
+        }
+
+        public Builder crNcr(boolean v) {
+            this.crNcr = v;
+            return this;
+        }
+
+        public Builder perDesignator(boolean v) {
+            this.perDesignator = v;
+            return this;
+        }
 
         /**
          * @throws IllegalArgumentException if {@code maxCourseAmount} is negative or not finite, or {@code minGrade} is

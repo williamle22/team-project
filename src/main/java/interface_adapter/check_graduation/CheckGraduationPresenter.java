@@ -1,13 +1,12 @@
 package interface_adapter.check_graduation;
 
 import entity.evaluation.Status;
+import java.util.Locale;
+import java.util.stream.Collectors;
 import use_case.check_graduation.CheckGraduationOutputBoundary;
 import use_case.check_graduation.CheckGraduationOutputData;
 import use_case.check_graduation.ProgramSummary;
 import use_case.check_graduation.RowLine;
-
-import java.util.Locale;
-import java.util.stream.Collectors;
 
 /**
  * Turns Use Case 10's results into view lines and a one-line summary. It drops a reason that repeats its line's text,

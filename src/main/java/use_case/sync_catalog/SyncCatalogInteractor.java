@@ -1,12 +1,11 @@
 package use_case.sync_catalog;
 
 import entity.catalog.CatalogVersion;
+import java.time.Instant;
+import java.util.Optional;
 import use_case.CatalogLoadException;
 import use_case.CatalogReader;
 import use_case.sync_catalog.SyncCatalogOutputData.Outcome;
-
-import java.time.Instant;
-import java.util.Optional;
 
 /**
  * Use Case 1: decides whether to use the cached catalog, a new download, or neither. It loads a download before

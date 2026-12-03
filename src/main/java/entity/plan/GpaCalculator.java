@@ -2,7 +2,6 @@ package entity.plan;
 
 import entity.grades.LetterGrade;
 import entity.term.AcademicTerm;
-
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;

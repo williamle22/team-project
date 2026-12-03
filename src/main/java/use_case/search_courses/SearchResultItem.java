@@ -1,7 +1,6 @@
 package use_case.search_courses;
 
 import entity.catalog.Campus;
-
 import java.util.List;
 import java.util.Objects;
 

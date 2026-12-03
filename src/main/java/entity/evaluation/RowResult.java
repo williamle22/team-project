@@ -1,7 +1,6 @@
 package entity.evaluation;
 
 import entity.catalog.CompletionRow;
-
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;

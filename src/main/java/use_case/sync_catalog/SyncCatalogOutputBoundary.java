@@ -6,7 +6,9 @@ package use_case.sync_catalog;
  */
 public interface SyncCatalogOutputBoundary {
     void prepareLoadingView();
+
     void prepareSuccessView(SyncCatalogOutputData data);
+
     /** The interactor calls this when no catalog is available. Show {@code message} to the user. */
     void prepareFailView(String message);
 }

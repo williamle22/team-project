@@ -1,7 +1,6 @@
 package use_case.search_programs;
 
 import entity.catalog.ProgramType;
-
 import java.util.Objects;
 
 /** One program search result, as plain values for the presenter. */

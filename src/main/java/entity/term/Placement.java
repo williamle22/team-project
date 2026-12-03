@@ -2,7 +2,6 @@ package entity.term;
 
 import entity.catalog.Section;
 import entity.catalog.SessionPeriod;
-
 import java.util.List;
 import java.util.Objects;
 

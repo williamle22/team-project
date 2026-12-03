@@ -2,11 +2,10 @@ package use_case.search_courses;
 
 import entity.catalog.BreadthCategory;
 import entity.catalog.Course;
-import use_case.CodeRanking;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
+import use_case.CodeRanking;
 
 /**
  * Use Case 2: ranks the matching courses and keeps the first 100. An exact code match comes first, then codes that

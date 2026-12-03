@@ -1,7 +1,6 @@
 package use_case.build_timetable;
 
 import entity.timetable.CourseOffering;
-
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;

@@ -3,9 +3,22 @@ package entity.evaluation;
 import entity.catalog.Completion;
 import entity.catalog.CompletionRow;
 import entity.catalog.RowKind;
-import entity.requirement.*;
-
-import java.util.*;
+import entity.requirement.AndReq;
+import entity.requirement.ChooseReq;
+import entity.requirement.CreditsReq;
+import entity.requirement.OrReq;
+import entity.requirement.Requirement;
+import entity.requirement.RowRefReq;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.TreeMap;
 
 /**
  * Checks a program's or degree's completion requirements against a snapshot. Sibling allocation rows don't share a

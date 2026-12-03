@@ -4,11 +4,16 @@ import interface_adapter.sync_catalog.SyncCatalogController;
 import interface_adapter.sync_catalog.SyncCatalogState;
 import interface_adapter.sync_catalog.SyncCatalogState.Severity;
 import interface_adapter.sync_catalog.SyncCatalogViewModel;
-
-import javax.swing.*;
-import java.awt.*;
+import java.awt.Color;
+import java.awt.FlowLayout;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JProgressBar;
+import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
 
 /**
  * The bar along the bottom of the main window that shows UC1's progress and result. Its Retry button runs the

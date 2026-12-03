@@ -6,7 +6,6 @@ import entity.requirement.AndReq;
 import entity.requirement.CourseReq;
 import entity.requirement.CreditsReq;
 import entity.requirement.Requirement;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;

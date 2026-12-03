@@ -3,7 +3,6 @@ package entity.evaluation;
 import entity.catalog.Course;
 import entity.catalog.Sessions;
 import entity.term.Placement;
-
 import java.util.Optional;
 
 public final class OfferingCheck {
