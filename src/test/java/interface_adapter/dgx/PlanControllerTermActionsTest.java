@@ -10,14 +10,14 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-class AddTermToPlanControllerTest {
+class PlanControllerTermActionsTest {
     private final List<AddTermToPlanInputData> inputs = new ArrayList<>();
-    private final AddTermToPlanController controller = new AddTermToPlanController(inputs::add);
+    private final PlanController controller = new PlanController(input -> { }, inputs::add, input -> { }, input -> { });
 
     @Test
     void sendsInputForPlanIdArgument() {
         UUID planId = UUID.randomUUID();
-        controller.execute(planId, Season.SUMMER, 2027);
+        controller.addTerm(planId, Season.SUMMER, 2027);
 
         assertEquals(List.of(new AddTermToPlanInputData(planId, Season.SUMMER, 2027)), inputs);
     }

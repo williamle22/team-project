@@ -3,10 +3,7 @@ package view.dgx;
 import interface_adapter.dgx.AcademicPlannerState;
 import interface_adapter.dgx.PlannerTerm;
 import interface_adapter.dgx.AcademicPlannerViewModel;
-import interface_adapter.dgx.AddCourseToPlanController;
-import interface_adapter.dgx.AddTermToPlanController;
-import interface_adapter.dgx.RemoveTermController;
-import interface_adapter.dgx.AddProgramToPlanController;
+import interface_adapter.dgx.PlanController;
 import interface_adapter.dgx.ProgramSectionViewModel;
 import interface_adapter.search_programs.SearchProgramsController;
 import interface_adapter.search_programs.SearchProgramsViewModel;
@@ -23,32 +20,28 @@ import java.time.LocalDate;
 
 /** Displays plan terms and accepts dragged course codes on each term. */
 public class AcademicPlannerPanel extends JPanel implements PropertyChangeListener {
-    private final AddCourseToPlanController controller;
-    private final RemoveTermController removeTermController;
+    private final PlanController planController;
     private final UUID planId;
     private final JLabel message = new JLabel(" ");
     private final JPanel termsPanel = new JPanel();
     private final JPanel plannerContent = new JPanel();
     private final ProgramSectionPanel programSection;
 
-    public AcademicPlannerPanel(UUID planId, AcademicPlannerViewModel viewModel, AddCourseToPlanController controller,
-                                AddTermToPlanController addTermController, RemoveTermController removeTermController,
+    public AcademicPlannerPanel(UUID planId, AcademicPlannerViewModel viewModel, PlanController planController,
                                 ProgramSectionViewModel programSectionViewModel,
                                 SearchProgramsViewModel searchProgramsViewModel,
-                                SearchProgramsController searchProgramsController,
-                                AddProgramToPlanController addProgramController) {
+                                SearchProgramsController searchProgramsController) {
         super(new BorderLayout(8, 8));
         this.planId = planId;
-        this.controller = controller;
-        this.removeTermController = removeTermController;
+        this.planController = planController;
         this.programSection = new ProgramSectionPanel(planId, programSectionViewModel,
-                searchProgramsViewModel, searchProgramsController, addProgramController);
+                searchProgramsViewModel, searchProgramsController, planController);
 
         JPanel header = new JPanel(new BorderLayout());
         JPanel titleRow = new JPanel(new BorderLayout());
         titleRow.add(new JLabel("Academic Planner"), BorderLayout.WEST);
         JButton addTermButton = new JButton("Add Term");
-        addTermButton.addActionListener(e -> showAddTermDialog(addTermController));
+        addTermButton.addActionListener(e -> showAddTermDialog());
         titleRow.add(addTermButton, BorderLayout.EAST);
         header.add(titleRow, BorderLayout.NORTH);
         header.add(message, BorderLayout.SOUTH);
@@ -65,7 +58,7 @@ public class AcademicPlannerPanel extends JPanel implements PropertyChangeListen
         redraw(viewModel.getState());
     }
 
-    private void showAddTermDialog(AddTermToPlanController addTermController) {
+    private void showAddTermDialog() {
         JComboBox<String> season = new JComboBox<>(new String[]{"Fall", "Winter", "Summer"});
         int currentYear = Year.now().getValue();
         Integer[] years = new Integer[13];
@@ -88,7 +81,7 @@ public class AcademicPlannerPanel extends JPanel implements PropertyChangeListen
         int result = selectedValue instanceof Integer ? (Integer) selectedValue : JOptionPane.CLOSED_OPTION;
         if (result == JOptionPane.OK_OPTION) {
             Season selectedSeason = Season.valueOf(((String) season.getSelectedItem()).toUpperCase());
-            addTermController.execute(planId, selectedSeason, (Integer) year.getSelectedItem());
+            planController.addTerm(planId, selectedSeason, (Integer) year.getSelectedItem());
         }
     }
 
@@ -106,7 +99,7 @@ public class AcademicPlannerPanel extends JPanel implements PropertyChangeListen
         termsPanel.removeAll();
         termsPanel.add(columnHeader());
         for (PlannerTerm term : state.getTerms()) {
-            termsPanel.add(new TermPanel(planId, term, controller, removeTermController));
+            termsPanel.add(new TermPanel(planId, term, planController));
         }
         if (state.getTerms().isEmpty()) {
             termsPanel.add(new JLabel("No terms in this plan."));

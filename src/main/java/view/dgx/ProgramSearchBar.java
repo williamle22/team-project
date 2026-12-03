@@ -1,6 +1,6 @@
 package view.dgx;
 
-import interface_adapter.dgx.AddProgramToPlanController;
+import interface_adapter.dgx.PlanController;
 import interface_adapter.search_programs.ProgramResultRow;
 import interface_adapter.search_programs.SearchProgramsController;
 import interface_adapter.search_programs.SearchProgramsState;
@@ -31,7 +31,7 @@ final class ProgramSearchBar extends JPanel implements PropertyChangeListener {
 
     private final UUID planId;
     private final SearchProgramsController searchController;
-    private final AddProgramToPlanController addProgramController;
+    private final PlanController planController;
     private final JTextField query = new JTextField();
     private final JButton addSelected = new JButton("Add");
     private final JPopupMenu resultsPopup = new JPopupMenu();
@@ -42,11 +42,11 @@ final class ProgramSearchBar extends JPanel implements PropertyChangeListener {
 
     ProgramSearchBar(UUID planId, SearchProgramsViewModel viewModel,
                      SearchProgramsController searchController,
-                     AddProgramToPlanController addProgramController) {
+                     PlanController planController) {
         super(new BorderLayout());
         this.planId = planId;
         this.searchController = searchController;
-        this.addProgramController = addProgramController;
+        this.planController = planController;
 
         query.putClientProperty("JTextField.placeholderText", "Search programs");
         query.putClientProperty("JTextField.showClearButton", true);
@@ -162,7 +162,7 @@ final class ProgramSearchBar extends JPanel implements PropertyChangeListener {
 
     private void addSelectedProgram() {
         if (selectedProgram == null) return;
-        addProgramController.execute(planId, selectedProgram.getCode());
+        planController.addProgram(planId, selectedProgram.getCode());
         selectedProgram = null;
         addSelected.setEnabled(false);
         debounce.stop();

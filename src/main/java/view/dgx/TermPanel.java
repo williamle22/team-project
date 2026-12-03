@@ -1,8 +1,7 @@
 package view.dgx;
 
-import interface_adapter.dgx.AddCourseToPlanController;
+import interface_adapter.dgx.PlanController;
 import interface_adapter.dgx.PlannerTerm;
-import interface_adapter.dgx.RemoveTermController;
 import entity.term.Season;
 
 import javax.swing.*;
@@ -22,8 +21,7 @@ import java.util.UUID;
 
 /** A single academic-term drop target with its planned courses. */
 public final class TermPanel extends JPanel {
-    public TermPanel(UUID planId, PlannerTerm term, AddCourseToPlanController controller,
-                     RemoveTermController removeTermController) {
+    public TermPanel(UUID planId, PlannerTerm term, PlanController controller) {
         super(new BorderLayout(0, 0));
         setOpaque(false);
         setBorder(BorderFactory.createCompoundBorder(
@@ -53,7 +51,7 @@ public final class TermPanel extends JPanel {
         removeButton.setForeground(UIManager.getColor("Label.disabledForeground"));
         removeButton.setFont(removeButton.getFont().deriveFont(20f));
         removeButton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        removeButton.addActionListener(e -> removeTermController.execute(planId,
+        removeButton.addActionListener(e -> controller.removeTerm(planId,
                 Season.valueOf(term.getSeason()), term.getYear()));
         row.add(header, BorderLayout.WEST);
         row.add(removeButton, BorderLayout.EAST);
@@ -76,7 +74,7 @@ public final class TermPanel extends JPanel {
         setMaximumSize(new Dimension(Integer.MAX_VALUE, 54));
     }
 
-    private TransferHandler createDropHandler(UUID planId, PlannerTerm term, AddCourseToPlanController controller) {
+    private TransferHandler createDropHandler(UUID planId, PlannerTerm term, PlanController controller) {
         return new TransferHandler() {
             @Override
             public boolean canImport(TransferSupport support) {
@@ -94,7 +92,7 @@ public final class TermPanel extends JPanel {
                     if (payload.startsWith("MOVE|")) {
                         String[] parts = payload.split("\\|", 4);
                         if (parts.length != 4 || parts[3].isBlank()) return false;
-                        controller.move(planId, parts[3], Integer.parseInt(parts[1]), parts[2],
+                        controller.moveCourse(planId, parts[3], Integer.parseInt(parts[1]), parts[2],
                                 term.getYear(), term.getSeason());
                         return true;
                     }
@@ -102,7 +100,7 @@ public final class TermPanel extends JPanel {
                     if (courseCode.isEmpty()) {
                         return false;
                     }
-                    controller.execute(planId, courseCode, term.getYear(), term.getSeason());
+                    controller.addCourse(planId, courseCode, term.getYear(), term.getSeason());
                     return true;
                 } catch (IllegalArgumentException | UnsupportedFlavorException |
                          IOException e) {

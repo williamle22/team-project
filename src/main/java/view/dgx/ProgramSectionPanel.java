@@ -2,7 +2,7 @@ package view.dgx;
 
 import interface_adapter.dgx.ProgramSectionState;
 import interface_adapter.dgx.ProgramSectionViewModel;
-import interface_adapter.dgx.AddProgramToPlanController;
+import interface_adapter.dgx.PlanController;
 import interface_adapter.search_programs.SearchProgramsController;
 import interface_adapter.search_programs.SearchProgramsViewModel;
 
@@ -21,7 +21,7 @@ final class ProgramSectionPanel extends JPanel implements PropertyChangeListener
     ProgramSectionPanel(UUID planId, ProgramSectionViewModel programViewModel,
                         SearchProgramsViewModel searchViewModel,
                         SearchProgramsController searchController,
-                        AddProgramToPlanController addProgramController) {
+                        PlanController planController) {
         super(new BorderLayout(0, 4));
         setOpaque(false);
         setBorder(new EmptyBorder(8, 8, 6, 8));
@@ -32,7 +32,7 @@ final class ProgramSectionPanel extends JPanel implements PropertyChangeListener
         title.setFont(title.getFont().deriveFont(Font.BOLD, 16f));
         heading.add(title);
         ProgramSearchBar searchBar = new ProgramSearchBar(planId, searchViewModel,
-                searchController, addProgramController);
+                searchController, planController);
         searchBar.setPreferredSize(new Dimension(280, 28));
         heading.add(searchBar);
         add(heading, BorderLayout.NORTH);
