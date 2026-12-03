@@ -44,7 +44,8 @@ public final class Timetable {
             for (Activity a : c.chosenActivities()) {
                 for (MeetingTime m : a.getMeetings()) {
                     if (m.getTerm().equals(term)) {
-                        meetings.add(new ScheduledMeeting(c.getOffering().getCourseCode(), a.getCode(), a.getType(), m));
+                        meetings.add(
+                                new ScheduledMeeting(c.getOffering().getCourseCode(), a.getCode(), a.getType(), m));
                     }
                 }
             }
