@@ -3,12 +3,16 @@ package use_case.add_course_to_plan;
 import data_access.catalog.InMemoryCatalogRepository;
 import data_access.plan.InMemoryPlanRepository;
 import entity.catalog.CatalogVersion;
+import entity.catalog.Section;
 import entity.plan.Plan;
 import entity.term.AcademicTerm;
 import entity.term.Placement;
+import entity.term.Season;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import use_case.CourseRow;
 import use_case.PlanRepository;
+import use_case.TermRow;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -48,8 +52,8 @@ class AddCourseToPlanInteractorTest {
         Plan stored = plans.findPlan(PLAN_ID).orElseThrow();
         assertEquals(1, stored.getCourses().size());
         assertEquals(Placement.fallWinter(2026, F), stored.getCourses().get(0).getPlacement());
-        assertEquals(List.of(new use_case.TermRow(2026, entity.term.Season.FALL,
-                        List.of(new use_case.CourseRow("CSC148H1")))),
+        assertEquals(List.of(new TermRow(2026, Season.FALL,
+                        List.of(new CourseRow("CSC148H1")))),
                 presenter.data.getTerms());
     }
 
@@ -112,6 +116,21 @@ class AddCourseToPlanInteractorTest {
         assertEquals(List.of("fail"), presenter.calls);
         assertEquals("Couldn't add CSC148H1: Winter 2027 isn't in this plan", presenter.failMessage);
         assertEquals(0, plans.findPlan(PLAN_ID).orElseThrow().getCourses().size());
+    }
+
+    @Test
+    void movesExistingCourseAndRejectsMissingSourceCourse() {
+        Plan plan = planWith(AcademicTerm.fall(2026), AcademicTerm.winter(2027));
+        plan.addCourse("CSC148H1", Placement.fallWinter(2026, F));
+        plans.save(plan);
+        interactor.execute(new AddCourseToPlanInputData(PLAN_ID, "CSC148H1", AcademicTerm.winter(2027),
+                AcademicTerm.fall(2026)));
+        assertEquals(List.of("success"), presenter.calls);
+        assertEquals(Placement.fallWinter(2026, Section.S), plans.findPlan(PLAN_ID).orElseThrow().getCourses().get(0).getPlacement());
+
+        interactor.execute(new AddCourseToPlanInputData(PLAN_ID, "MAT137Y1", AcademicTerm.winter(2027),
+                AcademicTerm.fall(2026)));
+        assertEquals("MAT137Y1 is no longer in Fall 2026.", presenter.failMessage);
     }
 
     private Plan planWith(AcademicTerm... terms) {

@@ -68,6 +68,12 @@ class AddTermToPlanInteractorTest {
         assertEquals("The academic plan couldn't be found.", presenter.failMessage);
     }
 
+    @Test void unknownSeasonReportsFailure() {
+        interactor.execute(new AddTermToPlanInputData(PLAN_ID, "AUTUMN", 2026));
+        assertEquals(List.of("fail"), presenter.calls);
+        assertEquals("Unknown season: AUTUMN.", presenter.failMessage);
+    }
+
     @Test
     void duplicateSelectedTermReportsFailure() {
         Plan plan = savePlan(AcademicTerm.winter(2027));
