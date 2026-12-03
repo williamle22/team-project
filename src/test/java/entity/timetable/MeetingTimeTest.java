@@ -12,6 +12,7 @@ import static entity.term.AcademicTerm.winter;
 import static org.junit.jupiter.api.Assertions.*;
 
 class MeetingTimeTest {
+    private static final Location BA1130 = new Location("BA 1130", "https://map.utoronto.ca/?id=1809");
 
     private static MeetingTime fallMonday(int startHour, int endHour) {
         return new MeetingTime(fall(2026), DayOfWeek.MONDAY, LocalTime.of(startHour, 0), LocalTime.of(endHour, 0), null);
@@ -49,12 +50,13 @@ class MeetingTimeTest {
 
     @Test
     void gettersReturnConstructorValues() {
-        MeetingTime m = new MeetingTime(fall(2026), DayOfWeek.MONDAY, LocalTime.of(10, 0), LocalTime.of(11, 0), "BA1130");
+        MeetingTime m = new MeetingTime(fall(2026), DayOfWeek.MONDAY, LocalTime.of(10, 0), LocalTime.of(11, 0),
+                BA1130);
         assertEquals(fall(2026), m.getTerm());
         assertEquals(DayOfWeek.MONDAY, m.getDay());
         assertEquals(LocalTime.of(10, 0), m.getStart());
         assertEquals(LocalTime.of(11, 0), m.getEnd());
-        assertEquals("BA1130", m.getLocation().orElseThrow());
+        assertEquals(BA1130, m.getLocation().orElseThrow());
     }
 
     @Test
@@ -69,8 +71,9 @@ class MeetingTimeTest {
 
     @Test
     void toStringIncludesLocationOnlyWhenPresent() {
-        MeetingTime located = new MeetingTime(fall(2026), DayOfWeek.MONDAY, LocalTime.of(10, 0), LocalTime.of(11, 0), "BA1130");
-        assertTrue(located.toString().contains("BA1130"));
+        MeetingTime located = new MeetingTime(fall(2026), DayOfWeek.MONDAY, LocalTime.of(10, 0), LocalTime.of(11, 0),
+                BA1130);
+        assertTrue(located.toString().contains("BA 1130"));
         assertTrue(fallMonday(10, 11).toString().endsWith("11:00}"));
     }
 
