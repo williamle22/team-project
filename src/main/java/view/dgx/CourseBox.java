@@ -10,10 +10,12 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.datatransfer.StringSelection;
 import java.awt.dnd.DragSource;
+import java.util.function.Consumer;
 
 /** A compact display tile for one planned course. */
 public final class CourseBox extends JPanel {
-    public CourseBox(String courseCode, String sourceSeason, int sourceYear, TransferHandler dropHandler) {
+    public CourseBox(String courseCode, String sourceSeason, int sourceYear, TransferHandler dropHandler,
+                     Consumer<Boolean> dragStateChanged) {
         super(new FlowLayout(FlowLayout.LEFT, 0, 0));
         JLabel label = new JLabel(courseCode);
         label.setForeground(UIManager.getColor("Label.foreground"));
@@ -43,25 +45,33 @@ public final class CourseBox extends JPanel {
                 }
 
                 @Override
-                public int getSourceActions(JComponent component) { return COPY; }
+                public int getSourceActions(JComponent component) { return COPY_OR_MOVE; }
+
+                @Override
+                protected void exportDone(JComponent source, java.awt.datatransfer.Transferable data, int action) {
+                    dragStateChanged.accept(false);
+                }
             });
 
-            // TODO: fix this
-            if (DragSource.isDragImageSupported()) {
-                getTransferHandler().setDragImage(null);
-//                getTransferHandler().setDragImageOffset(new java.awt.Point(16, 16));
-            }
             addMouseListener(new MouseAdapter() {
                 @Override
                 public void mousePressed(MouseEvent event) {
+                    dragStateChanged.accept(true);
                     getTransferHandler().exportAsDrag(CourseBox.this, event, TransferHandler.COPY);
                 }
+
+                @Override
+                public void mouseReleased(MouseEvent event) { dragStateChanged.accept(false); }
             });
             label.addMouseListener(new MouseAdapter() {
                 @Override
                 public void mousePressed(MouseEvent event) {
+                    dragStateChanged.accept(true);
                     getTransferHandler().exportAsDrag(CourseBox.this, event, TransferHandler.COPY);
                 }
+
+                @Override
+                public void mouseReleased(MouseEvent event) { dragStateChanged.accept(false); }
             });
         }
     }

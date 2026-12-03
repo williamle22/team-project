@@ -15,6 +15,8 @@ import use_case.remove_program_from_plan.RemoveProgramFromPlanOutputData;
 import use_case.ProgramRow;
 import use_case.update_program_status.UpdateProgramStatusOutputBoundary;
 import use_case.update_program_status.UpdateProgramStatusOutputData;
+import use_case.remove_course_from_plan.RemoveCourseFromPlanOutputBoundary;
+import use_case.remove_course_from_plan.RemoveCourseFromPlanOutputData;
 
 import java.util.List;
 import java.util.Objects;
@@ -23,7 +25,7 @@ import java.util.stream.Collectors;
 /** Presents ready-to-display term rows in the planner view model. */
 public final class AcademicPlannerPresenter implements AddCourseToPlanOutputBoundary, AddTermToPlanOutputBoundary,
         RemoveTermOutputBoundary, AddProgramToPlanOutputBoundary, RemoveProgramFromPlanOutputBoundary,
-        UpdateProgramStatusOutputBoundary {
+        UpdateProgramStatusOutputBoundary, RemoveCourseFromPlanOutputBoundary {
     private final AcademicPlannerViewModel viewModel;
 
     public AcademicPlannerPresenter(AcademicPlannerViewModel viewModel) {
@@ -60,6 +62,12 @@ public final class AcademicPlannerPresenter implements AddCourseToPlanOutputBoun
 
     @Override
     public void prepareSuccessView(RemoveTermOutputData data) {
+        Objects.requireNonNull(data, "data");
+        presentRows(data.getTerms(), data.getMessage());
+    }
+
+    @Override
+    public void prepareSuccessView(RemoveCourseFromPlanOutputData data) {
         Objects.requireNonNull(data, "data");
         presentRows(data.getTerms(), data.getMessage());
     }

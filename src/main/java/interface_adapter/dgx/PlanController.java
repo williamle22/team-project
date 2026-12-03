@@ -12,6 +12,8 @@ import use_case.remove_program_from_plan.RemoveProgramFromPlanInputBoundary;
 import use_case.remove_program_from_plan.RemoveProgramFromPlanInputData;
 import use_case.remove_term_from_plan.RemoveTermInputBoundary;
 import use_case.remove_term_from_plan.RemoveTermInputData;
+import use_case.remove_course_from_plan.RemoveCourseFromPlanInputBoundary;
+import use_case.remove_course_from_plan.RemoveCourseFromPlanInputData;
 import use_case.update_program_status.UpdateProgramStatusInputBoundary;
 import use_case.update_program_status.UpdateProgramStatusInputData;
 
@@ -26,19 +28,22 @@ public final class PlanController {
     private final AddProgramToPlanInputBoundary addProgram;
     private final RemoveProgramFromPlanInputBoundary removeProgram;
     private final UpdateProgramStatusInputBoundary updateProgramStatus;
+    private final RemoveCourseFromPlanInputBoundary removeCourse;
 
     public PlanController(AddCourseToPlanInputBoundary addCourse,
                           AddTermToPlanInputBoundary addTerm,
                           RemoveTermInputBoundary removeTerm,
                           AddProgramToPlanInputBoundary addProgram,
                           RemoveProgramFromPlanInputBoundary removeProgram,
-                          UpdateProgramStatusInputBoundary updateProgramStatus) {
+                          UpdateProgramStatusInputBoundary updateProgramStatus,
+                          RemoveCourseFromPlanInputBoundary removeCourse) {
         this.addCourse = Objects.requireNonNull(addCourse, "addCourse");
         this.addTerm = Objects.requireNonNull(addTerm, "addTerm");
         this.removeTerm = Objects.requireNonNull(removeTerm, "removeTerm");
         this.addProgram = Objects.requireNonNull(addProgram, "addProgram");
         this.removeProgram = Objects.requireNonNull(removeProgram, "removeProgram");
         this.updateProgramStatus = Objects.requireNonNull(updateProgramStatus, "updateProgramStatus");
+        this.removeCourse = Objects.requireNonNull(removeCourse, "removeCourse");
     }
 
     public void addCourse(UUID planId, String courseCode, int year, String season) {
@@ -71,5 +76,9 @@ public final class PlanController {
 
     public void updateProgramStatus(UUID planId, String programCode, String status) {
         updateProgramStatus.execute(new UpdateProgramStatusInputData(planId, programCode, status));
+    }
+
+    public void removeCourse(UUID planId, String courseCode, String sourceSeason, int sourceYear) {
+        removeCourse.execute(new RemoveCourseFromPlanInputData(planId, courseCode, sourceSeason, sourceYear));
     }
 }

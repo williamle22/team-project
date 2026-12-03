@@ -2,7 +2,6 @@ package view.dgx;
 
 import interface_adapter.dgx.PlanController;
 import interface_adapter.dgx.PlannerTerm;
-import entity.term.Season;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -18,10 +17,12 @@ import java.awt.datatransfer.Transferable;
 import java.awt.datatransfer.UnsupportedFlavorException;
 import java.io.IOException;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 /** A single academic-term drop target with its planned courses. */
 public final class TermPanel extends JPanel {
-    public TermPanel(UUID planId, PlannerTerm term, PlanController controller) {
+    public TermPanel(UUID planId, PlannerTerm term, PlanController controller,
+                     Consumer<Boolean> dragStateChanged) {
         super(new BorderLayout(0, 0));
         setOpaque(false);
         setBorder(BorderFactory.createCompoundBorder(
@@ -62,11 +63,12 @@ public final class TermPanel extends JPanel {
         courses.setOpaque(false);
         courses.setTransferHandler(dropHandler);
         if (term.getCourses().isEmpty()) {
-            Dimension courseBoxSize = new CourseBox("", term.getSeason(), term.getYear(), dropHandler).getPreferredSize();
+            Dimension courseBoxSize = new CourseBox("", term.getSeason(), term.getYear(), dropHandler,
+                    dragStateChanged).getPreferredSize();
             courses.add(Box.createRigidArea(new Dimension(1, courseBoxSize.height)));
         }
         for (String course : term.getCourses()) {
-            courses.add(new CourseBox(course, term.getSeason(), term.getYear(), dropHandler));
+            courses.add(new CourseBox(course, term.getSeason(), term.getYear(), dropHandler, dragStateChanged));
         }
         row.add(courses, BorderLayout.CENTER);
         add(row, BorderLayout.CENTER);
@@ -78,7 +80,9 @@ public final class TermPanel extends JPanel {
         return new TransferHandler() {
             @Override
             public boolean canImport(TransferSupport support) {
-                return support.isDataFlavorSupported(DataFlavor.stringFlavor);
+                boolean accepts = support.isDataFlavorSupported(DataFlavor.stringFlavor);
+                if (accepts && support.isDrop()) support.setDropAction(COPY);
+                return accepts;
             }
 
             @Override

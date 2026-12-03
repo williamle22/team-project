@@ -36,6 +36,8 @@ import use_case.remove_program_from_plan.RemoveProgramFromPlanInputBoundary;
 import use_case.remove_program_from_plan.RemoveProgramFromPlanInteractor;
 import use_case.update_program_status.UpdateProgramStatusInputBoundary;
 import use_case.update_program_status.UpdateProgramStatusInteractor;
+import use_case.remove_course_from_plan.RemoveCourseFromPlanInputBoundary;
+import use_case.remove_course_from_plan.RemoveCourseFromPlanInteractor;
 import view.CatalogStatusBar;
 import view.dgx.AcademicPlannerPanel;
 import view.dgx.DgxPane;
@@ -119,8 +121,11 @@ public final class AppBuilder {
                 plans, catalog, plannerPresenter);
         UpdateProgramStatusInputBoundary updateProgramStatusInteractor = new UpdateProgramStatusInteractor(
                 plans, catalog, plannerPresenter);
+        RemoveCourseFromPlanInputBoundary removeCourseInteractor = new RemoveCourseFromPlanInteractor(
+                plans, plannerPresenter);
         PlanController planController = new PlanController(addCourseInteractor, addTermInteractor,
-                removeTermInteractor, addProgramInteractor, removeProgramInteractor, updateProgramStatusInteractor);
+                removeTermInteractor, addProgramInteractor, removeProgramInteractor, updateProgramStatusInteractor,
+                removeCourseInteractor);
 
         return new DgxPane(
                 searchPanel,
