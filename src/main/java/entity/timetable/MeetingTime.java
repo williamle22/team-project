@@ -16,14 +16,14 @@ public final class MeetingTime {
     private final DayOfWeek day;
     private final LocalTime start;
     private final LocalTime end;
-    private final String location;
+    private final Location location;
 
     /**
-     * Creates a meeting. {@code location} is {@code null} when EASI gives no room.
+     * Creates a meeting. {@code location} is {@code null} when EASI gives no building.
      *
      * @throws IllegalArgumentException if {@code start} isn't before {@code end}
      */
-    public MeetingTime(AcademicTerm term, DayOfWeek day, LocalTime start, LocalTime end, String location) {
+    public MeetingTime(AcademicTerm term, DayOfWeek day, LocalTime start, LocalTime end, Location location) {
         this.term = Objects.requireNonNull(term, "term");
         this.day = Objects.requireNonNull(day, "day");
         this.start = Objects.requireNonNull(start, "start");
@@ -50,8 +50,8 @@ public final class MeetingTime {
         return end;
     }
 
-    /** Returns the room, or empty when EASI gives no room. */
-    public Optional<String> getLocation() {
+    /** Returns where the meeting is, or empty when EASI gives no building. */
+    public Optional<Location> getLocation() {
         return Optional.ofNullable(location);
     }
 
