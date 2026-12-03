@@ -6,6 +6,7 @@ import interface_adapter.dgx.AcademicPlannerViewModel;
 import interface_adapter.dgx.PlanController;
 import interface_adapter.search_programs.SearchProgramsController;
 import interface_adapter.search_programs.SearchProgramsViewModel;
+import view.ScrollSettings;
 import entity.term.Season;
 
 import javax.swing.*;
@@ -25,6 +26,7 @@ public class AcademicPlannerPanel extends JPanel implements PropertyChangeListen
     private final JPanel termsPanel = new JPanel();
     private final JPanel plannerContent = new JPanel();
     private final ProgramSectionPanel programSection;
+    private static final int TERM_LIST_HEIGHT = 280;
 
     public AcademicPlannerPanel(UUID planId, AcademicPlannerViewModel viewModel, PlanController planController,
                                 SearchProgramsViewModel searchProgramsViewModel,
@@ -47,7 +49,20 @@ public class AcademicPlannerPanel extends JPanel implements PropertyChangeListen
         termsPanel.setLayout(new BoxLayout(termsPanel, BoxLayout.Y_AXIS));
         termsPanel.setBorder(new EmptyBorder(4, 4, 4, 4));
         plannerContent.setLayout(new BoxLayout(plannerContent, BoxLayout.Y_AXIS));
-        plannerContent.add(new JScrollPane(termsPanel));
+        JPanel termsSection = new JPanel(new BorderLayout(0, 0));
+        JPanel termColumnHeader = columnHeader();
+        termsSection.add(termColumnHeader, BorderLayout.NORTH);
+        JScrollPane termsScrollPane = new JScrollPane(termsPanel);
+        termsScrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        termsScrollPane.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED);
+        termsScrollPane.getVerticalScrollBar().setUnitIncrement(ScrollSettings.UNIT_INCREMENT);
+        termsScrollPane.setPreferredSize(new Dimension(700, TERM_LIST_HEIGHT));
+        termsScrollPane.setMinimumSize(new Dimension(0, TERM_LIST_HEIGHT));
+        termsScrollPane.setMaximumSize(new Dimension(Integer.MAX_VALUE, TERM_LIST_HEIGHT));
+        termsSection.add(termsScrollPane, BorderLayout.CENTER);
+        termsSection.setMaximumSize(new Dimension(Integer.MAX_VALUE,
+                TERM_LIST_HEIGHT + termColumnHeader.getPreferredSize().height));
+        plannerContent.add(termsSection);
         plannerContent.add(programSection);
         viewModel.addPropertyChangeListener(this);
         setBorder(BorderFactory.createEmptyBorder(8, 4, 8, 8));
@@ -95,21 +110,18 @@ public class AcademicPlannerPanel extends JPanel implements PropertyChangeListen
     private void redraw(AcademicPlannerState state) {
         message.setText(state.getMessage().isEmpty() ? " " : state.getMessage());
         termsPanel.removeAll();
-        termsPanel.add(columnHeader());
         for (PlannerTerm term : state.getTerms()) {
             termsPanel.add(new TermPanel(planId, term, planController));
         }
         if (state.getTerms().isEmpty()) {
             termsPanel.add(new JLabel("No terms in this plan."));
         }
-        Dimension preferredTermsSize = termsPanel.getPreferredSize();
-        termsPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 10));
         termsPanel.revalidate();
         termsPanel.repaint();
     }
 
     private JPanel columnHeader() {
-        JPanel header = new JPanel(new BorderLayout(16, 0));
+        JPanel header = new JPanel(new BorderLayout(8, 0));
         header.setOpaque(false);
         header.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(0xE5E5E5)),
@@ -123,7 +135,7 @@ public class AcademicPlannerPanel extends JPanel implements PropertyChangeListen
         courses.setFont(courses.getFont().deriveFont(Font.BOLD, 15f));
         JPanel left = new JPanel(new BorderLayout());
         left.setOpaque(false);
-        left.setPreferredSize(new Dimension(300, 30));
+        left.setPreferredSize(new Dimension(250, 30));
         left.add(semester, BorderLayout.CENTER);
         header.add(left, BorderLayout.WEST);
         header.add(courses, BorderLayout.CENTER);

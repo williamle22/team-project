@@ -5,6 +5,7 @@ import interface_adapter.search_programs.ProgramResultRow;
 import interface_adapter.search_programs.SearchProgramsController;
 import interface_adapter.search_programs.SearchProgramsState;
 import interface_adapter.search_programs.SearchProgramsViewModel;
+import view.ScrollSettings;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -70,7 +71,9 @@ final class ProgramSearchBar extends JPanel implements PropertyChangeListener {
         results.setLayout(new BoxLayout(results, BoxLayout.Y_AXIS));
         results.setBorder(new EmptyBorder(2, 4, 2, 4));
         resultsPopup.setLayout(new BorderLayout());
-        resultsPopup.add(new JScrollPane(results), BorderLayout.CENTER);
+        JScrollPane resultScrollPane = new JScrollPane(results);
+        resultScrollPane.getVerticalScrollBar().setUnitIncrement(ScrollSettings.UNIT_INCREMENT);
+        resultsPopup.add(resultScrollPane, BorderLayout.CENTER);
         resultsPopup.setFocusable(false);
 
         JPanel input = new JPanel(new BorderLayout(6, 0));

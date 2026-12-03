@@ -28,11 +28,11 @@ public final class TermPanel extends JPanel {
                 BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(0xE5E5E5)),
                 new EmptyBorder(6, 8, 6, 8)));
 
-        JPanel row = new JPanel(new BorderLayout(16, 0));
+        JPanel row = new JPanel(new BorderLayout(8, 0));
         row.setOpaque(false);
         JPanel header = new JPanel(new BorderLayout());
         header.setOpaque(false);
-        header.setPreferredSize(new Dimension(300, 34));
+        header.setPreferredSize(new Dimension(250, 34));
         JPanel titleRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
         titleRow.setOpaque(false);
         JLabel title = new JLabel(term.getLabel());

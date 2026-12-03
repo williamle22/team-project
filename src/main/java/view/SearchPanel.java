@@ -123,6 +123,7 @@ public final class SearchPanel extends JPanel implements PropertyChangeListener 
 
         JScrollPane scroll = new JScrollPane(list);
         scroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        scroll.getVerticalScrollBar().setUnitIncrement(ScrollSettings.UNIT_INCREMENT);
         content.add(scroll, LIST_CARD);
         content.add(message, MESSAGE_CARD);
 
