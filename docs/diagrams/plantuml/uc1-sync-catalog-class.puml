@@ -1,0 +1,228 @@
+@startuml
+skinparam dpi 150
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 25
+skinparam ranksep 130
+skinparam linetype ortho
+
+skinparam package {
+  FontColor black
+  BorderColor white
+  TitleAlignment right
+}
+
+skinparam class {
+  BackgroundColor white
+  FontColor black
+  BorderColor black
+}
+
+hide empty members
+
+title Use Case 1: Sync Catalog
+
+package "Frameworks & Drivers" as FD2 #D4E4F6 {
+  class CatalogStatusBar {
+    + propertyChange(evt : PropertyChangeEvent) : void
+  }
+}
+
+package "Interface Adapters" as IA #D3EDD4 {
+  class SyncCatalogController {
+    - interactor : SyncCatalogInputBoundary
+    - presenter : SyncCatalogOutputBoundary
+    + execute() : void
+  }
+
+  class SyncCatalogPresenter {
+    - viewModel : SyncCatalogViewModel
+    + prepareLoadingView() : void
+    + prepareSuccessView(data : SyncCatalogOutputData) : void
+    + prepareFailView(message : String) : void
+  }
+
+  abstract class "ViewModel<SyncCatalogState>" as ViewModel {
+    - support : PropertyChangeSupport
+    - state : SyncCatalogState
+    + getState() : SyncCatalogState
+    + setState(state : SyncCatalogState) : void
+    + firePropertyChanged() : void
+    + addPropertyChangeListener(listener : PropertyChangeListener) : void
+  }
+
+  class SyncCatalogViewModel
+
+  class SyncCatalogState {
+    - loading : boolean
+    - message : String
+    - severity : Severity
+    - retryAvailable : boolean
+  }
+}
+
+package "Application Business Rules" as ABR #F9D3CF {
+  interface SyncCatalogInputBoundary {
+    + execute() : void
+  }
+
+  class SyncCatalogInteractor {
+    - source : CatalogSource
+    - cache : CatalogCache
+    - live : LiveCatalog
+    - presenter : SyncCatalogOutputBoundary
+    + execute() : void
+  }
+
+  interface SyncCatalogOutputBoundary {
+    + prepareLoadingView() : void
+    + prepareSuccessView(data : SyncCatalogOutputData) : void
+    + prepareFailView(message : String) : void
+  }
+
+  class SyncCatalogOutputData {
+    - outcome : Outcome
+    - schoolYear : String
+    - lastUpdated : Instant
+    - courseCount : int
+    - programCount : int
+  }
+
+  class FetchResult {
+    - kind : Kind
+    - download : DownloadedCatalog
+  }
+
+  class DownloadedCatalog {
+    - file : Path
+    - serverTime : Instant
+  }
+
+  interface CatalogSource {
+    + fetchIfNewer(cachedTime : Optional<Instant>) : FetchResult
+  }
+
+  interface CatalogCache {
+    + hasCache() : boolean
+    + cachedTime() : Optional<Instant>
+    + loadCached() : CatalogReader
+    + load(d : DownloadedCatalog) : CatalogReader
+    + install(d : DownloadedCatalog) : void
+    + discard(d : DownloadedCatalog) : void
+  }
+
+  interface LiveCatalog {
+    + replace(catalog : CatalogReader) : void
+  }
+
+  interface CatalogReader {
+    + allCourses() : Collection<Course>
+    + allPrograms() : Collection<Program>
+    + version() : Optional<CatalogVersion>
+  }
+}
+
+package "Enterprise Business Rules" as EBR #FFF1BF {
+  class CatalogVersion {
+    - schoolYear : String
+    - lastUpdated : Instant
+  }
+}
+
+package "Frameworks & Drivers" as FD #D4E4F6 {
+  class HttpCatalogDownloader {
+    - baseUrl : String
+    - downloadDirectory : Path
+    - client : HttpClient
+    + fetchIfNewer(cachedTime : Optional<Instant>) : FetchResult
+  }
+
+  class FileCatalogCache {
+    - dataDirectory : Path
+    - loader : SqliteCatalogLoader
+    + path() : Path
+    + hasCache() : boolean
+    + cachedTime() : Optional<Instant>
+    + loadCached() : CatalogReader
+    + load(d : DownloadedCatalog) : CatalogReader
+    + install(d : DownloadedCatalog) : void
+    + discard(d : DownloadedCatalog) : void
+  }
+
+  class SqliteCatalogLoader {
+    - mapper : CatalogJsonMapper
+    + load(dbFile : Path) : InMemoryCatalogRepository
+  }
+
+  class InMemoryCatalogRepository {
+    - courses : Map<String, Course>
+    - programs : Map<String, Program>
+    - version : CatalogVersion
+    + allCourses() : Collection<Course>
+    + allPrograms() : Collection<Program>
+    + version() : Optional<CatalogVersion>
+  }
+
+  class LiveCatalogRepository {
+    - current : CatalogReader
+    - courseIndex : SearchIndex<Course>
+    - programIndex : SearchIndex<Program>
+    + replace(catalog : CatalogReader) : void
+    + allCourses() : Collection<Course>
+    + allPrograms() : Collection<Program>
+    + version() : Optional<CatalogVersion>
+  }
+}
+
+IA -[hidden]right- ABR
+FD2 -[hidden]up- IA
+ABR -[hidden]down- FD
+FD2 -[hidden]right- EBR
+EBR -[hidden]right- FD
+
+SyncCatalogController -[hidden]down- SyncCatalogPresenter
+SyncCatalogPresenter -[hidden]down- SyncCatalogViewModel
+SyncCatalogInputBoundary -[hidden]down- SyncCatalogOutputBoundary
+SyncCatalogOutputBoundary -[hidden]down- SyncCatalogOutputData
+
+CatalogStatusBar .up.> SyncCatalogController
+CatalogStatusBar .up.> SyncCatalogViewModel
+CatalogStatusBar .up.> SyncCatalogState
+
+SyncCatalogController -right-> SyncCatalogInputBoundary
+SyncCatalogController -right-> SyncCatalogOutputBoundary
+
+ViewModel <|-left- SyncCatalogViewModel
+SyncCatalogPresenter -down-> SyncCatalogViewModel
+SyncCatalogPresenter .left.> SyncCatalogState
+SyncCatalogOutputBoundary <|.left. SyncCatalogPresenter
+SyncCatalogPresenter .right.> SyncCatalogOutputData
+
+SyncCatalogInputBoundary <|.[norank]. SyncCatalogInteractor
+SyncCatalogInteractor -[norank]-> SyncCatalogOutputBoundary
+SyncCatalogInteractor .[norank].> SyncCatalogOutputData
+SyncCatalogInteractor -down-> CatalogSource
+SyncCatalogInteractor -down-> CatalogCache
+SyncCatalogInteractor -down-> LiveCatalog
+SyncCatalogInteractor ..> CatalogReader
+SyncCatalogInteractor ..> CatalogVersion
+SyncCatalogInteractor ..> FetchResult
+SyncCatalogInteractor ..> DownloadedCatalog
+FetchResult --> DownloadedCatalog
+LiveCatalog -[hidden]down- CatalogReader
+CatalogCache -[hidden]down- CatalogSource
+
+CatalogSource <|.down.. HttpCatalogDownloader
+CatalogCache <|.down.. FileCatalogCache
+LiveCatalog <|.down.. LiveCatalogRepository
+CatalogReader <|.down.. LiveCatalogRepository
+LiveCatalogRepository --> CatalogReader
+CatalogReader <|.down. InMemoryCatalogRepository
+HttpCatalogDownloader ..> FetchResult
+HttpCatalogDownloader ..> DownloadedCatalog
+FileCatalogCache -down-> SqliteCatalogLoader
+SqliteCatalogLoader ..> CatalogVersion
+SqliteCatalogLoader ..> InMemoryCatalogRepository
+InMemoryCatalogRepository --> CatalogVersion
+SyncCatalogState -[hidden]right- SyncCatalogInputBoundary
+@enduml
