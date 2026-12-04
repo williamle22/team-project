@@ -4,6 +4,7 @@ import data_access.catalog.FileCatalogCache;
 import data_access.catalog.HttpCatalogDownloader;
 import data_access.catalog.LiveCatalogRepository;
 import data_access.catalog.SqliteCatalogLoader;
+import data_access.course_eval.SqliteCourseEvalReader;
 import entity.evaluation.EligibilityEvaluator;
 import entity.plan.CreditWeights;
 import entity.plan.GpaCalculator;
@@ -25,6 +26,9 @@ import interface_adapter.sync_catalog.SyncCatalogViewModel;
 import interface_adapter.view_course_details.ViewCourseDetailsController;
 import interface_adapter.view_course_details.ViewCourseDetailsPresenter;
 import interface_adapter.view_course_details.ViewCourseDetailsViewModel;
+import interface_adapter.view_course_evals.ViewCourseEvalsController;
+import interface_adapter.view_course_evals.ViewCourseEvalsPresenter;
+import interface_adapter.view_course_evals.ViewCourseEvalsViewModel;
 import use_case.view_course_details.ViewCourseDetailsInteractor;
 import use_case.CurrentAcademicYear;
 import use_case.PlanReader;
@@ -39,12 +43,14 @@ import use_case.add_course_to_plan.AddCourseToPlanOutputData;
 import use_case.add_term_to_plan.AddTermToPlanInputBoundary;
 import use_case.add_term_to_plan.AddTermToPlanInteractor;
 import use_case.TermRow;
+import use_case.view_course_evals.ViewCourseEvalsInteractor;
 import view.CatalogStatusBar;
 import view.dgx.AcademicPlannerPanel;
 import view.dgx.DgxPane;
 import view.SearchPanel;
 import view.CourseDetailsPanel;
 import view.eligibility.EligibilityView;
+import view.CourseEvalsPanel;
 
 import javax.swing.*;
 import java.awt.*;
@@ -125,6 +131,24 @@ public final class AppBuilder {
         searchPanel.setOnCourseSelected(code -> courseDetailsController.execute(code));
 
         root.add(courseDetailsPanel, BorderLayout.EAST);
+        return this;
+    }
+
+    /** Connects Use Case 4: the Evaluations button in the details panel opens the evaluations in a dialog. */
+    public AppBuilder addCourseEvals() {
+        ViewCourseEvalsViewModel viewModel = new ViewCourseEvalsViewModel();
+        ViewCourseEvalsController controller = new ViewCourseEvalsController(new ViewCourseEvalsInteractor(
+                new SqliteCourseEvalReader(config.dataDirectory().resolve("dgx.db")),
+                new ViewCourseEvalsPresenter(viewModel)));
+
+        JDialog dialog = new JDialog((Frame) null, "Course evaluations");
+        dialog.add(new CourseEvalsPanel(viewModel));
+        dialog.setSize(800, 600);
+
+        courseDetailsPanel.setOnShowEvaluations(code -> {
+            controller.execute(code);
+            dialog.setVisible(true);
+        });
         return this;
     }
 

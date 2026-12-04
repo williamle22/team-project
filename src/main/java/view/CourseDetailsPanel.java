@@ -8,6 +8,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.util.function.Consumer;
 
 /**
  * The course details panel for Use Case 3: heading, facts, sessions, description, and the prerequisites,
@@ -29,6 +30,8 @@ public final class CourseDetailsPanel extends JPanel implements PropertyChangeLi
     private final CardLayout cards = new CardLayout();
     private final JPanel content = new JPanel(cards);
     private final JScrollPane scroll;
+    private final JButton evaluations = new JButton("Evaluations");
+    private Consumer<String> onShowEvaluations = code -> { };
 
     public CourseDetailsPanel(ViewCourseDetailsViewModel viewModel) {
         super(new BorderLayout());
@@ -53,6 +56,11 @@ public final class CourseDetailsPanel extends JPanel implements PropertyChangeLi
         details.add(Box.createVerticalStrut(8));
         details.add(requirements);
         details.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+        details.add(evaluations);
+
+        evaluations.setAlignmentX(Component.LEFT_ALIGNMENT);
+        evaluations.setEnabled(false);
+        evaluations.addActionListener(e -> onShowEvaluations.accept(viewModel.getState().getCourseCode()));
 
         scroll = new JScrollPane(details);
         scroll.setBorder(null);
@@ -81,6 +89,7 @@ public final class CourseDetailsPanel extends JPanel implements PropertyChangeLi
         if (!state.getError().isEmpty()) {
             message.setText(state.getError());
             cards.show(content, MESSAGE_CARD);
+            evaluations.setEnabled(false);
             return;
         }
 
@@ -97,6 +106,7 @@ public final class CourseDetailsPanel extends JPanel implements PropertyChangeLi
         requirements.revalidate();
         requirements.repaint();
 
+        evaluations.setEnabled(true);
         cards.show(content, DETAILS_CARD);
         SwingUtilities.invokeLater(() -> scroll.getViewport().setViewPosition(new Point(0, 0)));
     }
@@ -133,6 +143,11 @@ public final class CourseDetailsPanel extends JPanel implements PropertyChangeLi
         area.setOpaque(false);
         area.setAlignmentX(Component.LEFT_ALIGNMENT);
         return area;
+    }
+
+    /** Sets what happens when the student clicks Evaluations: the listener gets the shown course's code. */
+    public void setOnShowEvaluations(Consumer<String> listener) {
+        onShowEvaluations = listener;
     }
 
     /** A panel that matches the scroll pane's width, so wrapped text wraps instead of scrolling sideways. */
