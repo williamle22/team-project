@@ -8,7 +8,11 @@ public final class ProgramReq extends Requirement {
     private final List<String> programs;
     private final String text;
 
-    /** @throws IllegalArgumentException if {@code programs} is empty */
+    /**
+     * Creates a {@code program} node. {@code text} is the calendar wording of the requirement.
+     *
+     * @throws IllegalArgumentException if {@code programs} is empty
+     */
     public ProgramReq(List<String> programs, String text, boolean concurrent) {
         super(concurrent);
         this.programs = List.copyOf(Objects.requireNonNull(programs, "programs"));

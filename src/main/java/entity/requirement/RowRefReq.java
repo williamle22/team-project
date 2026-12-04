@@ -10,7 +10,11 @@ import java.util.Objects;
 public final class RowRefReq extends Requirement {
     private final List<Integer> rows;
 
-    /** @throws IllegalArgumentException if {@code rows} is empty */
+    /**
+     * Creates a {@code requirement} node that references the completion rows {@code rows}.
+     *
+     * @throws IllegalArgumentException if {@code rows} is empty
+     */
     public RowRefReq(List<Integer> rows, boolean concurrent) {
         super(concurrent);
         this.rows = List.copyOf(Objects.requireNonNull(rows, "rows"));

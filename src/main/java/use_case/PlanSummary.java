@@ -10,6 +10,7 @@ public final class PlanSummary {
     private final String name;
     private final Instant lastModified;
 
+    /** Creates a row for the plan with ID {@code id}. */
     public PlanSummary(UUID id, String name, Instant lastModified) {
         this.id = Objects.requireNonNull(id, "id");
         this.name = Objects.requireNonNull(name, "name");

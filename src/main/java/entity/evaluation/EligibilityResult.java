@@ -22,6 +22,7 @@ public final class EligibilityResult {
         this.warnings = List.copyOf(Objects.requireNonNull(warnings, "warnings"));
     }
 
+    /** Creates the eligibility result for course {@code courseCode}. */
     public static EligibilityResult of(String courseCode, EvaluationNode prerequisites, EvaluationNode corequisites,
                                        ExclusionOutcome exclusions, OfferingStatus offering, List<String> warnings) {
         return new EligibilityResult(courseCode, prerequisites, corequisites, exclusions, offering, warnings);

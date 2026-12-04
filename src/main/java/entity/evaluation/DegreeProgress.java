@@ -1,7 +1,6 @@
 package entity.evaluation;
 
 import entity.degree.DegreeType;
-
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -16,6 +15,7 @@ public final class DegreeProgress {
     private final Status programCombination;
     private final String programCombinationReason;
 
+    /** Creates a degree's progress. {@code programCombinationReason} is {@code null} if the combination is met. */
     public DegreeProgress(DegreeType type, CompletionResult completion, Status programCombination,
                           String programCombinationReason) {
         this.type = Objects.requireNonNull(type, "type");

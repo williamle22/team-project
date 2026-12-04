@@ -401,6 +401,13 @@ The first launch needs an internet connection to download the catalog, which is 
 
 To use a different server or data folder, pass system properties to the JVM. In IntelliJ, add them in the run configuration's **VM options** field. `-Ddgx.url=http://localhost:8080` points the app at another dgx-backend server, and `-Ddgx.data=/some/folder` stores the catalog cache and plans there instead of in `data/`.
 
+### Checkstyle
+
+Every Maven build checks `src/main/java` against Google Java Style, using `checkstyle/google_checks.xml`. It's the course's copy of Checkstyle 10.26.1's `google_checks.xml`, with three changes to match this project: 4-space indents, 120-character lines, and underscores in package names, such as `use_case`. The build lists each violation as a warning, but doesn't fail.
+
+- To check without building, run `mvn validate`. The full report is in `target/checkstyle-result.xml`.
+- To see violations as you type in IntelliJ, install the **CheckStyle-IDEA** plugin. In **Settings > Tools > Checkstyle**, set the Checkstyle version to 10.26.1, add `checkstyle/google_checks.xml` as a configuration file, and make it active.
+
 ---
 
 ## Notes

@@ -11,6 +11,7 @@ public final class ProgramResultRow {
     private final String title;
     private final String type;
 
+    /** Creates a row. */
     public ProgramResultRow(String code, String title, String type) {
         this.code = Objects.requireNonNull(code, "code");
         this.title = Objects.requireNonNull(title, "title");

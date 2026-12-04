@@ -2,7 +2,6 @@ package entity.evaluation;
 
 import entity.catalog.Course;
 import entity.requirement.CourseFilter;
-
 import java.util.ArrayList;
 import java.util.List;
 

@@ -8,6 +8,7 @@ public final class TermGrid {
     private final String label;
     private final List<GridBlock> blocks;
 
+    /** Creates a term's grid. */
     public TermGrid(String label, List<GridBlock> blocks) {
         this.label = Objects.requireNonNull(label, "label");
         this.blocks = List.copyOf(Objects.requireNonNull(blocks, "blocks"));

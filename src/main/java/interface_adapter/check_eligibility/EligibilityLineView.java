@@ -13,6 +13,7 @@ public final class EligibilityLineView {
     private final String reason;
     private final List<EligibilityLineView> children;
 
+    /** Creates a line and its children. */
     public EligibilityLineView(String text, String status, String reason, List<EligibilityLineView> children) {
         this.text = Objects.requireNonNull(text, "text");
         this.status = Objects.requireNonNull(status, "status");

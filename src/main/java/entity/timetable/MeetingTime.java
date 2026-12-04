@@ -1,7 +1,6 @@
 package entity.timetable;
 
 import entity.term.AcademicTerm;
-
 import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.util.Objects;

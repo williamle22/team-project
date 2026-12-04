@@ -9,15 +9,14 @@ import entity.timetable.ActivityType;
 import entity.timetable.CourseOffering;
 import entity.timetable.Location;
 import entity.timetable.MeetingTime;
-import org.json.JSONArray;
-import org.json.JSONObject;
-
 import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 /**
  * Converts Timetable Builder responses into {@link CourseOffering}s, and drops cancelled sections. A session code is

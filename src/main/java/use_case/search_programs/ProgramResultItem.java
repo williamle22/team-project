@@ -1,7 +1,6 @@
 package use_case.search_programs;
 
 import entity.catalog.ProgramType;
-
 import java.util.Objects;
 
 /** One program search result, as plain values for the presenter. */
@@ -10,6 +9,7 @@ public final class ProgramResultItem {
     private final String title;
     private final ProgramType type;
 
+    /** Creates a program search result. */
     public ProgramResultItem(String code, String title, ProgramType type) {
         this.code = Objects.requireNonNull(code, "code");
         this.title = Objects.requireNonNull(title, "title");

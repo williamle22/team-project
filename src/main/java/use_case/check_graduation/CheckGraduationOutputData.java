@@ -1,7 +1,6 @@
 package use_case.check_graduation;
 
 import entity.evaluation.Status;
-
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -20,6 +19,10 @@ public final class CheckGraduationOutputData {
     private final List<String> notes;
     private final List<ProgramSummary> programs;
 
+    /**
+     * Creates the result of checking one plan. {@code projected} is true if the whole plan counted, instead of
+     * completed courses only.
+     */
     public CheckGraduationOutputData(UUID planId, boolean projected, Status overall, RowLine degree,
                                      RowLine combination, List<String> notes, List<ProgramSummary> programs) {
         this.planId = Objects.requireNonNull(planId, "planId");

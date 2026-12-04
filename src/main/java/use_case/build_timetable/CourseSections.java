@@ -11,6 +11,7 @@ public final class CourseSections {
     private final String placementLabel;
     private final List<ActivityChoice> activities;
 
+    /** Creates one course's entry. {@code placementLabel} is the course's placement as display text. */
     public CourseSections(UUID plannedCourseId, String code, String placementLabel, List<ActivityChoice> activities) {
         this.plannedCourseId = Objects.requireNonNull(plannedCourseId, "plannedCourseId");
         this.code = Objects.requireNonNull(code, "code");

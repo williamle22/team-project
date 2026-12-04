@@ -4,10 +4,12 @@ import data_access.catalog.FileCatalogCache;
 import data_access.catalog.HttpCatalogDownloader;
 import data_access.catalog.LiveCatalogRepository;
 import data_access.catalog.SqliteCatalogLoader;
+import data_access.plan.InMemoryPlanRepository;
 import data_access.degree.ResourceDegreeRepository;
 import entity.evaluation.EligibilityEvaluator;
 import entity.plan.CreditWeights;
 import entity.plan.GpaCalculator;
+import entity.plan.Plan;
 import interface_adapter.check_eligibility.CheckEligibilityController;
 import interface_adapter.check_eligibility.CheckEligibilityPresenter;
 import interface_adapter.check_eligibility.EligibilityViewModel;
@@ -17,8 +19,6 @@ import interface_adapter.check_graduation.GraduationViewModel;
 import interface_adapter.search_courses.SearchCoursesController;
 import interface_adapter.search_courses.SearchCoursesPresenter;
 import interface_adapter.search_courses.SearchCoursesViewModel;
-import data_access.plan.InMemoryPlanRepository;
-import entity.plan.Plan;
 import interface_adapter.dgx.AcademicPlannerPresenter;
 import interface_adapter.dgx.AcademicPlannerViewModel;
 import interface_adapter.dgx.PlanController;
@@ -29,6 +29,10 @@ import interface_adapter.search_programs.SearchProgramsViewModel;
 import interface_adapter.sync_catalog.SyncCatalogController;
 import interface_adapter.sync_catalog.SyncCatalogPresenter;
 import interface_adapter.sync_catalog.SyncCatalogViewModel;
+import java.awt.BorderLayout;
+import java.time.Clock;
+import javax.swing.JFrame;
+import javax.swing.JPanel;
 import use_case.CurrentAcademicYear;
 import use_case.PlanReader;
 import use_case.ProgramRow;
@@ -45,7 +49,6 @@ import use_case.add_term_to_plan.AddTermToPlanInputBoundary;
 import use_case.add_term_to_plan.AddTermToPlanInteractor;
 import use_case.remove_term_from_plan.RemoveTermInputBoundary;
 import use_case.remove_term_from_plan.RemoveTermInteractor;
-import use_case.TermRow;
 import use_case.search_programs.SearchProgramsInteractor;
 import use_case.add_program_to_plan.AddProgramToPlanInputBoundary;
 import use_case.add_program_to_plan.AddProgramToPlanInteractor;
@@ -56,15 +59,11 @@ import use_case.update_program_status.UpdateProgramStatusInteractor;
 import use_case.remove_course_from_plan.RemoveCourseFromPlanInputBoundary;
 import use_case.remove_course_from_plan.RemoveCourseFromPlanInteractor;
 import view.CatalogStatusBar;
+import view.SearchPanel;
 import view.dgx.AcademicPlannerPanel;
 import view.dgx.DgxPane;
-import view.SearchPanel;
 import view.eligibility.EligibilityView;
 import view.graduation.GraduationPanel;
-
-import javax.swing.*;
-import java.awt.*;
-import java.time.Clock;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -85,6 +84,10 @@ public final class AppBuilder {
     private CheckEligibilityController checkEligibilityController;
     private EligibilityView eligibilityView;
 
+    /**
+     * Adds Use Case 1 (Sync Catalog), with its status bar at the bottom of the window. After the window shows, call
+     * {@link #startCatalogSync()}.
+     */
     public AppBuilder addCatalogSync() {
         SyncCatalogPresenter presenter = new SyncCatalogPresenter(syncCatalogViewModel);
         SyncCatalogInputBoundary interactor = new SyncCatalogInteractor(
@@ -99,6 +102,7 @@ public final class AppBuilder {
         return this;
     }
 
+    /** Adds the course search panel for Use Case 2. When a catalog sync finishes, the panel refreshes. */
     public AppBuilder addSearch() {
         SearchCoursesViewModel viewModel = new SearchCoursesViewModel();
         SearchCoursesPresenter presenter = new SearchCoursesPresenter(viewModel);
@@ -115,6 +119,7 @@ public final class AppBuilder {
         return this;
     }
 
+    /** Sets up Use Case 8 (Check Eligibility), which reads plans from {@code plans}. */
     public AppBuilder addEligibility(PlanReader plans) {
         EligibilityViewModel viewModel = new EligibilityViewModel();
         CheckEligibilityInteractor interactor = new CheckEligibilityInteractor(plans, catalog,

@@ -1,7 +1,6 @@
 package entity.evaluation;
 
 import entity.catalog.ProgramType;
-
 import java.util.Objects;
 
 /** One program's enrolment and completion results, for {@link DegreeEvaluator}. */
@@ -11,6 +10,7 @@ public final class ProgramProgress {
     private final EnrolmentResult enrolment;
     private final CompletionResult completion;
 
+    /** Creates a program's progress. */
     public ProgramProgress(String programCode, ProgramType type,
                            EnrolmentResult enrolment, CompletionResult completion) {
         this.programCode = Objects.requireNonNull(programCode, "programCode");

@@ -2,7 +2,6 @@ package entity.catalog;
 
 import entity.requirement.ProgramReq;
 import entity.requirement.Requirement;
-
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -17,6 +16,8 @@ public final class Enrolment {
     private final String raw;
 
     /**
+     * Creates a program's enrolment rules.
+     *
      * @throws IllegalArgumentException if {@code req} is {@code null} for a kind other than {@code SUSPENDED}, or
      *     non-null for {@code SUSPENDED}
      */

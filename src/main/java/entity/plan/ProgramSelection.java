@@ -7,6 +7,7 @@ public final class ProgramSelection {
     private final String code;
     private final ProgramStatus status;
 
+    /** Creates a program selection. */
     public ProgramSelection(String code, ProgramStatus status) {
         this.code = Objects.requireNonNull(code, "code");
         this.status = Objects.requireNonNull(status, "status");
@@ -20,6 +21,7 @@ public final class ProgramSelection {
         return status;
     }
 
+    /** Returns a copy with {@code status}. */
     public ProgramSelection withStatus(ProgramStatus status) {
         return new ProgramSelection(code, status);
     }

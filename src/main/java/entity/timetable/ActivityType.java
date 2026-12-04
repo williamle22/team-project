@@ -17,6 +17,11 @@ public enum ActivityType {
         return value;
     }
 
+    /**
+     * Returns the type whose EASI string is {@code value}, such as {@code "LEC"}.
+     *
+     * @throws IllegalArgumentException if no type matches {@code value}
+     */
     public static ActivityType fromString(String value) {
         for (ActivityType t : values()) {
             if (t.value.equals(value)) {
