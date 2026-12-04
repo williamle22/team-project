@@ -15,6 +15,7 @@ public final class ProgramView {
     private final GraduationLineView completion;
     private final List<String> notes;
 
+    /** Creates a program's result, with its enrolment and completion lines. */
     public ProgramView(String code, String title, String status, GraduationLineView enrolment,
                        GraduationLineView completion, List<String> notes) {
         this.code = Objects.requireNonNull(code, "code");

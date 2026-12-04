@@ -1,15 +1,32 @@
 package data_access.catalog;
 
-import entity.catalog.*;
-import entity.requirement.*;
+import static data_access.catalog.JsonHelpers.bool;
+import static data_access.catalog.JsonHelpers.ints;
+import static data_access.catalog.JsonHelpers.nullableInt;
+import static data_access.catalog.JsonHelpers.nullableString;
+import static data_access.catalog.JsonHelpers.strings;
+
+import entity.catalog.BreadthCategory;
+import entity.catalog.Completion;
+import entity.catalog.CompletionRow;
+import entity.catalog.CourseList;
+import entity.catalog.Enrolment;
+import entity.catalog.EnrolmentKind;
+import entity.catalog.ExclusionItem;
+import entity.catalog.Exclusions;
+import entity.catalog.Requisite;
+import entity.catalog.RowKind;
+import entity.catalog.Section;
+import entity.catalog.Sessions;
+import entity.requirement.ProfileReq;
+import entity.requirement.ProgramReq;
+import entity.requirement.Requirement;
+import entity.requirement.TextKind;
+import java.util.ArrayList;
+import java.util.List;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
-
-import java.util.ArrayList;
-import java.util.List;
-
-import static data_access.catalog.JsonHelpers.*;
 
 /**
  * Converts the JSON columns of the catalog's {@code courses} and {@code programs} tables into catalog entities. Each
@@ -20,10 +37,16 @@ import static data_access.catalog.JsonHelpers.*;
 public final class CatalogJsonMapper {
     private final RequirementJsonMapper requirements;
 
+    /** Creates a mapper. */
     public CatalogJsonMapper() {
         this.requirements = new RequirementJsonMapper();
     }
 
+    /**
+     * Parses a {@code prerequisites} or {@code corequisites} column. Returns {@code null} for a {@code null} column.
+     *
+     * @throws CatalogFormatException if the JSON doesn't match the dgx-backend schema
+     */
     public Requisite parseRequisite(String json) {
         if (json == null) {
             return null;
@@ -37,6 +60,11 @@ public final class CatalogJsonMapper {
         }
     }
 
+    /**
+     * Parses an {@code exclusions} column. Returns {@code null} for a {@code null} column.
+     *
+     * @throws CatalogFormatException if the JSON doesn't match the dgx-backend schema
+     */
     public Exclusions parseExclusions(String json) {
         if (json == null) {
             return null;
@@ -53,8 +81,9 @@ public final class CatalogJsonMapper {
                 TextKind kind = k == null ? null : TextKind.fromString(k);
 
                 items.add(new ExclusionItem(
-                        strings(item, "courses"), strings(item, "designators"), ints(item, "levels"), strings(item, "exclude"),
-                        bool(item, "concurrent"), nullableString(item, "note"), kind, nullableString(item, "text")
+                        strings(item, "courses"), strings(item, "designators"), ints(item, "levels"),
+                        strings(item, "exclude"), bool(item, "concurrent"), nullableString(item, "note"), kind,
+                        nullableString(item, "text")
                 ));
             }
 
@@ -64,6 +93,12 @@ public final class CatalogJsonMapper {
         }
     }
 
+    /**
+     * Parses a {@code breadth} column, a JSON array of category numbers 1-5. Returns an empty list for a {@code null}
+     * column.
+     *
+     * @throws CatalogFormatException if the JSON doesn't match the dgx-backend schema
+     */
     public List<BreadthCategory> parseBreadth(String json) {
         if (json == null) {
             return List.of();
@@ -83,6 +118,12 @@ public final class CatalogJsonMapper {
         }
     }
 
+    /**
+     * Parses a program's {@code areas} column, a JSON array of subject area names. Returns an empty list for a
+     * {@code null} column.
+     *
+     * @throws CatalogFormatException if the JSON doesn't match the dgx-backend schema
+     */
     public List<String> parseAreas(String json) {
         if (json == null) {
             return List.of();
@@ -102,6 +143,11 @@ public final class CatalogJsonMapper {
         }
     }
 
+    /**
+     * Parses a {@code sessions} column. Returns {@code null} for a {@code null} column.
+     *
+     * @throws CatalogFormatException if the JSON doesn't match the dgx-backend schema
+     */
     public Sessions parseSessions(String json) {
         if (json == null) {
             return null;
@@ -125,6 +171,11 @@ public final class CatalogJsonMapper {
         }
     }
 
+    /**
+     * Parses a program's {@code enrolment} column. Returns {@code null} for a {@code null} column.
+     *
+     * @throws CatalogFormatException if the JSON doesn't match the dgx-backend schema, or an exclusion isn't a program
+     */
     public Enrolment parseEnrolment(String json) {
         if (json == null) {
             return null;
@@ -144,12 +195,20 @@ public final class CatalogJsonMapper {
                 exclusions.add((ProgramReq) r);
             }
 
-            return new Enrolment(kind, req, exclusions, bool(obj, "first_round_only"), strings(obj, "notes"), obj.getString("raw"));
+            return new Enrolment(kind, req, exclusions, bool(obj, "first_round_only"), strings(obj, "notes"),
+                    obj.getString("raw"));
         } catch (JSONException | IllegalArgumentException e) {
             throw new CatalogFormatException("bad enrolment: " + json, e);
         }
     }
 
+    /**
+     * Parses a program's {@code completion} column, or a degree's completion rules in the same format. Returns
+     * {@code null} if {@code json} is {@code null}.
+     *
+     * @throws CatalogFormatException if the JSON doesn't match the dgx-backend schema, or a row's audience isn't a
+     *     profile
+     */
     public Completion parseCompletion(String json) {
         if (json == null) {
             return null;
@@ -187,8 +246,9 @@ public final class CatalogJsonMapper {
         }
 
         return new CompletionRow(
-                row.getInt("number"), RowKind.fromString(row.getString("kind")), nullableString(row, "label"), nullableString(row, "section"),
-                nullableInt(row, "parent"), ints(row, "overlaps"), nullableNode(row, "req"), (ProfileReq) a,
+                row.getInt("number"), RowKind.fromString(row.getString("kind")), nullableString(row, "label"),
+                nullableString(row, "section"), nullableInt(row, "parent"), ints(row, "overlaps"),
+                nullableNode(row, "req"), (ProfileReq) a,
                 "transcript".equals(nullableString(row, "scope")), strings(row, "notes"), row.getString("raw")
         );
     }

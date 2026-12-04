@@ -1,9 +1,34 @@
 package entity.evaluation;
 
 import entity.catalog.Course;
-import entity.requirement.*;
-
-import java.util.*;
+import entity.requirement.AndReq;
+import entity.requirement.AverageReq;
+import entity.requirement.ChooseReq;
+import entity.requirement.CourseFilter;
+import entity.requirement.CourseReq;
+import entity.requirement.CreditsReq;
+import entity.requirement.GpaReq;
+import entity.requirement.NotReq;
+import entity.requirement.OrReq;
+import entity.requirement.ProfileComparison;
+import entity.requirement.ProfileReq;
+import entity.requirement.ProgramReq;
+import entity.requirement.Requirement;
+import entity.requirement.RequirementPrinter;
+import entity.requirement.RequirementVisitor;
+import entity.requirement.RowRefReq;
+import entity.requirement.TextReq;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.OptionalDouble;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**

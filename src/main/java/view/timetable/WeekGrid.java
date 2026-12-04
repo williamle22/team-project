@@ -2,9 +2,16 @@ package view.timetable;
 
 import interface_adapter.build_timetable.GridBlock;
 import interface_adapter.build_timetable.TermGrid;
-
-import javax.swing.*;
-import java.awt.*;
+import java.awt.BasicStroke;
+import java.awt.Color;
+import java.awt.Desktop;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.FontMetrics;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.Point;
+import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.RoundRectangle2D;
@@ -16,6 +23,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import javax.swing.JComponent;
+import javax.swing.ToolTipManager;
+import javax.swing.UIManager;
 
 /**
  * Draws one term's meetings on a Monday-to-Friday grid. The grid shows 9:00-17:00, and grows to fit earlier or later
@@ -36,6 +46,7 @@ public final class WeekGrid extends JComponent {
     private int[] lane = new int[0];
     private int[] laneCount = new int[0];
 
+    /** Creates a grid with no meetings. */
     public WeekGrid() {
         addMouseListener(new MouseAdapter() {
             @Override
@@ -47,6 +58,7 @@ public final class WeekGrid extends JComponent {
         ToolTipManager.sharedInstance().registerComponent(this);
     }
 
+    /** Shows the meetings in {@code grid}. */
     public void setGrid(TermGrid grid) {
         this.grid = grid;
         assignLanes();
@@ -86,7 +98,6 @@ public final class WeekGrid extends JComponent {
         int last = lastHour();
         double columnWidth = (getWidth() - GUTTER) / 5.0;
         double pixelsPerHour = (getHeight() - HEADER) / (double) (last - first);
-        FontMetrics fm = g2.getFontMetrics();
 
         g2.setColor(UIManager.getColor("Separator.foreground"));
         for (int h = first; h <= last; h++) {
@@ -99,6 +110,7 @@ public final class WeekGrid extends JComponent {
         }
 
         g2.setColor(UIManager.getColor("Label.foreground"));
+        FontMetrics fm = g2.getFontMetrics();
         for (int h = first; h < last; h++) {
             int y = (int) Math.round(HEADER + (h - first) * pixelsPerHour) + fm.getAscent() + 2;
             g2.drawString(h + ":00", 4, y);

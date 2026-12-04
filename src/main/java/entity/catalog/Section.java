@@ -26,6 +26,11 @@ public enum Section {
         return description;
     }
 
+    /**
+     * Returns the section whose backend string is {@code value}: {@code "F"}, {@code "S"}, or {@code "Y"}.
+     *
+     * @throws IllegalArgumentException if no section matches {@code value}
+     */
     public static Section fromString(String value) throws IllegalArgumentException {
         for (Section s : values()) {
             if (s.value.equals(value)) {

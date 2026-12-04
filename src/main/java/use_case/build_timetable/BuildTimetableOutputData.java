@@ -14,6 +14,7 @@ public final class BuildTimetableOutputData {
     private final List<CourseSections> courses;
     private final List<String> warnings;
 
+    /** Creates the timetable for the plan with ID {@code planId}. */
     public BuildTimetableOutputData(UUID planId, List<TermTimetable> terms, List<CourseSections> courses,
                                     List<String> warnings) {
         this.planId = Objects.requireNonNull(planId, "planId");

@@ -1,7 +1,6 @@
 package entity.degree;
 
 import entity.catalog.Completion;
-
 import java.util.List;
 import java.util.Objects;
 
@@ -16,6 +15,7 @@ public final class Degree {
     private final ProgramCombinationRule programCombinations;
     private final List<String> eligiblePrograms;
 
+    /** Creates a degree. An empty {@code eligiblePrograms} means every program counts toward a combination. */
     public Degree(DegreeType type, Completion completion, ProgramCombinationRule programCombinations,
                   List<String> eligiblePrograms) {
         this.type = Objects.requireNonNull(type, "type");
@@ -44,6 +44,10 @@ public final class Degree {
         return eligiblePrograms;
     }
 
+    /**
+     * Returns whether {@code programCode} can count toward a program combination. When {@code eligiblePrograms} is
+     * empty, every program can.
+     */
     public boolean countsTowardCombination(String programCode) {
         return eligiblePrograms.isEmpty() || eligiblePrograms.contains(programCode);
     }

@@ -2,7 +2,6 @@ package entity.catalog;
 
 import entity.requirement.ProfileReq;
 import entity.requirement.Requirement;
-
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -21,7 +20,12 @@ public final class CompletionRow {
     private final List<String> notes;
     private final String raw;
 
-    /** @throws IllegalArgumentException if {@code number} is less than 1 */
+    /**
+     * Creates a row. {@code parent} is {@code null} for a top-level row, {@code req} is {@code null} for an option
+     * group, and {@code audience} is {@code null} when the row applies to every student.
+     *
+     * @throws IllegalArgumentException if {@code number} is less than 1
+     */
     public CompletionRow(int number, RowKind kind, String label, String section, Integer parent,
                          List<Integer> overlaps, Requirement req, ProfileReq audience,
                          boolean transcriptScope, List<String> notes, String raw) {
@@ -87,7 +91,8 @@ public final class CompletionRow {
     }
 
     /**
-     * Returns whether the JSON {@code scope} is {@code "transcript"}. A constraint row then checks the whole transcript.
+     * Returns whether the JSON {@code scope} is {@code "transcript"}. A constraint row then checks the whole
+     * transcript.
      */
     public boolean isTranscriptScope() {
         return transcriptScope;

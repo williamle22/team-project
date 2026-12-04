@@ -1,7 +1,6 @@
 package entity.degree;
 
 import entity.catalog.ProgramType;
-
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.EnumMap;
@@ -15,6 +14,8 @@ public final class ProgramCombinationRule {
     private final List<Map<ProgramType, Integer>> combinations;
 
     /**
+     * Creates a rule that accepts any of {@code combinations}.
+     *
      * @throws IllegalArgumentException if {@code combinations} is empty, or a combination is empty or has a count
      *     below 1
      */

@@ -7,19 +7,23 @@ public final class AcademicTerm implements Comparable<AcademicTerm> {
     private final Season season;
     private final int year;
 
+    /** Creates a term. */
     public AcademicTerm(Season season, int year) {
         this.season = Objects.requireNonNull(season, "season");
         this.year = year;
     }
 
+    /** Returns the Fall term of {@code year}. */
     public static AcademicTerm fall(int year) {
         return new AcademicTerm(Season.FALL, year);
     }
 
+    /** Returns the Winter term of {@code year}. */
     public static AcademicTerm winter(int year) {
         return new AcademicTerm(Season.WINTER, year);
     }
 
+    /** Returns the Summer term of {@code year}. */
     public static AcademicTerm summer(int year) {
         return new AcademicTerm(Season.SUMMER, year);
     }
@@ -32,6 +36,7 @@ public final class AcademicTerm implements Comparable<AcademicTerm> {
         return year;
     }
 
+    /** Returns the next term. For example, the term after Fall 2026 is Winter 2027. */
     public AcademicTerm next() {
         switch (season) {
             case WINTER:
@@ -43,6 +48,7 @@ public final class AcademicTerm implements Comparable<AcademicTerm> {
         }
     }
 
+    /** Returns the previous term. For example, the term before Winter 2027 is Fall 2026. */
     public AcademicTerm previous() {
         switch (season) {
             case FALL:
@@ -54,10 +60,12 @@ public final class AcademicTerm implements Comparable<AcademicTerm> {
         }
     }
 
+    /** Returns whether this term comes before {@code other} in calendar order. */
     public boolean isBefore(AcademicTerm other) {
         return compareTo(other) < 0;
     }
 
+    /** Returns whether this term comes after {@code other} in calendar order. */
     public boolean isAfter(AcademicTerm other) {
         return compareTo(other) > 0;
     }

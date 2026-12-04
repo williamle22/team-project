@@ -1,9 +1,6 @@
 package data_access.timetable;
 
 import entity.timetable.CourseOffering;
-import use_case.build_timetable.TimetableFetch;
-import use_case.build_timetable.TimetableSource;
-
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -17,6 +14,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import use_case.build_timetable.TimetableFetch;
+import use_case.build_timetable.TimetableSource;
 
 /**
  * A {@link TimetableSource} that sends {@code GET /getCoursesByCodeAndSectionCode/<code>} to the Timetable Builder, for

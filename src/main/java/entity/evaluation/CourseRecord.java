@@ -2,7 +2,6 @@ package entity.evaluation;
 
 import entity.catalog.Campus;
 import entity.catalog.Course;
-
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -18,6 +17,10 @@ public final class CourseRecord {
     private final boolean crNcr;
     private final double weight;
 
+    /**
+     * Creates a record whose weight is the course's weight. {@code grade} is {@code null} if there's no final grade
+     * yet.
+     */
     public CourseRecord(Course course, Integer grade, boolean transfer, boolean crNcr) {
         this(course, grade, transfer, crNcr, Objects.requireNonNull(course, "course").getWeight());
     }

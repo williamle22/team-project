@@ -16,6 +16,7 @@ public final class GraduationLineView {
     private final String claimed;
     private final List<GraduationLineView> children;
 
+    /** Creates a line and its children. */
     public GraduationLineView(String label, String text, String status, String reason, String claimed,
                               List<GraduationLineView> children) {
         this.label = Objects.requireNonNull(label, "label");

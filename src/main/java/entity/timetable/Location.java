@@ -11,6 +11,7 @@ public final class Location {
     private final String name;
     private final String mapUrl;
 
+    /** Creates a location. {@code mapUrl} is {@code null} when EASI doesn't give a map link. */
     public Location(String name, String mapUrl) {
         this.name = Objects.requireNonNull(name, "name");
         this.mapUrl = mapUrl;

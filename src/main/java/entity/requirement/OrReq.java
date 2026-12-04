@@ -7,6 +7,7 @@ import java.util.Objects;
 public final class OrReq extends Requirement {
     private final List<Requirement> items;
 
+    /** Creates an {@code or} node. */
     public OrReq(List<Requirement> items, boolean concurrent) {
         super(concurrent);
         this.items = List.copyOf(Objects.requireNonNull(items, "items"));

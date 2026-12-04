@@ -3,7 +3,6 @@ package use_case;
 import entity.catalog.CatalogVersion;
 import entity.catalog.Course;
 import entity.catalog.Program;
-
 import java.util.Collection;
 import java.util.Optional;
 
@@ -24,5 +23,6 @@ public interface CatalogReader {
     /** Returns the catalog's version, or an empty {@code Optional} until a catalog loads. */
     Optional<CatalogVersion> version();
 
+    /** Returns whether a catalog has loaded. */
     boolean isLoaded();
 }

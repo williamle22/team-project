@@ -12,6 +12,7 @@ public final class TermTimetable {
     private final List<MeetingBlock> meetings;
     private final List<String> conflicts;
 
+    /** Creates one term's timetable. */
     public TermTimetable(String termLabel, List<MeetingBlock> meetings, List<String> conflicts) {
         this.termLabel = Objects.requireNonNull(termLabel, "termLabel");
         this.meetings = List.copyOf(Objects.requireNonNull(meetings, "meetings"));

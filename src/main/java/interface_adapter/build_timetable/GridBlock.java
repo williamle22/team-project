@@ -17,6 +17,7 @@ public final class GridBlock {
     private final int colour;
     private final boolean conflicting;
 
+    /** Creates a block. {@code mapUrl} is {@code null} when there's no campus map link. */
     public GridBlock(int day, int startMinute, int endMinute, String title, String subtitle, String mapUrl,
                      int colour, boolean conflicting) {
         this.day = day;

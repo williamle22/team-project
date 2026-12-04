@@ -2,13 +2,21 @@ package view.eligibility;
 
 import interface_adapter.check_eligibility.CourseEligibilityView;
 import interface_adapter.check_eligibility.EligibilityLineView;
-
-import javax.swing.*;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.util.List;
+import javax.swing.BorderFactory;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTree;
+import javax.swing.UIManager;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeCellRenderer;
 import javax.swing.tree.DefaultTreeModel;
-import java.awt.*;
-import java.util.List;
 
 /**
  * Shows one course's eligibility: a heading with its status and summary, its warnings, and its requirement tree with
@@ -23,6 +31,7 @@ public final class EligibilityTreePanel extends JPanel {
     private final WarningList warnings = new WarningList();
     private final JTree tree = new JTree(new DefaultTreeModel(new DefaultMutableTreeNode()));
 
+    /** Creates a panel that prompts the user to select a course. */
     public EligibilityTreePanel() {
         super(new BorderLayout(0, 8));
 
@@ -48,6 +57,7 @@ public final class EligibilityTreePanel extends JPanel {
         clear();
     }
 
+    /** Shows {@code course}, with every tree row expanded. */
     public void show(CourseEligibilityView course) {
         badge.setStatus(course.getStatus());
         badge.setVisible(true);
