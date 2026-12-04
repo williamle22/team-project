@@ -90,7 +90,9 @@ public final class AcademicPlannerPresenter implements AddCourseToPlanOutputBoun
         presentPrograms(data.getPrograms(), data.getMessage());
     }
 
-    private void presentPrograms(List<ProgramRow> programs, String message) {
+    public void presentPrograms(List<ProgramRow> programs, String message) {
+        Objects.requireNonNull(programs, "programs");
+        Objects.requireNonNull(message, "message");
         List<PlannerProgram> displayPrograms = programs.stream()
                 .map(program -> new PlannerProgram(program.getCode(), program.getName(), program.getStatus()))
                 .collect(Collectors.toList());

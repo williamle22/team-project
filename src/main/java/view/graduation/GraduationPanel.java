@@ -27,6 +27,7 @@ public final class GraduationPanel extends JPanel implements PropertyChangeListe
     private static final int ICON_SIZE = 10;
 
     private final CheckGraduationController controller;
+    private Runnable back;
     private final StatusBadge badge = new StatusBadge();
     private final JLabel summary = new JLabel();
     private final JRadioButton completedOnly = new JRadioButton("Completed only", true);
@@ -36,8 +37,13 @@ public final class GraduationPanel extends JPanel implements PropertyChangeListe
     private UUID planId;
 
     public GraduationPanel(GraduationViewModel viewModel, CheckGraduationController controller) {
+        this(viewModel, controller, () -> {});
+    }
+
+    public GraduationPanel(GraduationViewModel viewModel, CheckGraduationController controller, Runnable back) {
         super(new BorderLayout(0, 8));
         this.controller = controller;
+        this.back = back;
 
         summary.setFont(summary.getFont().deriveFont(Font.BOLD, summary.getFont().getSize2D() + 2f));
 
@@ -48,6 +54,9 @@ public final class GraduationPanel extends JPanel implements PropertyChangeListe
         wholePlan.addActionListener(e -> recheck());
 
         JPanel heading = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        JButton backButton = new JButton("Back to planner");
+        backButton.addActionListener(e -> this.back.run());
+        heading.add(backButton);
         heading.add(badge);
         heading.add(summary);
         heading.add(completedOnly);
@@ -71,8 +80,21 @@ public final class GraduationPanel extends JPanel implements PropertyChangeListe
 
     /** Checks the plan, and checks it again whenever the student changes the toggle. */
     public void check(UUID planId) {
-        this.planId = planId;
+        setPlanId(planId);
         recheck();
+    }
+
+    public void setPlanId(UUID planId) {
+        this.planId = planId;
+    }
+
+    /** Rechecks the current plan using the mode currently selected on this panel. */
+    public void refresh() {
+        recheck();
+    }
+
+    public void setBackAction(Runnable back) {
+        this.back = back;
     }
 
     @Override

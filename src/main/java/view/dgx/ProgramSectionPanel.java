@@ -4,6 +4,7 @@ import interface_adapter.dgx.AcademicPlannerState;
 import interface_adapter.dgx.AcademicPlannerViewModel;
 import interface_adapter.dgx.PlanController;
 import interface_adapter.dgx.PlannerProgram;
+import interface_adapter.check_graduation.GraduationViewModel;
 import interface_adapter.search_programs.SearchProgramsController;
 import interface_adapter.search_programs.SearchProgramsViewModel;
 import entity.plan.ProgramStatus;
@@ -19,16 +20,19 @@ import java.util.UUID;
 final class ProgramSectionPanel extends JPanel implements PropertyChangeListener {
     private final UUID planId;
     private final PlanController planController;
+    private final GraduationViewModel graduationViewModel;
     private final JPanel cards = new JPanel();
     private final JLabel message = new JLabel(" ");
 
     ProgramSectionPanel(UUID planId, AcademicPlannerViewModel programViewModel,
                         SearchProgramsViewModel searchViewModel,
                         SearchProgramsController searchController,
-                        PlanController planController) {
+                        PlanController planController,
+                        GraduationViewModel graduationViewModel) {
         super(new BorderLayout(0, 4));
         this.planId = planId;
         this.planController = planController;
+        this.graduationViewModel = graduationViewModel;
         setOpaque(false);
         setBorder(new EmptyBorder(8, 8, 6, 8));
 
@@ -45,7 +49,7 @@ final class ProgramSectionPanel extends JPanel implements PropertyChangeListener
         add(heading, BorderLayout.NORTH);
 
         cards.setOpaque(false);
-        cards.setLayout(new BoxLayout(cards, BoxLayout.Y_AXIS));
+        cards.setLayout(new GridBagLayout());
         add(cards, BorderLayout.CENTER);
         message.setForeground(UIManager.getColor("Label.disabledForeground"));
         message.setFont(message.getFont().deriveFont(12f));
@@ -67,32 +71,22 @@ final class ProgramSectionPanel extends JPanel implements PropertyChangeListener
 
     private void redraw(AcademicPlannerState state) {
         cards.removeAll();
-        cards.add(programColumnHeader());
+        addProgramColumnHeader();
+        int row = 1;
         for (PlannerProgram program : state.getPrograms()) {
-            JPanel card = new JPanel(new GridBagLayout());
-            card.setOpaque(false);
-            card.setBorder(BorderFactory.createCompoundBorder(
-                    BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(0xE5E5E5)),
-                    new EmptyBorder(4, 0, 4, 0)));
-            GridBagConstraints constraints = new GridBagConstraints();
-            constraints.gridy = 0;
-            constraints.fill = GridBagConstraints.HORIZONTAL;
-            constraints.insets = new Insets(0, 0, 0, 8);
-            constraints.gridx = 0;
-            constraints.weightx = 0;
             JLabel code = new JLabel(program.getCode());
             code.setPreferredSize(new Dimension(125, 24));
             code.setFont(code.getFont().deriveFont(13f));
-            card.add(code, constraints);
+            addCell(code, 0, row, 0, true, new Insets(0, 0, 0, 8));
 
-            constraints.gridx = 1;
-            constraints.weightx = 1;
             JLabel name = new JLabel(program.getName());
             name.setFont(name.getFont().deriveFont(Font.PLAIN, 14f));
-            card.add(name, constraints);
+            addCell(name, 1, row, 1, true, new Insets(0, 0, 0, 8));
 
-            constraints.gridx = 2;
-            constraints.weightx = 0;
+            GraduationProgressBar progress = GraduationProgressBar.forProgram(graduationViewModel,
+                    program.getCode());
+            addCell(progress, 2, row, 0, true, new Insets(0, 0, 0, 8));
+
             JComboBox<ProgramStatus> status = new JComboBox<>(ProgramStatus.values());
             status.setSelectedItem(program.getStatus());
             status.setPreferredSize(new Dimension(120, 26));
@@ -112,7 +106,7 @@ final class ProgramSectionPanel extends JPanel implements PropertyChangeListener
                     planController.updateProgramStatus(planId, program.getCode(), selected.name());
                 }
             });
-            card.add(status, constraints);
+            addCell(status, 3, row, 0, true, new Insets(0, 0, 0, 8));
 
             JButton remove = new JButton("×");
             remove.setToolTipText("Remove " + program.getName());
@@ -124,14 +118,9 @@ final class ProgramSectionPanel extends JPanel implements PropertyChangeListener
             remove.setMargin(new Insets(0, 4, 0, 4));
             remove.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
             remove.addActionListener(e -> planController.removeProgram(planId, program.getCode()));
-            constraints.gridx = 3;
-            constraints.insets = new Insets(0, 4, 0, 0);
             remove.setPreferredSize(new Dimension(28, 26));
-            card.add(remove, constraints);
-            card.setAlignmentX(LEFT_ALIGNMENT);
-            Dimension preferred = card.getPreferredSize();
-            card.setMaximumSize(new Dimension(Integer.MAX_VALUE, preferred.height));
-            cards.add(card);
+            addCell(remove, 4, row, 0, true, new Insets(0, 4, 0, 0));
+            row++;
         }
         cards.revalidate();
         cards.repaint();
@@ -140,36 +129,38 @@ final class ProgramSectionPanel extends JPanel implements PropertyChangeListener
         setMaximumSize(new Dimension(Integer.MAX_VALUE, preferred.height));
     }
 
-    private JPanel programColumnHeader() {
-        JPanel header = new JPanel(new GridBagLayout());
-        header.setOpaque(false);
-        header.setBorder(new EmptyBorder(2, 0, 3, 0));
-        GridBagConstraints constraints = new GridBagConstraints();
-        constraints.gridy = 0;
-        constraints.fill = GridBagConstraints.HORIZONTAL;
-        constraints.insets = new Insets(0, 0, 0, 8);
-        constraints.gridx = 0;
-        constraints.weightx = 0;
+    private void addProgramColumnHeader() {
         JLabel code = columnLabel("CODE");
         code.setPreferredSize(new Dimension(125, 18));
-        header.add(code, constraints);
-        constraints.gridx = 1;
-        constraints.weightx = 1;
-        header.add(columnLabel("PROGRAM"), constraints);
-        constraints.gridx = 2;
-        constraints.weightx = 0;
+        addCell(code, 0, 0, 0, false, new Insets(2, 0, 3, 8));
+        addCell(columnLabel("PROGRAM"), 1, 0, 1, false, new Insets(2, 0, 3, 8));
+        addCell(columnLabel("PROGRESS"), 2, 0, 0, false, new Insets(2, 0, 3, 8));
         JLabel status = columnLabel("STATUS");
         status.setPreferredSize(new Dimension(120, 18));
-        header.add(status, constraints);
-        constraints.gridx = 3;
-        constraints.insets = new Insets(0, 4, 0, 0);
+        addCell(status, 3, 0, 0, false, new Insets(2, 0, 3, 8));
         JLabel spacer = new JLabel();
         spacer.setPreferredSize(new Dimension(28, 18));
-        header.add(spacer, constraints);
-        header.setAlignmentX(LEFT_ALIGNMENT);
-        Dimension preferred = header.getPreferredSize();
-        header.setMaximumSize(new Dimension(Integer.MAX_VALUE, preferred.height));
-        return header;
+        addCell(spacer, 4, 0, 0, false, new Insets(2, 4, 3, 0));
+    }
+
+    private void addCell(java.awt.Component component, int column, int row, double weightx,
+                         boolean separator, Insets insets) {
+        JPanel cell = new JPanel(new BorderLayout());
+        cell.setOpaque(false);
+        if (separator) {
+            cell.setBorder(BorderFactory.createCompoundBorder(
+                    BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(0xE5E5E5)),
+                    new EmptyBorder(4, 0, 4, 0)));
+        }
+        cell.add(component, BorderLayout.CENTER);
+        GridBagConstraints constraints = new GridBagConstraints();
+        constraints.gridx = column;
+        constraints.gridy = row;
+        constraints.weightx = weightx;
+        constraints.fill = GridBagConstraints.HORIZONTAL;
+        constraints.anchor = GridBagConstraints.NORTHWEST;
+        constraints.insets = insets;
+        cards.add(cell, constraints);
     }
 
     private static JLabel columnLabel(String text) {

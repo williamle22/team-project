@@ -1,9 +1,12 @@
 package view.dgx;
 
 import entity.term.Season;
+import entity.degree.DegreeType;
 import interface_adapter.dgx.AcademicPlannerState;
 import interface_adapter.dgx.AcademicPlannerViewModel;
 import interface_adapter.dgx.PlanController;
+import interface_adapter.dgx.PlannerProgram;
+import interface_adapter.check_graduation.GraduationViewModel;
 import interface_adapter.search_programs.SearchProgramsController;
 import interface_adapter.search_programs.SearchProgramsViewModel;
 
@@ -25,17 +28,23 @@ public class AcademicPlannerPanel extends JPanel implements PropertyChangeListen
     private final JLabel message = new JLabel(" ");
     private final TermSectionPanel termSection;
     private final ProgramSectionPanel programSection;
+    private final DegreeSectionPanel degreeSection;
     private final JPanel plannerContent = new JPanel();
+    private Runnable seeDetails = () -> {};
+    private Runnable refreshGraduation = () -> {};
 
-    public AcademicPlannerPanel(UUID planId, AcademicPlannerViewModel viewModel, PlanController planController,
+    public AcademicPlannerPanel(UUID planId, DegreeType degreeType, AcademicPlannerViewModel viewModel,
+                                PlanController planController,
                                 SearchProgramsViewModel searchProgramsViewModel,
-                                SearchProgramsController searchProgramsController) {
+                                SearchProgramsController searchProgramsController,
+                                GraduationViewModel graduationViewModel) {
         super(new BorderLayout(8, 8));
         this.planId = planId;
         this.planController = planController;
         this.termSection = new TermSectionPanel(planId, planController);
+        this.degreeSection = new DegreeSectionPanel(degreeType, () -> seeDetails.run(), graduationViewModel);
         this.programSection = new ProgramSectionPanel(planId, viewModel,
-                searchProgramsViewModel, searchProgramsController, planController);
+                searchProgramsViewModel, searchProgramsController, planController, graduationViewModel);
 
         JPanel header = new JPanel(new BorderLayout());
         JPanel titleRow = new JPanel(new BorderLayout());
@@ -48,6 +57,7 @@ public class AcademicPlannerPanel extends JPanel implements PropertyChangeListen
 
         plannerContent.setLayout(new BoxLayout(plannerContent, BoxLayout.Y_AXIS));
         plannerContent.add(termSection);
+        plannerContent.add(degreeSection);
         plannerContent.add(programSection);
         plannerContent.addComponentListener(new ComponentAdapter() {
             @Override
@@ -61,6 +71,19 @@ public class AcademicPlannerPanel extends JPanel implements PropertyChangeListen
         add(plannerContent, BorderLayout.CENTER);
         redraw(viewModel.getState());
     }
+
+    public void setSeeDetailsAction(Runnable seeDetails) {
+        this.seeDetails = seeDetails;
+    }
+
+    public void setRefreshGraduationAction(Runnable refreshGraduation) {
+        this.refreshGraduation = refreshGraduation;
+    }
+
+    public void refreshGraduationEvaluation() {
+        refreshGraduation.run();
+    }
+
 
     private void showAddTermDialog() {
         JComboBox<String> season = new JComboBox<>(new String[]{"Fall", "Winter", "Summer"});
@@ -94,6 +117,7 @@ public class AcademicPlannerPanel extends JPanel implements PropertyChangeListen
             return;
         }
         redraw((AcademicPlannerState) event.getNewValue());
+        refreshGraduationEvaluation();
     }
 
     private void redraw(AcademicPlannerState state) {
