@@ -5,14 +5,12 @@ import entity.degree.DegreeType;
 import interface_adapter.dgx.AcademicPlannerState;
 import interface_adapter.dgx.AcademicPlannerViewModel;
 import interface_adapter.dgx.PlanController;
-import interface_adapter.dgx.PlannerProgram;
 import interface_adapter.check_graduation.GraduationViewModel;
 import interface_adapter.search_programs.SearchProgramsController;
 import interface_adapter.search_programs.SearchProgramsViewModel;
 
 import javax.swing.*;
-import java.awt.BorderLayout;
-import java.awt.GridLayout;
+import java.awt.*;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.beans.PropertyChangeEvent;
@@ -48,7 +46,9 @@ public class AcademicPlannerPanel extends JPanel implements PropertyChangeListen
 
         JPanel header = new JPanel(new BorderLayout());
         JPanel titleRow = new JPanel(new BorderLayout());
-        titleRow.add(new JLabel("Academic Planner"), BorderLayout.WEST);
+        JLabel title = new JLabel("Academic Planner");
+        title.setFont(title.getFont().deriveFont(Font.BOLD, 16f));
+        titleRow.add(title, BorderLayout.WEST);
         JButton addTermButton = new JButton("Add Term");
         addTermButton.addActionListener(e -> showAddTermDialog());
         titleRow.add(addTermButton, BorderLayout.EAST);
