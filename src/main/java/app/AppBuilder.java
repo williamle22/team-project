@@ -33,10 +33,8 @@ import java.awt.BorderLayout;
 import java.time.Clock;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
-import use_case.CurrentAcademicYear;
-import use_case.PlanReader;
-import use_case.ProgramRow;
-import use_case.SnapshotFactory;
+
+import use_case.*;
 import use_case.check_eligibility.CheckEligibilityInteractor;
 import use_case.check_graduation.CheckGraduationInteractor;
 import use_case.search_courses.SearchCoursesInteractor;
