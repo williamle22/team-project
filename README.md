@@ -83,13 +83,13 @@ Our version improves on the original in a number of ways:
 
 **Main flow:**
 1. From a course's detail view, the student opens its evaluations.
-2. The app fetches and shows past course evaluation results for that course.
+2. The app shows the course's past evaluation results: the average for each question, and a table with one row for each 
+evaluated section and instructor, giving the term, section, instructor, number of responses, and the "recommend" score.
 
 **Alternative flows:**
 - No evaluation data exists for the course: the app says so.
-- The evaluation source can't be reached: the app shows an error, and the rest of the course details still work.
-
-_The data source is still to be decided; see [API Usage](#api-usage)._
+- The evaluation data can't be read (for example, data/dgx.db is missing or damaged): the app shows an error, 
+and the rest of the course details still work.
 
 ### Use Case 5: Edit a Plan (User Story 3)
 **Actor:** Student
@@ -132,7 +132,7 @@ _The data source is still to be decided; see [API Usage](#api-usage)._
 **Actor:** Student (runs automatically whenever the plan changes)
 
 **Main flow:**
-1. For each course in the plan, the app builds a snapshot of the student's record as of that course's term. Courses that ended before it count as taken, and courses running at the same time count as concurrent. A Summer F course counts as taken for a Summer S course in the same year. Failed courses don't count, a retaken course counts once with its best grade, and transfer credits count as taken.
+1. For each course in the plan, the app builds a snapshot of the student's record as of that course's term. Courses that ended before it count as taken, and courses running at the same time count as concurrent. Failed courses don't count, a retaken course counts once with its best grade, and transfer credits count as taken.
 2. The app checks the course's prerequisites against taken courses, and its corequisites against taken and concurrent courses. It checks exclusions against taken courses, and against concurrent courses for exclusions that say "not concurrently with".
 3. For courses in the current academic year, the app checks that the course is offered in the chosen term and section.
 4. Each course shows Met, Not Met, or Review, with a reason for every requirement that isn't met.
@@ -353,9 +353,9 @@ _The data source is still to be decided; see [API Usage](#api-usage)._
 
 ### Course evaluations
 
-**Documentation:** To be decided.
+**Documentation:** github.com/kam-eeel/dgx-backend 
 
-**How it's used:** Shows past evaluation results for a course (Use Case 4). dgx-backend doesn't provide this data, so we still need to choose a source, and decide whether the app calls it directly or the backend adds an endpoint for it.
+**How it's used:** Shows past evaluation results for a course (Use Case 4). The data comes from dgx-backend's GET /db, in the course_evals and eval_items tables, which Use Case 1 downloads to data/dgx.db. The app reads those tables locally, so no extra network call is needed.
 
 ---
 
@@ -397,6 +397,7 @@ mvn -q test-compile exec:java -Dexec.mainClass=demo.GraduationDemo -Dexec.classp
 ```
 
 The first launch needs an internet connection to download the catalog, which is saved to `data/dgx.db` in the folder the app runs from (the repo root when run from IntelliJ). The `data/` folder is in `.gitignore`. After that, the app works offline, except for course evaluations.
+The first launch needs an internet connection to download the catalog, which is saved to `data/dgx.db` in the folder the app runs from (the repo root when run from IntelliJ). The `data/` folder is in `.gitignore`. After that, the app works offline.
 
 To use a different server or data folder, pass system properties to the JVM. In IntelliJ, add them in the run configuration's **VM options** field. `-Ddgx.url=http://localhost:8080` points the app at another dgx-backend server, and `-Ddgx.data=/some/folder` stores the catalog cache and plans there instead of in `data/`.
 
