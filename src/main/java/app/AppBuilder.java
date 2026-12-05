@@ -41,8 +41,10 @@ import javax.swing.JPanel;
 import use_case.*;
 import use_case.create_plan.CreatePlanInteractor;
 import use_case.duplicate_plan.DuplicatePlanInteractor;
+import use_case.delete_plan.DeletePlanInteractor;
 import use_case.list_plans.ListPlansInteractor;
 import use_case.select_plan.SelectPlanInteractor;
+import use_case.rename_plan.RenamePlanInteractor;
 import use_case.check_eligibility.CheckEligibilityInteractor;
 import use_case.check_graduation.CheckGraduationInteractor;
 import use_case.search_courses.SearchCoursesInteractor;
@@ -149,7 +151,9 @@ public final class AppBuilder {
                 new ListPlansInteractor(plans, planSelectionPresenter),
                 new CreatePlanInteractor(plans, planSelectionPresenter),
                 new SelectPlanInteractor(plans, planSelectionPresenter),
-                new DuplicatePlanInteractor(plans, planSelectionPresenter));
+                new DuplicatePlanInteractor(plans, planSelectionPresenter),
+                new RenamePlanInteractor(plans, planSelectionPresenter),
+                new DeletePlanInteractor(plans, planSelectionPresenter));
         plannerWorkspace = new PlannerWorkspacePanel(planSelectionViewModel, planSelectionController);
         plannerWorkspace.setPlanSelectedAction(this::showPlan);
         planSelectionController.load();

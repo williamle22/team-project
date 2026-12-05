@@ -16,6 +16,7 @@ import java.util.function.Consumer;
 import javax.swing.BorderFactory;
 import javax.swing.JComboBox;
 import javax.swing.DefaultListCellRenderer;
+import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JOptionPane;
@@ -44,6 +45,11 @@ public final class PlannerWorkspacePanel extends JPanel implements PropertyChang
         selector.setBorder(BorderFactory.createEmptyBorder(0, 8, 0, 8));
         selector.add(new JLabel("Plan:"));
         selector.add(planChoices);
+        JButton editPlan = new JButton("✎");
+        editPlan.setToolTipText("Rename or remove the selected plan");
+        editPlan.setFocusable(false);
+        editPlan.addActionListener(event -> showEditPlanDialog());
+        selector.add(editPlan);
         planChoices.addActionListener(event -> selectionChanged());
         add(selector, BorderLayout.NORTH);
         content.add(new JLabel("Create or select a plan to start planning.", JLabel.CENTER), BorderLayout.CENTER);
@@ -75,7 +81,11 @@ public final class PlannerWorkspacePanel extends JPanel implements PropertyChang
         if (!state.getMessage().isEmpty()) {
             JOptionPane.showMessageDialog(this, state.getMessage(), "Plans", JOptionPane.ERROR_MESSAGE);
         }
-        if (state.getSelectedPlanId() != null) planSelected.accept(state.getSelectedPlanId());
+        if (state.getSelectedPlanId() != null) {
+            planSelected.accept(state.getSelectedPlanId());
+        } else {
+            setWorkspace(new JLabel("Create or select a plan to start planning.", JLabel.CENTER));
+        }
     }
 
     private void redraw(PlanSelectionState state) {
@@ -167,6 +177,35 @@ public final class PlannerWorkspacePanel extends JPanel implements PropertyChang
             if (selected != null) controller.duplicate(selected.getId(), name.getText());
         } else {
             redraw(state);
+        }
+    }
+
+    private void showEditPlanDialog() {
+        PlanSelectionState state = viewModel.getState();
+        UUID selectedPlanId = state.getSelectedPlanId();
+        if (selectedPlanId == null) {
+            JOptionPane.showMessageDialog(this, "Create or select a plan first.", "Edit plan",
+                    JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+        PlanOption selectedPlan = state.getPlans().stream()
+                .filter(plan -> plan.getId().equals(selectedPlanId)).findFirst().orElse(null);
+        if (selectedPlan == null) return;
+
+        JTextField name = new JTextField(selectedPlan.getName(), 20);
+        JPanel form = new JPanel(new GridLayout(1, 2, 8, 8));
+        form.add(new JLabel("Plan name:"));
+        form.add(name);
+        Object[] actions = {"Save name", "Remove plan", "Cancel"};
+        int choice = JOptionPane.showOptionDialog(this, form, "Edit plan",
+                JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE, null, actions, actions[0]);
+        if (choice == 0) {
+            controller.rename(selectedPlanId, name.getText());
+        } else if (choice == 1) {
+            int confirm = JOptionPane.showConfirmDialog(this,
+                    "Remove \"" + selectedPlan.getName() + "\"? This cannot be undone.",
+                    "Remove plan", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+            if (confirm == JOptionPane.YES_OPTION) controller.delete(selectedPlanId);
         }
     }
 }

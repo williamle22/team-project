@@ -6,9 +6,13 @@ import java.util.UUID;
 
 import use_case.create_plan.CreatePlanInputBoundary;
 import use_case.create_plan.CreatePlanInputData;
+import use_case.delete_plan.DeletePlanInputBoundary;
+import use_case.delete_plan.DeletePlanInputData;
 import use_case.duplicate_plan.DuplicatePlanInputBoundary;
 import use_case.duplicate_plan.DuplicatePlanInputData;
 import use_case.list_plans.ListPlansInputBoundary;
+import use_case.rename_plan.RenamePlanInputBoundary;
+import use_case.rename_plan.RenamePlanInputData;
 import use_case.select_plan.SelectPlanInputBoundary;
 import use_case.select_plan.SelectPlanInputData;
 
@@ -18,14 +22,20 @@ public final class PlanSelectionController {
     private final CreatePlanInputBoundary createPlan;
     private final SelectPlanInputBoundary selectPlan;
     private final DuplicatePlanInputBoundary duplicatePlan;
+    private final RenamePlanInputBoundary renamePlan;
+    private final DeletePlanInputBoundary deletePlan;
 
     public PlanSelectionController(ListPlansInputBoundary listPlans, CreatePlanInputBoundary createPlan,
                                    SelectPlanInputBoundary selectPlan,
-                                   DuplicatePlanInputBoundary duplicatePlan) {
+                                   DuplicatePlanInputBoundary duplicatePlan,
+                                   RenamePlanInputBoundary renamePlan,
+                                   DeletePlanInputBoundary deletePlan) {
         this.listPlans = Objects.requireNonNull(listPlans, "listPlans");
         this.createPlan = Objects.requireNonNull(createPlan, "createPlan");
         this.selectPlan = Objects.requireNonNull(selectPlan, "selectPlan");
         this.duplicatePlan = Objects.requireNonNull(duplicatePlan, "duplicatePlan");
+        this.renamePlan = Objects.requireNonNull(renamePlan, "renamePlan");
+        this.deletePlan = Objects.requireNonNull(deletePlan, "deletePlan");
     }
 
     public void load() { listPlans.execute(); }
@@ -36,4 +46,8 @@ public final class PlanSelectionController {
     public void duplicate(UUID sourcePlanId, String name) {
         duplicatePlan.execute(new DuplicatePlanInputData(sourcePlanId, name));
     }
+    public void rename(UUID planId, String name) {
+        renamePlan.execute(new RenamePlanInputData(planId, name));
+    }
+    public void delete(UUID planId) { deletePlan.execute(new DeletePlanInputData(planId)); }
 }
