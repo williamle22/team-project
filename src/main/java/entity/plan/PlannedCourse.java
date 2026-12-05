@@ -3,7 +3,6 @@ package entity.plan;
 import entity.grades.CourseGrade;
 import entity.term.Placement;
 import entity.timetable.TimetableChoice;
-
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -63,14 +62,17 @@ public final class PlannedCourse {
         return Optional.ofNullable(timetable);
     }
 
+    /** Returns a copy moved to {@code placement}. */
     public PlannedCourse withPlacement(Placement placement) {
         return new PlannedCourse(id, code, placement, crNcr, grade, timetable);
     }
 
+    /** Returns a copy with the CR/NCR option set to {@code crNcr}. */
     public PlannedCourse withCrNcr(boolean crNcr) {
         return new PlannedCourse(id, code, placement, crNcr, grade, timetable);
     }
 
+    /** Returns a copy with {@code grade} as its grade record. */
     public PlannedCourse withGrade(CourseGrade grade) {
         return new PlannedCourse(id, code, placement, crNcr, grade, timetable);
     }

@@ -3,14 +3,13 @@ package view.eligibility;
 import interface_adapter.check_eligibility.CourseEligibilityView;
 import interface_adapter.check_eligibility.EligibilityState;
 import interface_adapter.check_eligibility.EligibilityViewModel;
-
-import javax.swing.*;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import javax.swing.SwingUtilities;
 
 /**
  * Keeps the latest eligibility state for other views, such as plan cards, and tells them when it changes. Listeners run
@@ -20,6 +19,7 @@ public final class EligibilityView implements PropertyChangeListener {
     private final List<Runnable> listeners = new ArrayList<>();
     private EligibilityState state;
 
+    /** Creates a view that starts with {@code viewModel}'s current state and listens for changes. */
     public EligibilityView(EligibilityViewModel viewModel) {
         state = viewModel.getState();
         viewModel.addPropertyChangeListener(this);

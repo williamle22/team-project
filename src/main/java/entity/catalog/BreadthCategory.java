@@ -24,6 +24,11 @@ public enum BreadthCategory {
         return this.displayName;
     }
 
+    /**
+     * Returns the category numbered {@code number}.
+     *
+     * @throws IllegalArgumentException if {@code number} isn't 1-5
+     */
     public static BreadthCategory fromInt(int number) throws IllegalArgumentException {
         for (BreadthCategory b : values()) {
             if (b.number == number) {

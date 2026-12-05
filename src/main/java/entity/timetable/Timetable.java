@@ -1,7 +1,6 @@
 package entity.timetable;
 
 import entity.term.AcademicTerm;
-
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -17,6 +16,7 @@ import java.util.stream.Collectors;
 public final class Timetable {
     private final List<ScheduledCourse> courses;
 
+    /** Creates a timetable. */
     public Timetable(List<ScheduledCourse> courses) {
         this.courses = List.copyOf(Objects.requireNonNull(courses, "courses"));
     }
@@ -44,7 +44,8 @@ public final class Timetable {
             for (Activity a : c.chosenActivities()) {
                 for (MeetingTime m : a.getMeetings()) {
                     if (m.getTerm().equals(term)) {
-                        meetings.add(new ScheduledMeeting(c.getOffering().getCourseCode(), a.getCode(), a.getType(), m));
+                        meetings.add(
+                                new ScheduledMeeting(c.getOffering().getCourseCode(), a.getCode(), a.getType(), m));
                     }
                 }
             }

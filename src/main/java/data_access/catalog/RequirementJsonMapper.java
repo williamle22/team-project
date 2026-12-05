@@ -1,14 +1,32 @@
 package data_access.catalog;
 
-import entity.requirement.*;
+import static data_access.catalog.JsonHelpers.bool;
+import static data_access.catalog.JsonHelpers.ints;
+import static data_access.catalog.JsonHelpers.nullableDouble;
+import static data_access.catalog.JsonHelpers.nullableInt;
+import static data_access.catalog.JsonHelpers.nullableString;
+import static data_access.catalog.JsonHelpers.strings;
+
+import entity.requirement.AndReq;
+import entity.requirement.AverageReq;
+import entity.requirement.ChooseReq;
+import entity.requirement.CourseFilter;
+import entity.requirement.CourseReq;
+import entity.requirement.CreditsReq;
+import entity.requirement.GpaReq;
+import entity.requirement.NotReq;
+import entity.requirement.OrReq;
+import entity.requirement.ProfileReq;
+import entity.requirement.ProgramReq;
+import entity.requirement.Requirement;
+import entity.requirement.RowRefReq;
+import entity.requirement.TextKind;
+import entity.requirement.TextReq;
+import java.util.ArrayList;
+import java.util.List;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
-
-import java.util.ArrayList;
-import java.util.List;
-
-import static data_access.catalog.JsonHelpers.*;
 
 /** Converts dgx-backend JSON requirement nodes into {@link Requirement} trees. */
 public final class RequirementJsonMapper {
@@ -34,9 +52,11 @@ public final class RequirementJsonMapper {
                 case "course":
                     return new CourseReq(obj.getString("code"), nullableInt(obj, "min_grade"), c);
                 case "credits":
-                    return new CreditsReq(obj.optDouble("amount", 0), nullableDouble(obj, "max_amount"), nullableDouble(obj, "weight"), parseFilter(obj, true), c);
+                    return new CreditsReq(obj.optDouble("amount", 0), nullableDouble(obj, "max_amount"),
+                            nullableDouble(obj, "weight"), parseFilter(obj, true), c);
                 case "average":
-                    return new AverageReq(obj.getInt("min_grade"), nullableDouble(obj, "amount"), bool(obj, "best"), parseFilter(obj, false), parseItems(obj), c);
+                    return new AverageReq(obj.getInt("min_grade"), nullableDouble(obj, "amount"), bool(obj, "best"),
+                            parseFilter(obj, false), parseItems(obj), c);
                 case "gpa":
                     return new GpaReq(obj.getDouble("min_gpa"), nullableString(obj, "scope"), c);
                 case "program":
@@ -96,6 +116,7 @@ public final class RequirementJsonMapper {
 
         b.transfer(bool(obj, "transfer"));
         b.crNcr(bool(obj, "cr_ncr"));
+        b.perDesignator(bool(obj, "per_designator"));
 
         return b.build();
     }

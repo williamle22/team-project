@@ -2,7 +2,6 @@ package entity.plan;
 
 import entity.grades.LetterGrade;
 import entity.term.AcademicTerm;
-
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -35,6 +34,7 @@ public final class GpaCalculator {
 
     private final CreditWeights weights;
 
+    /** Creates a calculator that gets each course's credit weight from {@code weights}. */
     public GpaCalculator(CreditWeights weights) {
         this.weights = Objects.requireNonNull(weights, "weights");
     }

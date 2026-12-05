@@ -4,21 +4,21 @@ import data_access.catalog.FileCatalogCache;
 import data_access.catalog.HttpCatalogDownloader;
 import data_access.catalog.LiveCatalogRepository;
 import data_access.catalog.SqliteCatalogLoader;
+import data_access.plan.InMemoryPlanRepository;
 import entity.evaluation.EligibilityEvaluator;
 import entity.plan.CreditWeights;
 import entity.plan.GpaCalculator;
+import entity.plan.Plan;
 import interface_adapter.check_eligibility.CheckEligibilityController;
 import interface_adapter.check_eligibility.CheckEligibilityPresenter;
 import interface_adapter.check_eligibility.EligibilityViewModel;
-import interface_adapter.search_courses.SearchCoursesController;
-import interface_adapter.search_courses.SearchCoursesPresenter;
-import interface_adapter.search_courses.SearchCoursesViewModel;
-import data_access.plan.InMemoryPlanRepository;
-import entity.plan.Plan;
 import interface_adapter.dgx.AcademicPlannerPresenter;
 import interface_adapter.dgx.AcademicPlannerViewModel;
 import interface_adapter.dgx.AddCourseToPlanController;
 import interface_adapter.dgx.AddTermToPlanController;
+import interface_adapter.search_courses.SearchCoursesController;
+import interface_adapter.search_courses.SearchCoursesPresenter;
+import interface_adapter.search_courses.SearchCoursesViewModel;
 import interface_adapter.sync_catalog.SyncCatalogController;
 import interface_adapter.sync_catalog.SyncCatalogPresenter;
 import interface_adapter.sync_catalog.SyncCatalogViewModel;
@@ -26,29 +26,30 @@ import interface_adapter.view_course_details.ViewCourseDetailsController;
 import interface_adapter.view_course_details.ViewCourseDetailsPresenter;
 import interface_adapter.view_course_details.ViewCourseDetailsViewModel;
 import use_case.view_course_details.ViewCourseDetailsInteractor;
+import java.awt.BorderLayout;
+import java.time.Clock;
+import javax.swing.JFrame;
+import javax.swing.JPanel;
 import use_case.CurrentAcademicYear;
 import use_case.PlanReader;
 import use_case.SnapshotFactory;
-import use_case.check_eligibility.CheckEligibilityInteractor;
-import use_case.search_courses.SearchCoursesInteractor;
-import use_case.sync_catalog.SyncCatalogInputBoundary;
-import use_case.sync_catalog.SyncCatalogInteractor;
+import use_case.TermRow;
 import use_case.add_course_to_plan.AddCourseToPlanInputBoundary;
 import use_case.add_course_to_plan.AddCourseToPlanInteractor;
 import use_case.add_course_to_plan.AddCourseToPlanOutputData;
 import use_case.add_term_to_plan.AddTermToPlanInputBoundary;
 import use_case.add_term_to_plan.AddTermToPlanInteractor;
-import use_case.TermRow;
+import use_case.check_eligibility.CheckEligibilityInteractor;
+import use_case.search_courses.SearchCoursesInteractor;
+import use_case.sync_catalog.SyncCatalogInputBoundary;
+import use_case.sync_catalog.SyncCatalogInteractor;
 import view.CatalogStatusBar;
+import view.SearchPanel;
 import view.dgx.AcademicPlannerPanel;
 import view.dgx.DgxPane;
 import view.SearchPanel;
 import view.CourseDetailsPanel;
 import view.eligibility.EligibilityView;
-
-import javax.swing.*;
-import java.awt.*;
-import java.time.Clock;
 
 /**
  * Builds the main window. Each {@code add} method connects one use case and its view. Pass {@code catalog} to every use
@@ -70,6 +71,10 @@ public final class AppBuilder {
     private ViewCourseDetailsController courseDetailsController;
     private CourseDetailsPanel courseDetailsPanel;
 
+    /**
+     * Adds Use Case 1 (Sync Catalog), with its status bar at the bottom of the window. After the window shows, call
+     * {@link #startCatalogSync()}.
+     */
     public AppBuilder addCatalogSync() {
         SyncCatalogPresenter presenter = new SyncCatalogPresenter(syncCatalogViewModel);
         SyncCatalogInputBoundary interactor = new SyncCatalogInteractor(
@@ -84,6 +89,7 @@ public final class AppBuilder {
         return this;
     }
 
+    /** Adds the course search panel for Use Case 2. When a catalog sync finishes, the panel refreshes. */
     public AppBuilder addSearch() {
         SearchCoursesViewModel viewModel = new SearchCoursesViewModel();
         SearchCoursesPresenter presenter = new SearchCoursesPresenter(viewModel);
@@ -102,6 +108,7 @@ public final class AppBuilder {
         return this;
     }
 
+    /** Sets up Use Case 8 (Check Eligibility), which reads plans from {@code plans}. */
     public AppBuilder addEligibility(PlanReader plans) {
         EligibilityViewModel viewModel = new EligibilityViewModel();
         CheckEligibilityInteractor interactor = new CheckEligibilityInteractor(plans, catalog,

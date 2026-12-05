@@ -4,8 +4,9 @@ import java.util.List;
 import java.util.Objects;
 
 // TODO: EASI fields not yet used:
-//    - Sections: deliveryModes (INPER, SYNC, ASYNC), currentEnrolment, maxEnrolment, currentWaitlist, cancelInd, notes, enrolmentControls
-//    - Meeting Times: repetition, buildingURL
+//    - Sections: deliveryModes (INPER, SYNC, ASYNC), currentEnrolment, maxEnrolment, currentWaitlist, notes,
+//      enrolmentControls
+//    - Meeting Times: repetition
 
 /** One section of a course offering, such as {@code LEC0101}. */
 public final class Activity {
@@ -14,6 +15,7 @@ public final class Activity {
     private final List<MeetingTime> meetings;
     private final List<String> instructors;
 
+    /** Creates an activity. {@code meetings} is empty for an asynchronous section. */
     public Activity(String code, ActivityType type, List<MeetingTime> meetings, List<String> instructors) {
         this.code = Objects.requireNonNull(code, "code");
         this.type = Objects.requireNonNull(type, "type");

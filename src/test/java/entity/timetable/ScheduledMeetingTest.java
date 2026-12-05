@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ScheduledMeetingTest {
     private static final MeetingTime MONDAY = new MeetingTime(fall(2026), DayOfWeek.MONDAY, LocalTime.of(13, 0),
-            LocalTime.of(14, 0), "PB");
+            LocalTime.of(14, 0), new Location("PB", null));
 
     @Test
     void gettersReturnConstructorValues() {

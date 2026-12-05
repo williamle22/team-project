@@ -7,6 +7,7 @@ public final class TextReq extends Requirement {
     private final TextKind kind;
     private final String text;
 
+    /** Creates a {@code text} node. */
     public TextReq(TextKind kind, String text, boolean concurrent) {
         super(concurrent);
         this.kind = Objects.requireNonNull(kind, "kind");

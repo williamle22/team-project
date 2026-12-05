@@ -5,6 +5,7 @@ package use_case;
  * app lacks permissions.
  */
 public class PlanStorageException extends RuntimeException {
+    /** Creates an exception with {@code message}, caused by {@code cause}. */
     public PlanStorageException(String message, Throwable cause) {
         super(message, cause);
     }

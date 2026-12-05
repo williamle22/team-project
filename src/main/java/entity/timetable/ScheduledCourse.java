@@ -13,6 +13,7 @@ public final class ScheduledCourse {
     private final CourseOffering offering;
     private final TimetableChoice choice;
 
+    /** Creates a scheduled course. */
     public ScheduledCourse(CourseOffering offering, TimetableChoice choice) {
         this.offering = Objects.requireNonNull(offering, "offering");
         this.choice = Objects.requireNonNull(choice, "choice");

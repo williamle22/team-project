@@ -10,6 +10,7 @@ package entity.requirement;
 public abstract class Requirement {
     private final boolean concurrent;
 
+    /** Creates a node. {@code concurrent} lets a course in progress count as taken within this subtree. */
     protected Requirement(boolean concurrent) {
         this.concurrent = concurrent;
     }
@@ -18,6 +19,7 @@ public abstract class Requirement {
         return concurrent;
     }
 
+    /** Calls the {@code visitor} method for this node's type and returns its result. */
     public abstract <R> R accept(RequirementVisitor<R> visitor);
 
     @Override

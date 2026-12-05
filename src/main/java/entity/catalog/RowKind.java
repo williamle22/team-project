@@ -24,6 +24,11 @@ public enum RowKind {
         return this.value;
     }
 
+    /**
+     * Returns the kind whose backend string is {@code value}, such as {@code "allocation"}.
+     *
+     * @throws IllegalArgumentException if no kind matches {@code value}
+     */
     public static RowKind fromString(String value) throws IllegalArgumentException {
         for (RowKind r : values()) {
             if (r.value.equals(value)) {
