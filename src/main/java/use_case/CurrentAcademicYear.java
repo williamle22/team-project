@@ -33,7 +33,6 @@ public final class CurrentAcademicYear {
         return !placement.isSummer() && placement.academicYear() == academicYear;
     }
 
-    // new method needed for use case interactor
     public AcademicTerm currentTerm() {
         LocalDate today = LocalDate.now(clock);
         int year = today.getYear();
