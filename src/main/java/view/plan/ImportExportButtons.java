@@ -1,6 +1,5 @@
 package view.plan;
-// ask jonathan about this
-import interface_adapter.dgx.AcademicPlannerViewModel;
+
 import interface_adapter.import_export_plans.ImportExportPlansController;
 import interface_adapter.import_export_plans.ImportExportPlansState;
 import interface_adapter.import_export_plans.ImportExportPlansViewModel;
@@ -30,17 +29,6 @@ public class ImportExportButtons extends JPanel implements PropertyChangeListene
     private final Supplier<String> currentPlanNameSupplier;
     private final JButton importButton;
     private final JButton exportButton;
-
-    public ImportExportButtons(ImportExportPlansController controller,
-                               ImportExportPlansViewModel viewModel,
-                               AcademicPlannerViewModel plannerViewModel) {
-        this(
-                controller,
-                viewModel,
-                () -> plannerViewModel.getState() != null ? plannerViewModel.getState().getPlanId() : null,
-                () -> plannerViewModel.getState() != null ? plannerViewModel.getState().getPlanName() : "plan"
-        );
-    }
 
     public ImportExportButtons(ImportExportPlansController controller,
                                ImportExportPlansViewModel viewModel,
