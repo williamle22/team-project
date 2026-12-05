@@ -15,8 +15,9 @@ public final class RemoveCourseFromPlanInputData {
         this.planId = Objects.requireNonNull(planId, "planId");
         this.courseCode = Objects.requireNonNull(courseCode, "courseCode");
         this.sourceSeason = Objects.requireNonNull(sourceSeason, "sourceSeason");
-        if (sourceYear < 1)
+        if (sourceYear < 1) {
             throw new IllegalArgumentException("sourceYear must be positive");
+        }
         this.sourceYear = sourceYear;
     }
 

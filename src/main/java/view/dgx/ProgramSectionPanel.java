@@ -91,8 +91,9 @@ final class ProgramSectionPanel extends JPanel implements PropertyChangeListener
                         JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
                     JLabel label =
                             (JLabel) super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
-                    if (value instanceof ProgramStatus)
+                    if (value instanceof ProgramStatus) {
                         label.setText(statusLabel((ProgramStatus) value));
+                    }
                     return label;
                 }
             });

@@ -58,10 +58,12 @@ public final class TermRow {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o)
+        if (this == o) {
             return true;
-        if (!(o instanceof TermRow))
+        }
+        if (!(o instanceof TermRow)) {
             return false;
+        }
         TermRow termRow = (TermRow) o;
         return year == termRow.year && season == termRow.season && courses.equals(termRow.courses);
     }

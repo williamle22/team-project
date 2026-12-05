@@ -13,8 +13,9 @@ public final class AddTermToPlanInputData {
     public AddTermToPlanInputData(UUID planId, String season, int year) {
         this.planId = Objects.requireNonNull(planId, "planId");
         this.season = Objects.requireNonNull(season, "season");
-        if (year < 1)
+        if (year < 1) {
             throw new IllegalArgumentException("year must be positive");
+        }
         this.year = year;
     }
 

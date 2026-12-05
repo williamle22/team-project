@@ -108,8 +108,9 @@ final class ProgramSearchBar extends JPanel implements PropertyChangeListener {
 
     private void search() {
         String text = query.getText().trim();
-        if (!text.isEmpty())
+        if (!text.isEmpty()) {
             searchController.execute(text, Set.of());
+        }
     }
 
     @Override
@@ -118,8 +119,9 @@ final class ProgramSearchBar extends JPanel implements PropertyChangeListener {
             SwingUtilities.invokeLater(() -> propertyChange(event));
             return;
         }
-        if (query.getText().isBlank())
+        if (query.getText().isBlank()) {
             return;
+        }
         SearchProgramsState state = (SearchProgramsState) event.getNewValue();
         results.removeAll();
         if (!state.getMessage().isEmpty()) {
@@ -127,7 +129,9 @@ final class ProgramSearchBar extends JPanel implements PropertyChangeListener {
             message.setBorder(new EmptyBorder(8, 8, 8, 8));
             results.add(message);
         } else {
-            for (ProgramResultRow row : state.getResults()) results.add(resultRow(row));
+            for (ProgramResultRow row : state.getResults()) {
+                results.add(resultRow(row));
+            }
         }
         results.revalidate();
         results.repaint();
@@ -175,8 +179,9 @@ final class ProgramSearchBar extends JPanel implements PropertyChangeListener {
     }
 
     private void addSelectedProgram() {
-        if (selectedProgram == null)
+        if (selectedProgram == null) {
             return;
+        }
         planController.addProgram(planId, selectedProgram.getCode());
         selectedProgram = null;
         addSelected.setEnabled(false);
@@ -186,8 +191,9 @@ final class ProgramSearchBar extends JPanel implements PropertyChangeListener {
     }
 
     private void showResultsPopup() {
-        if (!query.isShowing())
+        if (!query.isShowing()) {
             return;
+        }
         int contentHeight = Math.min(POPUP_HEIGHT, Math.max(42, results.getPreferredSize().height + 8));
         resultsPopup.setPopupSize(Math.max(POPUP_WIDTH, query.getWidth()), contentHeight);
         resultsPopup.show(query, 0, query.getHeight());

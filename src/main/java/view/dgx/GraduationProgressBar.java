@@ -93,10 +93,13 @@ final class GraduationProgressBar extends JProgressBar implements PropertyChange
     private static void collect(GraduationLineView line, int[] counts) {
         if (line.getChildren().isEmpty()) {
             counts[1]++;
-            if ("met".equals(line.getStatus()))
+            if ("met".equals(line.getStatus())) {
                 counts[0]++;
+            }
         } else {
-            for (GraduationLineView child : line.getChildren()) collect(child, counts);
+            for (GraduationLineView child : line.getChildren()) {
+                collect(child, counts);
+            }
         }
     }
 }

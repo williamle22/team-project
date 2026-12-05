@@ -109,18 +109,21 @@ final class TermSectionPanel extends JPanel {
             @Override
             public boolean canImport(TransferSupport support) {
                 String[] move = movePayload(support);
-                if (move == null)
+                if (move == null) {
                     return false;
-                if (support.isDrop())
+                }
+                if (support.isDrop()) {
                     support.setDropAction(MOVE);
+                }
                 return true;
             }
 
             @Override
             public boolean importData(TransferSupport support) {
                 String[] move = movePayload(support);
-                if (move == null)
+                if (move == null) {
                     return false;
+                }
                 try {
                     planController.removeCourse(planId, move[3], move[2], Integer.parseInt(move[1]));
                     return true;
@@ -130,14 +133,16 @@ final class TermSectionPanel extends JPanel {
             }
 
             private String[] movePayload(TransferSupport support) {
-                if (!support.isDataFlavorSupported(DataFlavor.stringFlavor))
+                if (!support.isDataFlavorSupported(DataFlavor.stringFlavor)) {
                     return null;
+                }
                 try {
                     String payload =
                             ((String) support.getTransferable().getTransferData(DataFlavor.stringFlavor)).trim();
                     String[] parts = payload.split("\\|", 4);
-                    if (parts.length != 4 || !parts[0].equals("MOVE") || parts[3].isBlank())
+                    if (parts.length != 4 || !parts[0].equals("MOVE") || parts[3].isBlank()) {
                         return null;
+                    }
                     Integer.parseInt(parts[1]);
                     return parts;
                 } catch (UnsupportedFlavorException | IOException | IllegalArgumentException e) {

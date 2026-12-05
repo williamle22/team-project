@@ -25,10 +25,12 @@ public final class AddTermToPlanOutputData {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o)
+        if (this == o) {
             return true;
-        if (!(o instanceof AddTermToPlanOutputData))
+        }
+        if (!(o instanceof AddTermToPlanOutputData)) {
             return false;
+        }
         AddTermToPlanOutputData that = (AddTermToPlanOutputData) o;
         return terms.equals(that.terms) && message.equals(that.message);
     }

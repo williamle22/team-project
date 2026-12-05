@@ -78,8 +78,9 @@ public final class TermRowPanel extends JPanel {
             @Override
             public boolean canImport(TransferSupport support) {
                 boolean accepts = support.isDataFlavorSupported(DataFlavor.stringFlavor);
-                if (accepts && support.isDrop())
+                if (accepts && support.isDrop()) {
                     support.setDropAction(COPY);
+                }
                 return accepts;
             }
 
@@ -93,8 +94,9 @@ public final class TermRowPanel extends JPanel {
                     String payload = ((String) transferable.getTransferData(DataFlavor.stringFlavor)).trim();
                     if (payload.startsWith("MOVE|")) {
                         String[] parts = payload.split("\\|", 4);
-                        if (parts.length != 4 || parts[3].isBlank())
+                        if (parts.length != 4 || parts[3].isBlank()) {
                             return false;
+                        }
                         controller.moveCourse(planId, parts[3], Integer.parseInt(parts[1]), parts[2], term.getYear(),
                                 term.getSeason());
                         return true;

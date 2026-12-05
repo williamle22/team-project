@@ -87,7 +87,9 @@ public class AcademicPlannerPanel extends JPanel implements PropertyChangeListen
         JComboBox<String> season = new JComboBox<>(new String[] {"Fall", "Winter", "Summer"});
         int currentYear = Year.now().getValue();
         Integer[] years = new Integer[13];
-        for (int i = 0; i < years.length; i++) years[i] = currentYear + 6 - i;
+        for (int i = 0; i < years.length; i++) {
+            years[i] = currentYear + 6 - i;
+        }
         JComboBox<Integer> year = new JComboBox<>(years);
         int academicYear = LocalDate.now().getMonthValue() >= 9 ? currentYear : currentYear - 1;
         year.setSelectedItem(academicYear);

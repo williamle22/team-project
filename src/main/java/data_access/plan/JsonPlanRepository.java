@@ -76,8 +76,9 @@ public final class JsonPlanRepository implements PlanRepository {
 
     @Override
     public synchronized void delete(UUID id) {
-        if (!plans.containsKey(id))
+        if (!plans.containsKey(id)) {
             return;
+        }
         Map<UUID, Plan> updatedPlans = new LinkedHashMap<>(plans);
         Map<UUID, Instant> updatedSavedAt = new LinkedHashMap<>(savedAt);
         updatedPlans.remove(id);
@@ -87,8 +88,9 @@ public final class JsonPlanRepository implements PlanRepository {
     }
 
     private void load() {
-        if (!Files.exists(file))
+        if (!Files.exists(file)) {
             return;
+        }
         try {
             JSONObject root = new JSONObject(Files.readString(file, StandardCharsets.UTF_8));
             int version = root.getInt("formatVersion");
@@ -169,7 +171,9 @@ public final class JsonPlanRepository implements PlanRepository {
         json.put("terms", terms);
 
         JSONArray courses = new JSONArray();
-        for (PlannedCourse course : plan.getCourses()) courses.put(writeCourse(course));
+        for (PlannedCourse course : plan.getCourses()) {
+            courses.put(writeCourse(course));
+        }
         json.put("courses", courses);
 
         JSONArray transferCredits = new JSONArray();
@@ -241,7 +245,9 @@ public final class JsonPlanRepository implements PlanRepository {
 
         List<PlannedCourse> courses = new ArrayList<>();
         JSONArray courseArray = json.getJSONArray("courses");
-        for (int i = 0; i < courseArray.length(); i++) courses.add(readCourse(courseArray.getJSONObject(i)));
+        for (int i = 0; i < courseArray.length(); i++) {
+            courses.add(readCourse(courseArray.getJSONObject(i)));
+        }
 
         List<TransferCredit> transferCredits = new ArrayList<>();
         JSONArray creditArray = json.getJSONArray("transferCredits");
@@ -273,8 +279,9 @@ public final class JsonPlanRepository implements PlanRepository {
             JSONObject timetableJson = json.getJSONObject("timetable");
             Map<ActivityType, String> choices = new LinkedHashMap<>();
             for (ActivityType type : ActivityType.values()) {
-                if (timetableJson.has(type.name()))
+                if (timetableJson.has(type.name())) {
                     choices.put(type, timetableJson.getString(type.name()));
+                }
             }
             timetable = new TimetableChoice(choices);
         }

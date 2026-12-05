@@ -95,10 +95,13 @@ public final class PlannerWorkspacePanel extends JPanel implements PropertyChang
         editPlan.setVisible(!state.getPlans().isEmpty());
         try {
             planChoices.removeAllItems();
-            for (PlanOption option : state.getPlans()) planChoices.addItem(option);
+            for (PlanOption option : state.getPlans()) {
+                planChoices.addItem(option);
+            }
             planChoices.addItem(CREATE_PLAN);
-            if (!state.getPlans().isEmpty())
+            if (!state.getPlans().isEmpty()) {
                 planChoices.addItem(DUPLICATE_PLAN);
+            }
             if (state.getSelectedPlanId() != null) {
                 for (int i = 0; i < planChoices.getItemCount(); i++) {
                     Object item = planChoices.getItemAt(i);
@@ -116,8 +119,9 @@ public final class PlannerWorkspacePanel extends JPanel implements PropertyChang
     }
 
     private void selectionChanged() {
-        if (updatingChoices)
+        if (updatingChoices) {
             return;
+        }
         Object selected = planChoices.getSelectedItem();
         if (CREATE_PLAN.equals(selected)) {
             showCreatePlanDialog();
@@ -178,8 +182,9 @@ public final class PlannerWorkspacePanel extends JPanel implements PropertyChang
                 this, form, "Duplicate a plan", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
         if (result == JOptionPane.OK_OPTION) {
             PlanOption selected = (PlanOption) source.getSelectedItem();
-            if (selected != null)
+            if (selected != null) {
                 controller.duplicate(selected.getId(), name.getText());
+            }
         } else {
             redraw(state);
         }
@@ -195,8 +200,9 @@ public final class PlannerWorkspacePanel extends JPanel implements PropertyChang
         }
         PlanOption selectedPlan =
                 state.getPlans().stream().filter(plan -> plan.getId().equals(selectedPlanId)).findFirst().orElse(null);
-        if (selectedPlan == null)
+        if (selectedPlan == null) {
             return;
+        }
 
         JTextField name = new JTextField(selectedPlan.getName(), 20);
         JPanel form = new JPanel(new GridLayout(1, 2, 8, 8));
@@ -211,8 +217,9 @@ public final class PlannerWorkspacePanel extends JPanel implements PropertyChang
             int confirm = JOptionPane.showConfirmDialog(this,
                     "Remove \"" + selectedPlan.getName() + "\"? This cannot be undone.", "Remove plan",
                     JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
-            if (confirm == JOptionPane.YES_OPTION)
+            if (confirm == JOptionPane.YES_OPTION) {
                 controller.delete(selectedPlanId);
+            }
         }
     }
 }

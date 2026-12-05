@@ -159,16 +159,18 @@ public final class AppBuilder {
         root.add(plannerWorkspace, BorderLayout.CENTER);
 
         syncCatalogViewModel.addPropertyChangeListener(e -> {
-            if (!syncCatalogViewModel.getState().isLoading())
+            if (!syncCatalogViewModel.getState().isLoading()) {
                 refreshCurrentPrograms.run();
+            }
         });
         return this;
     }
 
     private void showPlan(UUID planId) {
         Plan plan = plans.findPlan(planId).orElse(null);
-        if (plan == null)
+        if (plan == null) {
             return;
+        }
         List<PlannerProgram> initialPrograms =
                 ProgramRow.fromPlan(plan, catalog)
                         .stream()
