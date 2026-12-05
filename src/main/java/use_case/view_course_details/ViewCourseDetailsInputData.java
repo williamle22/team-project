@@ -20,7 +20,7 @@ public final class ViewCourseDetailsInputData {
         if (!(o instanceof ViewCourseDetailsInputData)){
             return false;
         }
-        return equals(((ViewCourseDetailsInputData)o).courseCode);
+        return courseCode.equals(((ViewCourseDetailsInputData) o).courseCode);
     }
 
     @Override

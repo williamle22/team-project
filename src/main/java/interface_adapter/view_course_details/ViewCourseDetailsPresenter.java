@@ -11,7 +11,7 @@ import java.util.stream.Collectors;
 
 /** Turns UC3's results into the text that the user sees on the panel */
 public class ViewCourseDetailsPresenter implements ViewCourseDetailsOutputBoundary{
-    private static final String SEPARATOR = " \u00B7";
+    private static final String SEPARATOR = " \u00B7 ";
     private static final String NONE = "None";
     private static final String NOT_OFFERED = "Not offered this year";
 
@@ -25,7 +25,7 @@ public class ViewCourseDetailsPresenter implements ViewCourseDetailsOutputBounda
     public void prepareSuccessView(ViewCourseDetailsOutputData data){
         ViewCourseDetailsState state = new ViewCourseDetailsState();
 
-        state.setHeading(data.getCode()+":"+data.getTitle());
+        state.setHeading(data.getCode()+": "+data.getTitle());
         state.setFacts(facts(data));
         state.setDescription(data.getDescription());
         state.setSessions(sessions(data));
@@ -63,7 +63,7 @@ public class ViewCourseDetailsPresenter implements ViewCourseDetailsOutputBounda
             offered.add(fallWinterName(section));
         }
         for (String section : data.getSummerSections()){
-            offered.add("Summer"+ section);
+            offered.add("Summer "+ section);
         }
         return offered.isEmpty() ? NOT_OFFERED : "Offered: " + String.join(", ", offered);
     }
