@@ -11,6 +11,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -90,5 +91,16 @@ public class RecordGradesPresenterTest {
         assertEquals(beforeFail.getRows(), afterFail.getRows());
         assertEquals(beforeFail.getSummary(), afterFail.getSummary());
         assertEquals("Enter a whole number from 0 to 100.", afterFail.getError());
+    }
+
+    @Test
+    void prepareFailViewHandlesNullCurrentState() {
+        viewModel.setState(null);
+
+        presenter.prepareFailView("Plan not found.");
+
+        GradesState state = viewModel.getState();
+        assertNotNull(state);
+        assertEquals("Plan not found.", state.getError());
     }
 }
