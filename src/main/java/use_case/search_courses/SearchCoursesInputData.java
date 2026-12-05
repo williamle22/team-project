@@ -7,6 +7,7 @@ public final class SearchCoursesInputData {
     private final String query;
     private final SearchFilters filters;
 
+    /** Creates the input for one course search. */
     public SearchCoursesInputData(String query, SearchFilters filters) {
         this.query = Objects.requireNonNull(query, "query");
         this.filters = Objects.requireNonNull(filters, "filters");

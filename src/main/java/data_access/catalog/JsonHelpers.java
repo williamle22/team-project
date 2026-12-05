@@ -1,10 +1,9 @@
 package data_access.catalog;
 
-import org.json.JSONArray;
-import org.json.JSONObject;
-
 import java.util.ArrayList;
 import java.util.List;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 /**
  * Readers for optional JSON fields. Each reader treats a missing key like a JSON {@code null} and returns an empty

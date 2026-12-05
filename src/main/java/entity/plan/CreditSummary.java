@@ -1,7 +1,6 @@
 package entity.plan;
 
 import entity.term.AcademicTerm;
-
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;

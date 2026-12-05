@@ -1,21 +1,21 @@
 package interface_adapter.search_courses;
 
-import use_case.search_courses.SearchCoursesOutputBoundary;
-import use_case.search_courses.SearchCoursesOutputData;
-import use_case.search_courses.SearchResultItem;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
+import use_case.search_courses.SearchCoursesOutputBoundary;
+import use_case.search_courses.SearchCoursesOutputData;
+import use_case.search_courses.SearchResultItem;
 
 /** Turns Use Case 2's results into list rows, a message, and a footer. */
 public final class SearchCoursesPresenter implements SearchCoursesOutputBoundary {
     private static final String NO_MATCHES = "No courses match. Try fewer words or filters.";
-    private static final String SEPARATOR = " \u00B7 ";
+    private static final String SEPARATOR = " · ";
 
     private final SearchCoursesViewModel viewModel;
 
+    /** Creates a presenter that updates {@code viewModel}. */
     public SearchCoursesPresenter(SearchCoursesViewModel viewModel) {
         this.viewModel = viewModel;
     }

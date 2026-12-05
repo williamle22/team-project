@@ -1,7 +1,6 @@
 package entity.catalog;
 
 import entity.requirement.TextKind;
-
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -10,7 +9,7 @@ import java.util.Optional;
  * One exclusion of a course. Each item has exactly one of the following shapes:
  * <ul>
  *   <li>Text ({@link #isText()}): {@code text} is set, with a {@code kind}, and needs manual review.
- *   <li>Course set ({@link #isCourseSet()}): having taken any of {@code courses} excludes the course.
+ *   <li>Course set ({@link #isCourseSet()}): having taken all of {@code courses} excludes the course.
  *   <li>Filter ({@link #isFilter()}): {@code designators}, {@code levels}, and {@code exclude} narrow which courses
  *       exclude the course.
  * </ul>
@@ -25,6 +24,10 @@ public final class ExclusionItem {
     private final TextKind kind;
     private final String text;
 
+    /**
+     * Creates an exclusion item. {@code note}, {@code kind}, and {@code text} can be {@code null}. A non-null
+     * {@code text} makes the item a text item.
+     */
     public ExclusionItem(List<String> courses, List<String> designators, List<Integer> levels,
                          List<String> exclude, boolean concurrent, String note, TextKind kind, String text) {
         this.courses = List.copyOf(Objects.requireNonNull(courses, "courses"));
@@ -53,7 +56,7 @@ public final class ExclusionItem {
         return exclude;
     }
 
-    /** Returns whether taking a matching course at the same time also excludes the course. */
+    /** Returns whether taking a matching course at the same time excludes the course. */
     public boolean isConcurrent() {
         return concurrent;
     }
@@ -83,6 +86,7 @@ public final class ExclusionItem {
         return !isText() && !isCourseSet();
     }
 
+    /** Returns whether the calendar gives a qualifier for this exclusion. */
     public boolean hasNote() {
         return note != null;
     }

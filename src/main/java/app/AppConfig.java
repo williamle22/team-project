@@ -18,6 +18,12 @@ public final class AppConfig {
         this.properties = properties;
     }
 
+    /**
+     * Reads {@code config.properties} from the classpath.
+     *
+     * @throws IllegalStateException if the file isn't on the classpath
+     * @throws java.io.UncheckedIOException if the file can't be read
+     */
     public static AppConfig load() {
         try (InputStream in = AppConfig.class.getResourceAsStream("/config.properties")) {
             if (in == null) {

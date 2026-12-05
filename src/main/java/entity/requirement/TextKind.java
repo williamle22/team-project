@@ -18,6 +18,11 @@ public enum TextKind {
         return this.value;
     }
 
+    /**
+     * Returns the kind whose backend string is {@code value}, such as {@code permission}.
+     *
+     * @throws IllegalArgumentException if {@code value} isn't a known kind
+     */
     public static TextKind fromString(String value) throws IllegalArgumentException {
         for (TextKind t : values()) {
             if (t.value.equals(value)) {

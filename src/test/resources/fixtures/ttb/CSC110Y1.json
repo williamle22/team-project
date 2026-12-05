@@ -1,0 +1,1456 @@
+{
+    "payload": {
+        "pageableCourse": {
+            "courses": [
+                {
+                    "id": "69dd3ea4830c3634bbb69a3d",
+                    "name": "Foundations of Computer Science I",
+                    "ucName": null,
+                    "code": "CSC110Y1",
+                    "sectionCode": "F",
+                    "campus": "St. George",
+                    "sessions": [
+                        "20269"
+                    ],
+                    "sections": [
+                        {
+                            "name": "TUT0201",
+                            "type": "Tutorial",
+                            "teachMethod": "TUT",
+                            "sectionNumber": "0201",
+                            "meetingTimes": [
+                                {
+                                    "start": {
+                                        "day": 3,
+                                        "millisofday": 39600000
+                                    },
+                                    "end": {
+                                        "day": 3,
+                                        "millisofday": 46800000
+                                    },
+                                    "building": {
+                                        "buildingCode": "BA",
+                                        "buildingRoomNumber": "",
+                                        "buildingRoomSuffix": "",
+                                        "buildingUrl": "https://map.utoronto.ca/?id=1809#!m/494470",
+                                        "buildingName": null
+                                    },
+                                    "sessionCode": "20269",
+                                    "repetition": "WEEKLY",
+                                    "repetitionTime": "ONCE_A_WEEK"
+                                }
+                            ],
+                            "firstMeeting": null,
+                            "instructors": [],
+                            "currentEnrolment": 46,
+                            "maxEnrolment": 47,
+                            "subTitle": "",
+                            "cancelInd": "N",
+                            "waitlistInd": "N",
+                            "deliveryModes": [
+                                {
+                                    "session": "20269",
+                                    "mode": "INPER"
+                                }
+                            ],
+                            "currentWaitlist": 0,
+                            "enrolmentInd": "",
+                            "tbaInd": "N",
+                            "openLimitInd": "N",
+                            "notes": [
+                                {
+                                    "name": "Section Note",
+                                    "type": "SECTION",
+                                    "content": ""
+                                }
+                            ],
+                            "enrolmentControls": [
+                                {
+                                    "yearOfStudy": "*",
+                                    "post": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "subject": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "subjectPost": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "typeOfProgram": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "designation": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "primaryOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "associatedOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "secondOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "adminOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "collaborativeOrgGroupCode": "*",
+                                    "quantity": 47,
+                                    "sequence": 1
+                                }
+                            ],
+                            "linkedMeetingSections": null
+                        },
+                        {
+                            "name": "TUT0302",
+                            "type": "Tutorial",
+                            "teachMethod": "TUT",
+                            "sectionNumber": "0302",
+                            "meetingTimes": [
+                                {
+                                    "start": {
+                                        "day": 3,
+                                        "millisofday": 46800000
+                                    },
+                                    "end": {
+                                        "day": 3,
+                                        "millisofday": 54000000
+                                    },
+                                    "building": {
+                                        "buildingCode": "BA",
+                                        "buildingRoomNumber": "",
+                                        "buildingRoomSuffix": "",
+                                        "buildingUrl": "https://map.utoronto.ca/?id=1809#!m/494470",
+                                        "buildingName": null
+                                    },
+                                    "sessionCode": "20269",
+                                    "repetition": "WEEKLY",
+                                    "repetitionTime": "ONCE_A_WEEK"
+                                }
+                            ],
+                            "firstMeeting": null,
+                            "instructors": [],
+                            "currentEnrolment": 46,
+                            "maxEnrolment": 48,
+                            "subTitle": "",
+                            "cancelInd": "N",
+                            "waitlistInd": "N",
+                            "deliveryModes": [
+                                {
+                                    "session": "20269",
+                                    "mode": "INPER"
+                                }
+                            ],
+                            "currentWaitlist": 0,
+                            "enrolmentInd": "",
+                            "tbaInd": "N",
+                            "openLimitInd": "N",
+                            "notes": [
+                                {
+                                    "name": "Section Note",
+                                    "type": "SECTION",
+                                    "content": ""
+                                }
+                            ],
+                            "enrolmentControls": [
+                                {
+                                    "yearOfStudy": "*",
+                                    "post": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "subject": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "subjectPost": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "typeOfProgram": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "designation": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "primaryOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "associatedOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "secondOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "adminOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "collaborativeOrgGroupCode": "*",
+                                    "quantity": 48,
+                                    "sequence": 1
+                                }
+                            ],
+                            "linkedMeetingSections": null
+                        },
+                        {
+                            "name": "TUT0101",
+                            "type": "Tutorial",
+                            "teachMethod": "TUT",
+                            "sectionNumber": "0101",
+                            "meetingTimes": [
+                                {
+                                    "start": {
+                                        "day": 3,
+                                        "millisofday": 32400000
+                                    },
+                                    "end": {
+                                        "day": 3,
+                                        "millisofday": 39600000
+                                    },
+                                    "building": {
+                                        "buildingCode": "BA",
+                                        "buildingRoomNumber": "",
+                                        "buildingRoomSuffix": "",
+                                        "buildingUrl": "https://map.utoronto.ca/?id=1809#!m/494470",
+                                        "buildingName": null
+                                    },
+                                    "sessionCode": "20269",
+                                    "repetition": "WEEKLY",
+                                    "repetitionTime": "ONCE_A_WEEK"
+                                }
+                            ],
+                            "firstMeeting": null,
+                            "instructors": [],
+                            "currentEnrolment": 46,
+                            "maxEnrolment": 47,
+                            "subTitle": "",
+                            "cancelInd": "N",
+                            "waitlistInd": "N",
+                            "deliveryModes": [
+                                {
+                                    "session": "20269",
+                                    "mode": "INPER"
+                                }
+                            ],
+                            "currentWaitlist": 0,
+                            "enrolmentInd": "",
+                            "tbaInd": "N",
+                            "openLimitInd": "N",
+                            "notes": [
+                                {
+                                    "name": "Section Note",
+                                    "type": "SECTION",
+                                    "content": ""
+                                }
+                            ],
+                            "enrolmentControls": [
+                                {
+                                    "yearOfStudy": "*",
+                                    "post": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "subject": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "subjectPost": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "typeOfProgram": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "designation": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "primaryOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "associatedOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "secondOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "adminOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "collaborativeOrgGroupCode": "*",
+                                    "quantity": 47,
+                                    "sequence": 1
+                                }
+                            ],
+                            "linkedMeetingSections": null
+                        },
+                        {
+                            "name": "TUT0103",
+                            "type": "Tutorial",
+                            "teachMethod": "TUT",
+                            "sectionNumber": "0103",
+                            "meetingTimes": [
+                                {
+                                    "start": {
+                                        "day": 3,
+                                        "millisofday": 32400000
+                                    },
+                                    "end": {
+                                        "day": 3,
+                                        "millisofday": 39600000
+                                    },
+                                    "building": {
+                                        "buildingCode": "BA",
+                                        "buildingRoomNumber": "",
+                                        "buildingRoomSuffix": "",
+                                        "buildingUrl": "https://map.utoronto.ca/?id=1809#!m/494470",
+                                        "buildingName": null
+                                    },
+                                    "sessionCode": "20269",
+                                    "repetition": "WEEKLY",
+                                    "repetitionTime": "ONCE_A_WEEK"
+                                }
+                            ],
+                            "firstMeeting": null,
+                            "instructors": [],
+                            "currentEnrolment": 48,
+                            "maxEnrolment": 48,
+                            "subTitle": "",
+                            "cancelInd": "N",
+                            "waitlistInd": "N",
+                            "deliveryModes": [
+                                {
+                                    "session": "20269",
+                                    "mode": "INPER"
+                                }
+                            ],
+                            "currentWaitlist": 0,
+                            "enrolmentInd": "",
+                            "tbaInd": "N",
+                            "openLimitInd": "N",
+                            "notes": [
+                                {
+                                    "name": "Section Note",
+                                    "type": "SECTION",
+                                    "content": ""
+                                }
+                            ],
+                            "enrolmentControls": [
+                                {
+                                    "yearOfStudy": "*",
+                                    "post": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "subject": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "subjectPost": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "typeOfProgram": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "designation": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "primaryOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "associatedOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "secondOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "adminOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "collaborativeOrgGroupCode": "*",
+                                    "quantity": 48,
+                                    "sequence": 1
+                                }
+                            ],
+                            "linkedMeetingSections": null
+                        },
+                        {
+                            "name": "TUT0102",
+                            "type": "Tutorial",
+                            "teachMethod": "TUT",
+                            "sectionNumber": "0102",
+                            "meetingTimes": [
+                                {
+                                    "start": {
+                                        "day": 3,
+                                        "millisofday": 32400000
+                                    },
+                                    "end": {
+                                        "day": 3,
+                                        "millisofday": 39600000
+                                    },
+                                    "building": {
+                                        "buildingCode": "BA",
+                                        "buildingRoomNumber": "",
+                                        "buildingRoomSuffix": "",
+                                        "buildingUrl": "https://map.utoronto.ca/?id=1809#!m/494470",
+                                        "buildingName": null
+                                    },
+                                    "sessionCode": "20269",
+                                    "repetition": "WEEKLY",
+                                    "repetitionTime": "ONCE_A_WEEK"
+                                }
+                            ],
+                            "firstMeeting": null,
+                            "instructors": [],
+                            "currentEnrolment": 47,
+                            "maxEnrolment": 48,
+                            "subTitle": "",
+                            "cancelInd": "N",
+                            "waitlistInd": "N",
+                            "deliveryModes": [
+                                {
+                                    "session": "20269",
+                                    "mode": "INPER"
+                                }
+                            ],
+                            "currentWaitlist": 0,
+                            "enrolmentInd": "",
+                            "tbaInd": "N",
+                            "openLimitInd": "N",
+                            "notes": [
+                                {
+                                    "name": "Section Note",
+                                    "type": "SECTION",
+                                    "content": ""
+                                }
+                            ],
+                            "enrolmentControls": [
+                                {
+                                    "yearOfStudy": "*",
+                                    "post": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "subject": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "subjectPost": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "typeOfProgram": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "designation": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "primaryOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "associatedOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "secondOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "adminOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "collaborativeOrgGroupCode": "*",
+                                    "quantity": 48,
+                                    "sequence": 1
+                                }
+                            ],
+                            "linkedMeetingSections": null
+                        },
+                        {
+                            "name": "TUT0301",
+                            "type": "Tutorial",
+                            "teachMethod": "TUT",
+                            "sectionNumber": "0301",
+                            "meetingTimes": [
+                                {
+                                    "start": {
+                                        "day": 3,
+                                        "millisofday": 46800000
+                                    },
+                                    "end": {
+                                        "day": 3,
+                                        "millisofday": 54000000
+                                    },
+                                    "building": {
+                                        "buildingCode": "BA",
+                                        "buildingRoomNumber": "",
+                                        "buildingRoomSuffix": "",
+                                        "buildingUrl": "https://map.utoronto.ca/?id=1809#!m/494470",
+                                        "buildingName": null
+                                    },
+                                    "sessionCode": "20269",
+                                    "repetition": "WEEKLY",
+                                    "repetitionTime": "ONCE_A_WEEK"
+                                }
+                            ],
+                            "firstMeeting": null,
+                            "instructors": [],
+                            "currentEnrolment": 46,
+                            "maxEnrolment": 48,
+                            "subTitle": "",
+                            "cancelInd": "N",
+                            "waitlistInd": "N",
+                            "deliveryModes": [
+                                {
+                                    "session": "20269",
+                                    "mode": "INPER"
+                                }
+                            ],
+                            "currentWaitlist": 0,
+                            "enrolmentInd": "",
+                            "tbaInd": "N",
+                            "openLimitInd": "N",
+                            "notes": [
+                                {
+                                    "name": "Section Note",
+                                    "type": "SECTION",
+                                    "content": ""
+                                }
+                            ],
+                            "enrolmentControls": [
+                                {
+                                    "yearOfStudy": "*",
+                                    "post": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "subject": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "subjectPost": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "typeOfProgram": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "designation": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "primaryOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "associatedOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "secondOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "adminOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "collaborativeOrgGroupCode": "*",
+                                    "quantity": 48,
+                                    "sequence": 1
+                                }
+                            ],
+                            "linkedMeetingSections": null
+                        },
+                        {
+                            "name": "TUT0203",
+                            "type": "Tutorial",
+                            "teachMethod": "TUT",
+                            "sectionNumber": "0203",
+                            "meetingTimes": [
+                                {
+                                    "start": {
+                                        "day": 3,
+                                        "millisofday": 39600000
+                                    },
+                                    "end": {
+                                        "day": 3,
+                                        "millisofday": 46800000
+                                    },
+                                    "building": {
+                                        "buildingCode": "BA",
+                                        "buildingRoomNumber": "",
+                                        "buildingRoomSuffix": "",
+                                        "buildingUrl": "https://map.utoronto.ca/?id=1809#!m/494470",
+                                        "buildingName": null
+                                    },
+                                    "sessionCode": "20269",
+                                    "repetition": "WEEKLY",
+                                    "repetitionTime": "ONCE_A_WEEK"
+                                }
+                            ],
+                            "firstMeeting": null,
+                            "instructors": [],
+                            "currentEnrolment": 48,
+                            "maxEnrolment": 48,
+                            "subTitle": "",
+                            "cancelInd": "N",
+                            "waitlistInd": "N",
+                            "deliveryModes": [
+                                {
+                                    "session": "20269",
+                                    "mode": "INPER"
+                                }
+                            ],
+                            "currentWaitlist": 0,
+                            "enrolmentInd": "",
+                            "tbaInd": "N",
+                            "openLimitInd": "N",
+                            "notes": [
+                                {
+                                    "name": "Section Note",
+                                    "type": "SECTION",
+                                    "content": ""
+                                }
+                            ],
+                            "enrolmentControls": [
+                                {
+                                    "yearOfStudy": "*",
+                                    "post": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "subject": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "subjectPost": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "typeOfProgram": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "designation": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "primaryOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "associatedOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "secondOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "adminOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "collaborativeOrgGroupCode": "*",
+                                    "quantity": 48,
+                                    "sequence": 1
+                                }
+                            ],
+                            "linkedMeetingSections": null
+                        },
+                        {
+                            "name": "LEC0201",
+                            "type": "Lecture",
+                            "teachMethod": "LEC",
+                            "sectionNumber": "0201",
+                            "meetingTimes": [
+                                {
+                                    "start": {
+                                        "day": 1,
+                                        "millisofday": 39600000
+                                    },
+                                    "end": {
+                                        "day": 1,
+                                        "millisofday": 46800000
+                                    },
+                                    "building": {
+                                        "buildingCode": "MY",
+                                        "buildingRoomNumber": "",
+                                        "buildingRoomSuffix": "",
+                                        "buildingUrl": "https://map.utoronto.ca/?id=1809#!m/494495",
+                                        "buildingName": null
+                                    },
+                                    "sessionCode": "20269",
+                                    "repetition": "WEEKLY",
+                                    "repetitionTime": "ONCE_A_WEEK"
+                                },
+                                {
+                                    "start": {
+                                        "day": 2,
+                                        "millisofday": 54000000
+                                    },
+                                    "end": {
+                                        "day": 2,
+                                        "millisofday": 61200000
+                                    },
+                                    "building": {
+                                        "buildingCode": "BA",
+                                        "buildingRoomNumber": "",
+                                        "buildingRoomSuffix": "",
+                                        "buildingUrl": "https://map.utoronto.ca/?id=1809#!m/494470",
+                                        "buildingName": null
+                                    },
+                                    "sessionCode": "20269",
+                                    "repetition": "WEEKLY",
+                                    "repetitionTime": "ONCE_A_WEEK"
+                                },
+                                {
+                                    "start": {
+                                        "day": 4,
+                                        "millisofday": 54000000
+                                    },
+                                    "end": {
+                                        "day": 4,
+                                        "millisofday": 61200000
+                                    },
+                                    "building": {
+                                        "buildingCode": "BA",
+                                        "buildingRoomNumber": "",
+                                        "buildingRoomSuffix": "",
+                                        "buildingUrl": "https://map.utoronto.ca/?id=1809#!m/494470",
+                                        "buildingName": null
+                                    },
+                                    "sessionCode": "20269",
+                                    "repetition": "WEEKLY",
+                                    "repetitionTime": "ONCE_A_WEEK"
+                                }
+                            ],
+                            "firstMeeting": null,
+                            "instructors": [
+                                {
+                                    "firstName": "Bahar",
+                                    "lastName": "Aameri"
+                                }
+                            ],
+                            "currentEnrolment": 186,
+                            "maxEnrolment": 215,
+                            "subTitle": "",
+                            "cancelInd": "N",
+                            "waitlistInd": "Y",
+                            "deliveryModes": [
+                                {
+                                    "session": "20269",
+                                    "mode": "INPER"
+                                }
+                            ],
+                            "currentWaitlist": 0,
+                            "enrolmentInd": "R1",
+                            "tbaInd": "N",
+                            "openLimitInd": "N",
+                            "notes": [
+                                {
+                                    "name": "Section Note",
+                                    "type": "SECTION",
+                                    "content": ""
+                                }
+                            ],
+                            "enrolmentControls": [
+                                {
+                                    "yearOfStudy": "1",
+                                    "post": {
+                                        "code": "AS   CMP1",
+                                        "name": "1st Year Studies in Computer Science"
+                                    },
+                                    "subject": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "subjectPost": {
+                                        "code": "",
+                                        "name": ""
+                                    },
+                                    "typeOfProgram": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "designation": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "primaryOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "associatedOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "secondOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "adminOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "collaborativeOrgGroupCode": "*",
+                                    "quantity": 215,
+                                    "sequence": 1
+                                },
+                                {
+                                    "yearOfStudy": "1",
+                                    "post": {
+                                        "code": "ASCRSCMP1",
+                                        "name": "1st Year Studies in Computer Science"
+                                    },
+                                    "subject": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "subjectPost": {
+                                        "code": "",
+                                        "name": ""
+                                    },
+                                    "typeOfProgram": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "designation": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "primaryOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "associatedOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "secondOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "adminOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "collaborativeOrgGroupCode": "*",
+                                    "quantity": 215,
+                                    "sequence": 2
+                                },
+                                {
+                                    "yearOfStudy": "1",
+                                    "post": {
+                                        "code": "ASPRGCMP1",
+                                        "name": "1st Year Studies in Computer Science"
+                                    },
+                                    "subject": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "subjectPost": {
+                                        "code": "",
+                                        "name": ""
+                                    },
+                                    "typeOfProgram": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "designation": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "primaryOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "associatedOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "secondOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "adminOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "collaborativeOrgGroupCode": "*",
+                                    "quantity": 215,
+                                    "sequence": 3
+                                }
+                            ],
+                            "linkedMeetingSections": null
+                        },
+                        {
+                            "name": "TUT0202",
+                            "type": "Tutorial",
+                            "teachMethod": "TUT",
+                            "sectionNumber": "0202",
+                            "meetingTimes": [
+                                {
+                                    "start": {
+                                        "day": 3,
+                                        "millisofday": 39600000
+                                    },
+                                    "end": {
+                                        "day": 3,
+                                        "millisofday": 46800000
+                                    },
+                                    "building": {
+                                        "buildingCode": "BA",
+                                        "buildingRoomNumber": "",
+                                        "buildingRoomSuffix": "",
+                                        "buildingUrl": "https://map.utoronto.ca/?id=1809#!m/494470",
+                                        "buildingName": null
+                                    },
+                                    "sessionCode": "20269",
+                                    "repetition": "WEEKLY",
+                                    "repetitionTime": "ONCE_A_WEEK"
+                                }
+                            ],
+                            "firstMeeting": null,
+                            "instructors": [],
+                            "currentEnrolment": 46,
+                            "maxEnrolment": 48,
+                            "subTitle": "",
+                            "cancelInd": "N",
+                            "waitlistInd": "N",
+                            "deliveryModes": [
+                                {
+                                    "session": "20269",
+                                    "mode": "INPER"
+                                }
+                            ],
+                            "currentWaitlist": 0,
+                            "enrolmentInd": "",
+                            "tbaInd": "N",
+                            "openLimitInd": "N",
+                            "notes": [
+                                {
+                                    "name": "Section Note",
+                                    "type": "SECTION",
+                                    "content": ""
+                                }
+                            ],
+                            "enrolmentControls": [
+                                {
+                                    "yearOfStudy": "*",
+                                    "post": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "subject": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "subjectPost": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "typeOfProgram": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "designation": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "primaryOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "associatedOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "secondOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "adminOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "collaborativeOrgGroupCode": "*",
+                                    "quantity": 48,
+                                    "sequence": 1
+                                }
+                            ],
+                            "linkedMeetingSections": null
+                        },
+                        {
+                            "name": "TUT0303",
+                            "type": "Tutorial",
+                            "teachMethod": "TUT",
+                            "sectionNumber": "0303",
+                            "meetingTimes": [
+                                {
+                                    "start": {
+                                        "day": 3,
+                                        "millisofday": 46800000
+                                    },
+                                    "end": {
+                                        "day": 3,
+                                        "millisofday": 54000000
+                                    },
+                                    "building": {
+                                        "buildingCode": "BA",
+                                        "buildingRoomNumber": "",
+                                        "buildingRoomSuffix": "",
+                                        "buildingUrl": "https://map.utoronto.ca/?id=1809#!m/494470",
+                                        "buildingName": null
+                                    },
+                                    "sessionCode": "20269",
+                                    "repetition": "WEEKLY",
+                                    "repetitionTime": "ONCE_A_WEEK"
+                                }
+                            ],
+                            "firstMeeting": null,
+                            "instructors": [],
+                            "currentEnrolment": 27,
+                            "maxEnrolment": 48,
+                            "subTitle": "",
+                            "cancelInd": "N",
+                            "waitlistInd": "N",
+                            "deliveryModes": [
+                                {
+                                    "session": "20269",
+                                    "mode": "INPER"
+                                }
+                            ],
+                            "currentWaitlist": 0,
+                            "enrolmentInd": "",
+                            "tbaInd": "N",
+                            "openLimitInd": "N",
+                            "notes": [
+                                {
+                                    "name": "Section Note",
+                                    "type": "SECTION",
+                                    "content": ""
+                                }
+                            ],
+                            "enrolmentControls": [
+                                {
+                                    "yearOfStudy": "*",
+                                    "post": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "subject": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "subjectPost": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "typeOfProgram": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "designation": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "primaryOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "associatedOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "secondOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "adminOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "collaborativeOrgGroupCode": "*",
+                                    "quantity": 48,
+                                    "sequence": 1
+                                }
+                            ],
+                            "linkedMeetingSections": null
+                        },
+                        {
+                            "name": "LEC0101",
+                            "type": "Lecture",
+                            "teachMethod": "LEC",
+                            "sectionNumber": "0101",
+                            "meetingTimes": [
+                                {
+                                    "start": {
+                                        "day": 1,
+                                        "millisofday": 39600000
+                                    },
+                                    "end": {
+                                        "day": 1,
+                                        "millisofday": 46800000
+                                    },
+                                    "building": {
+                                        "buildingCode": "MY",
+                                        "buildingRoomNumber": "",
+                                        "buildingRoomSuffix": "",
+                                        "buildingUrl": "https://map.utoronto.ca/?id=1809#!m/494495",
+                                        "buildingName": null
+                                    },
+                                    "sessionCode": "20269",
+                                    "repetition": "WEEKLY",
+                                    "repetitionTime": "ONCE_A_WEEK"
+                                },
+                                {
+                                    "start": {
+                                        "day": 4,
+                                        "millisofday": 32400000
+                                    },
+                                    "end": {
+                                        "day": 4,
+                                        "millisofday": 39600000
+                                    },
+                                    "building": {
+                                        "buildingCode": "ES",
+                                        "buildingRoomNumber": "",
+                                        "buildingRoomSuffix": "",
+                                        "buildingUrl": "https://map.utoronto.ca/?id=1809#!m/494499",
+                                        "buildingName": null
+                                    },
+                                    "sessionCode": "20269",
+                                    "repetition": "WEEKLY",
+                                    "repetitionTime": "ONCE_A_WEEK"
+                                },
+                                {
+                                    "start": {
+                                        "day": 2,
+                                        "millisofday": 32400000
+                                    },
+                                    "end": {
+                                        "day": 2,
+                                        "millisofday": 39600000
+                                    },
+                                    "building": {
+                                        "buildingCode": "BA",
+                                        "buildingRoomNumber": "",
+                                        "buildingRoomSuffix": "",
+                                        "buildingUrl": "https://map.utoronto.ca/?id=1809#!m/494470",
+                                        "buildingName": null
+                                    },
+                                    "sessionCode": "20269",
+                                    "repetition": "WEEKLY",
+                                    "repetitionTime": "ONCE_A_WEEK"
+                                }
+                            ],
+                            "firstMeeting": null,
+                            "instructors": [
+                                {
+                                    "firstName": "Paul",
+                                    "lastName": "He"
+                                }
+                            ],
+                            "currentEnrolment": 214,
+                            "maxEnrolment": 215,
+                            "subTitle": "",
+                            "cancelInd": "N",
+                            "waitlistInd": "Y",
+                            "deliveryModes": [
+                                {
+                                    "session": "20269",
+                                    "mode": "INPER"
+                                }
+                            ],
+                            "currentWaitlist": 0,
+                            "enrolmentInd": "R1",
+                            "tbaInd": "N",
+                            "openLimitInd": "N",
+                            "notes": [
+                                {
+                                    "name": "Section Note",
+                                    "type": "SECTION",
+                                    "content": "<p>September 21, 2026:  Thursday room changed</p>"
+                                }
+                            ],
+                            "enrolmentControls": [
+                                {
+                                    "yearOfStudy": "1",
+                                    "post": {
+                                        "code": "AS   CMP1",
+                                        "name": "1st Year Studies in Computer Science"
+                                    },
+                                    "subject": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "subjectPost": {
+                                        "code": "",
+                                        "name": ""
+                                    },
+                                    "typeOfProgram": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "designation": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "primaryOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "associatedOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "secondOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "adminOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "collaborativeOrgGroupCode": "*",
+                                    "quantity": 215,
+                                    "sequence": 1
+                                },
+                                {
+                                    "yearOfStudy": "1",
+                                    "post": {
+                                        "code": "ASCRSCMP1",
+                                        "name": "1st Year Studies in Computer Science"
+                                    },
+                                    "subject": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "subjectPost": {
+                                        "code": "",
+                                        "name": ""
+                                    },
+                                    "typeOfProgram": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "designation": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "primaryOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "associatedOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "secondOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "adminOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "collaborativeOrgGroupCode": "*",
+                                    "quantity": 215,
+                                    "sequence": 2
+                                },
+                                {
+                                    "yearOfStudy": "1",
+                                    "post": {
+                                        "code": "ASPRGCMP1",
+                                        "name": "1st Year Studies in Computer Science"
+                                    },
+                                    "subject": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "subjectPost": {
+                                        "code": "",
+                                        "name": ""
+                                    },
+                                    "typeOfProgram": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "designation": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "primaryOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "associatedOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "secondOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "adminOrg": {
+                                        "code": "*",
+                                        "name": "All"
+                                    },
+                                    "collaborativeOrgGroupCode": "*",
+                                    "quantity": 215,
+                                    "sequence": 3
+                                }
+                            ],
+                            "linkedMeetingSections": null
+                        }
+                    ],
+                    "duration": null,
+                    "cmCourseInfo": {
+                        "description": "An introduction to the field of computer science combining the tools and techniques of programming (using the Python programming language) with rigorous mathematical analysis and reasoning. Topics include: data representations; program control flow (conditionals, loops, exceptions, functions); mathematical logic and formal proof; representation of floating-point numbers and numerical computation; algorithms and running time analysis; software engineering principles (formal specification and design, testing and verification). Prior programming experience is not required to succeed in this course. This course is restricted to students in the first year Computer Science admission stream, and is only offered in the Fall term. Other students planning to pursue studies in computer science should enrol in CSC108H1, CSC148H1, and CSC165H1/CSC240H1.",
+                        "title": "Foundations of Computer Science I",
+                        "levelOfInstruction": "undergraduate",
+                        "prerequisitesText": "",
+                        "corequisitesText": "",
+                        "exclusionsText": "CSC108H1, CSC148H1, CSC165H1",
+                        "recommendedPreparation": null,
+                        "note": null,
+                        "division": "Arts and Science, Faculty of",
+                        "breadthRequirements": [
+                            "The Physical and Mathematical Universes (5)"
+                        ],
+                        "distributionRequirements": [
+                            "Science"
+                        ],
+                        "publicationSections": [
+                            "Computer Science"
+                        ],
+                        "cmPublicationSections": [
+                            {
+                                "section": "Computer Science",
+                                "subSections": null
+                            }
+                        ]
+                    },
+                    "created": "2026-11-30@14:03:11.448",
+                    "modified": null,
+                    "lastSaved": 0,
+                    "primaryTeachMethod": "LEC",
+                    "faculty": {
+                        "code": "ARTSC",
+                        "name": "Faculty of Arts and Science"
+                    },
+                    "coSec": {
+                        "code": "",
+                        "name": null
+                    },
+                    "department": {
+                        "code": "CSC",
+                        "name": "Department of Computer Science"
+                    },
+                    "title": null,
+                    "maxCredit": 1.0,
+                    "minCredit": 1.0,
+                    "breadths": [
+                        {
+                            "org": {
+                                "code": "ERIN",
+                                "name": "University of Toronto Mississauga"
+                            },
+                            "breadthTypes": [
+                                {
+                                    "kind": "DISTRIBUTION",
+                                    "type": "Science",
+                                    "description": "Science",
+                                    "code": "Sci"
+                                }
+                            ]
+                        },
+                        {
+                            "org": {
+                                "code": "SCAR",
+                                "name": "University of Toronto Scarborough"
+                            },
+                            "breadthTypes": []
+                        },
+                        {
+                            "org": {
+                                "code": "ARTSC",
+                                "name": "Faculty of Arts and Science"
+                            },
+                            "breadthTypes": [
+                                {
+                                    "kind": "BREADTH",
+                                    "type": "Physical Universe",
+                                    "description": "BR=5 The Physical and Mathematical Universes",
+                                    "code": "BR=5"
+                                }
+                            ]
+                        }
+                    ],
+                    "notes": [
+                        {
+                            "name": "Course Note",
+                            "type": "COURSE",
+                            "content": ""
+                        }
+                    ],
+                    "cancelInd": "N",
+                    "subscriptionTtb": false,
+                    "subscriptionOpenData": false,
+                    "tb1Active": false,
+                    "tb2Active": false,
+                    "fullyOnline": false,
+                    "primaryFull": false,
+                    "primaryWaitlistable": false
+                }
+            ],
+            "total": 1,
+            "page": 1,
+            "pageSize": 10,
+            "direction": null
+        },
+        "divisionalLegends": {},
+        "divisionalEnrolmentIndicators": {}
+    },
+    "status": [
+        {
+            "code": 0,
+            "message": "Success"
+        }
+    ]
+}

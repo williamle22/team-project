@@ -14,6 +14,7 @@ public abstract class ViewModel<T> {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private T state;
 
+    /** Creates a view model named {@code viewName}, with a {@code null} state. */
     public ViewModel(String viewName) {
         this.viewName = viewName;
     }
@@ -43,6 +44,7 @@ public abstract class ViewModel<T> {
         support.firePropertyChange(propertyName, null, state);
     }
 
+    /** Adds a listener that receives every event this view model fires. */
     public void addPropertyChangeListener(PropertyChangeListener listener) {
         support.addPropertyChangeListener(listener);
     }
