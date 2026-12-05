@@ -26,6 +26,7 @@ import javax.swing.SwingUtilities;
 /** Owns the plan selector and the active academic planner workspace. */
 public final class PlannerWorkspacePanel extends JPanel implements PropertyChangeListener {
     private static final String CREATE_PLAN = "＋ Create new plan…";
+    private static final String DUPLICATE_PLAN = "⧉ Duplicate existing plan…";
 
     private final PlanSelectionViewModel viewModel;
     private final PlanSelectionController controller;
@@ -83,6 +84,7 @@ public final class PlannerWorkspacePanel extends JPanel implements PropertyChang
             planChoices.removeAllItems();
             for (PlanOption option : state.getPlans()) planChoices.addItem(option);
             planChoices.addItem(CREATE_PLAN);
+            if (!state.getPlans().isEmpty()) planChoices.addItem(DUPLICATE_PLAN);
             if (state.getSelectedPlanId() != null) {
                 for (int i = 0; i < planChoices.getItemCount(); i++) {
                     Object item = planChoices.getItemAt(i);
@@ -105,6 +107,8 @@ public final class PlannerWorkspacePanel extends JPanel implements PropertyChang
         Object selected = planChoices.getSelectedItem();
         if (CREATE_PLAN.equals(selected)) {
             showCreatePlanDialog();
+        } else if (DUPLICATE_PLAN.equals(selected)) {
+            showDuplicatePlanDialog();
         } else if (selected instanceof PlanOption) {
             controller.select(((PlanOption) selected).getId());
         }
@@ -133,6 +137,36 @@ public final class PlannerWorkspacePanel extends JPanel implements PropertyChang
             controller.create(name.getText(), (DegreeType) degree.getSelectedItem());
         } else {
             redraw(viewModel.getState());
+        }
+    }
+
+    private void showDuplicatePlanDialog() {
+        PlanSelectionState state = viewModel.getState();
+        if (state.getPlans().isEmpty()) {
+            redraw(state);
+            return;
+        }
+        JComboBox<PlanOption> source = new JComboBox<>(state.getPlans().toArray(new PlanOption[0]));
+        for (int i = 0; i < source.getItemCount(); i++) {
+            if (source.getItemAt(i).getId().equals(state.getSelectedPlanId())) {
+                source.setSelectedIndex(i);
+                break;
+            }
+        }
+        PlanOption selectedSource = (PlanOption) source.getSelectedItem();
+        JTextField name = new JTextField("Copy of " + selectedSource.getName(), 18);
+        JPanel form = new JPanel(new GridLayout(2, 2, 8, 8));
+        form.add(new JLabel("Plan to copy:"));
+        form.add(source);
+        form.add(new JLabel("New plan name:"));
+        form.add(name);
+        int result = JOptionPane.showConfirmDialog(this, form, "Duplicate a plan",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        if (result == JOptionPane.OK_OPTION) {
+            PlanOption selected = (PlanOption) source.getSelectedItem();
+            if (selected != null) controller.duplicate(selected.getId(), name.getText());
+        } else {
+            redraw(state);
         }
     }
 }

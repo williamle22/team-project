@@ -40,6 +40,7 @@ import javax.swing.JPanel;
 
 import use_case.*;
 import use_case.create_plan.CreatePlanInteractor;
+import use_case.duplicate_plan.DuplicatePlanInteractor;
 import use_case.list_plans.ListPlansInteractor;
 import use_case.select_plan.SelectPlanInteractor;
 import use_case.check_eligibility.CheckEligibilityInteractor;
@@ -147,7 +148,8 @@ public final class AppBuilder {
         PlanSelectionController planSelectionController = new PlanSelectionController(
                 new ListPlansInteractor(plans, planSelectionPresenter),
                 new CreatePlanInteractor(plans, planSelectionPresenter),
-                new SelectPlanInteractor(plans, planSelectionPresenter));
+                new SelectPlanInteractor(plans, planSelectionPresenter),
+                new DuplicatePlanInteractor(plans, planSelectionPresenter));
         plannerWorkspace = new PlannerWorkspacePanel(planSelectionViewModel, planSelectionController);
         plannerWorkspace.setPlanSelectedAction(this::showPlan);
         planSelectionController.load();

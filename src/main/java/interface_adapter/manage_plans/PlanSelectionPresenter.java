@@ -5,12 +5,13 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import use_case.PlanSummary;
 import use_case.create_plan.CreatePlanOutputBoundary;
+import use_case.duplicate_plan.DuplicatePlanOutputBoundary;
 import use_case.list_plans.ListPlansOutputBoundary;
 import use_case.select_plan.SelectPlanOutputBoundary;
 
 /** Converts plan use case results into selector state. */
 public final class PlanSelectionPresenter implements CreatePlanOutputBoundary, ListPlansOutputBoundary,
-        SelectPlanOutputBoundary {
+        SelectPlanOutputBoundary, DuplicatePlanOutputBoundary {
     private final PlanSelectionViewModel viewModel;
 
     public PlanSelectionPresenter(PlanSelectionViewModel viewModel) {

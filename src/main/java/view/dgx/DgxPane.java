@@ -30,6 +30,7 @@ public class DgxPane extends JSplitPane {
         academicPlannerPanel.setSeeDetailsAction(this::showGraduation);
         academicPlannerPanel.setRefreshGraduationAction(graduationPanel::refresh);
         graduationPanel.setBackAction(this::showPlanner);
+        graduationPanel.check(planId);
 
         setLeftComponent(searchPanel);
         setRightComponent(plannerPages);
