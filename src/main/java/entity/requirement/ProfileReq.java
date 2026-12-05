@@ -11,7 +11,11 @@ public final class ProfileReq extends Requirement {
     private final Object value;
     private final String text;
 
-    /** @throws IllegalArgumentException if {@code value} isn't a {@code String}, {@code Integer}, or {@code Boolean} */
+    /**
+     * Creates a {@code profile} node. {@code text} is the wording to display.
+     *
+     * @throws IllegalArgumentException if {@code value} isn't a {@code String}, {@code Integer}, or {@code Boolean}
+     */
     public ProfileReq(String attr, Object value, String text, boolean concurrent) {
         super(concurrent);
         this.attr = Objects.requireNonNull(attr, "attr");
@@ -39,7 +43,11 @@ public final class ProfileReq extends Requirement {
         return ProfileComparison.forAttribute(attr);
     }
 
-    /** @throws IllegalStateException if {@code value} isn't an {@code Integer} */
+    /**
+     * Returns {@code value} as an {@code int}.
+     *
+     * @throws IllegalStateException if {@code value} isn't an {@code Integer}
+     */
     public int getIntValue() {
         if (!(value instanceof Integer)) {
             throw new IllegalStateException(attr + " is not an integer attribute");
@@ -47,7 +55,11 @@ public final class ProfileReq extends Requirement {
         return (Integer) value;
     }
 
-    /** @throws IllegalStateException if {@code value} isn't a {@code Boolean} */
+    /**
+     * Returns {@code value} as a {@code boolean}.
+     *
+     * @throws IllegalStateException if {@code value} isn't a {@code Boolean}
+     */
     public boolean getBooleanValue() {
         if (!(value instanceof Boolean)) {
             throw new IllegalStateException(attr + " is not a boolean attribute");
@@ -55,7 +67,11 @@ public final class ProfileReq extends Requirement {
         return (Boolean) value;
     }
 
-    /** @throws IllegalStateException if {@code value} isn't a {@code String} */
+    /**
+     * Returns {@code value} as a {@code String}.
+     *
+     * @throws IllegalStateException if {@code value} isn't a {@code String}
+     */
     public String getStringValue() {
         if (!(value instanceof String)) {
             throw new IllegalStateException(attr + " is not a string attribute");

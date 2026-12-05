@@ -1,12 +1,11 @@
 package interface_adapter.sync_catalog;
 
-import use_case.sync_catalog.SyncCatalogOutputBoundary;
 import interface_adapter.sync_catalog.SyncCatalogState.Severity;
-import use_case.sync_catalog.SyncCatalogOutputData;
-
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
+import use_case.sync_catalog.SyncCatalogOutputBoundary;
+import use_case.sync_catalog.SyncCatalogOutputData;
 
 /**
  * Turns UC1's results into the status bar's message, severity, and flags. It shows dates in the system time
@@ -18,6 +17,7 @@ public final class SyncCatalogPresenter implements SyncCatalogOutputBoundary {
 
     private final SyncCatalogViewModel viewModel;
 
+    /** Creates a presenter that updates {@code viewModel}. */
     public SyncCatalogPresenter(SyncCatalogViewModel viewModel) {
         this.viewModel = viewModel;
     }
@@ -34,8 +34,8 @@ public final class SyncCatalogPresenter implements SyncCatalogOutputBoundary {
         switch (data.getOutcome()) {
             case UPDATED:
                 update(false, Severity.INFO, false,
-                        "Course data updated (" + data.getSchoolYear() + ", " +
-                                String.format(Locale.ENGLISH, "%,d", data.getCourseCount()) + " courses)");
+                        "Course data updated (" + data.getSchoolYear() + ", "
+                                + String.format(Locale.ENGLISH, "%,d", data.getCourseCount()) + " courses)");
                 break;
             case UP_TO_DATE:
                 update(false, Severity.INFO, false,
@@ -49,6 +49,8 @@ public final class SyncCatalogPresenter implements SyncCatalogOutputBoundary {
                 update(false, Severity.WARNING, true,
                         "Couldn't update course data; using the copy from " + date);
                 break;
+            default:
+                throw new IllegalArgumentException("unknown outcome " + data.getOutcome());
         }
     }
 

@@ -8,6 +8,11 @@ public final class GpaReq extends Requirement {
     private final double minGpa;
     private final String scope;
 
+    /**
+     * Creates a {@code gpa} node. {@code scope} is {@code null} for the overall GPA.
+     *
+     * @throws IllegalArgumentException if {@code minGpa} is {@code NaN} or outside 0-4
+     */
     public GpaReq(double minGpa, String scope, boolean concurrent) {
         super(concurrent);
         if (Double.isNaN(minGpa) || minGpa < 0 || minGpa > 4) {
@@ -49,6 +54,7 @@ public final class GpaReq extends Requirement {
 
     @Override
     public String toString() {
-        return "GpaReq{min " + minGpa + (scope == null ? "" : ", " + scope) + (isConcurrent() ? ", concurrent" : "") + "}";
+        return "GpaReq{min " + minGpa + (scope == null ? "" : ", " + scope)
+                + (isConcurrent() ? ", concurrent" : "") + "}";
     }
 }

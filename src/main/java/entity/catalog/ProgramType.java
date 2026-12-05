@@ -16,6 +16,11 @@ public enum ProgramType {
         return this.value;
     }
 
+    /**
+     * Returns the type whose backend string is {@code value}, such as {@code "Major"}.
+     *
+     * @throws IllegalArgumentException if no type matches {@code value}
+     */
     public static ProgramType fromString(String value) throws IllegalArgumentException {
         for (ProgramType p : values()) {
             if (p.value.equals(value)) {

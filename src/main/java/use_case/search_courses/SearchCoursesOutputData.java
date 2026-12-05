@@ -8,6 +8,10 @@ public final class SearchCoursesOutputData {
     private final List<SearchResultItem> results;
     private final int totalMatches;
 
+    /**
+     * Creates the results of one search. {@code totalMatches} counts every match, including the ones that
+     * {@code results} leaves out.
+     */
     public SearchCoursesOutputData(List<SearchResultItem> results, int totalMatches) {
         this.results = List.copyOf(results);
         this.totalMatches = totalMatches;

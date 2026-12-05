@@ -1,19 +1,39 @@
 package use_case.check_eligibility;
 
 import entity.catalog.Course;
-import entity.evaluation.*;
+import entity.evaluation.EligibilityEvaluator;
+import entity.evaluation.EligibilityResult;
+import entity.evaluation.EvaluationNode;
+import entity.evaluation.ExclusionChecker;
+import entity.evaluation.ExclusionOutcome;
+import entity.evaluation.ExclusionReason;
+import entity.evaluation.OfferingStatus;
+import entity.evaluation.Status;
 import entity.plan.Plan;
 import entity.plan.PlannedCourse;
 import entity.plan.TransferCredit;
-import entity.requirement.*;
+import entity.requirement.AndReq;
+import entity.requirement.ChooseReq;
+import entity.requirement.NotReq;
+import entity.requirement.OrReq;
+import entity.requirement.Requirement;
+import entity.requirement.RequirementPrinter;
 import entity.term.Placement;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
 import use_case.CatalogReader;
 import use_case.CurrentAcademicYear;
 import use_case.PlanReader;
 import use_case.SnapshotFactory;
-
-import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * Use Case 8: checks each planned course with an {@link EligibilityEvaluator}, and turns the results into display
@@ -29,6 +49,7 @@ public final class CheckEligibilityInteractor implements CheckEligibilityInputBo
     private final CheckEligibilityOutputBoundary presenter;
     private final RequirementPrinter printer = new RequirementPrinter();
 
+    /** Creates the Use Case 8 interactor. */
     public CheckEligibilityInteractor(PlanReader plans, CatalogReader catalog, SnapshotFactory snapshots,
                                       CurrentAcademicYear currentYear, EligibilityEvaluator evaluator,
                                       CheckEligibilityOutputBoundary presenter) {

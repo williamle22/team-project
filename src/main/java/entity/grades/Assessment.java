@@ -13,8 +13,11 @@ public final class Assessment {
     private final Double score;
 
     /**
-     * @throws IllegalArgumentException if {@code weight} isn't positive and finite, or {@code score} is negative or
-     *     not finite
+     * Creates an assessment. {@code weight} is a percent of the final grade. {@code score} is a percent, or
+     * {@code null} until graded.
+     *
+     * @throws IllegalArgumentException if {@code weight} isn't positive and finite, or {@code score} is negative or not
+     *     finite
      */
     public Assessment(String name, double weight, Double score) {
         this.name = Objects.requireNonNull(name, "name");
@@ -44,6 +47,7 @@ public final class Assessment {
         return score != null;
     }
 
+    /** Returns a copy with {@code score}, or ungraded if {@code score} is {@code null}. */
     public Assessment withScore(Double score) {
         return new Assessment(name, weight, score);
     }

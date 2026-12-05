@@ -17,6 +17,11 @@ public enum SessionPeriod {
         return value;
     }
 
+    /**
+     * Returns the period whose backend string is {@code value}: {@code "fall_winter"} or {@code "summer"}.
+     *
+     * @throws IllegalArgumentException if no period matches {@code value}
+     */
     public static SessionPeriod fromString(String value) {
         for (SessionPeriod p : values()) {
             if (p.value.equals(value)) {

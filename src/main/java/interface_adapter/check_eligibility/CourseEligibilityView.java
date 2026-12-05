@@ -16,6 +16,7 @@ public final class CourseEligibilityView {
     private final List<EligibilityLineView> lines;
     private final List<String> warnings;
 
+    /** Creates a course's eligibility view. */
     public CourseEligibilityView(UUID plannedCourseId, String code, String status, String summary,
                                  List<EligibilityLineView> lines, List<String> warnings) {
         this.plannedCourseId = Objects.requireNonNull(plannedCourseId, "plannedCourseId");

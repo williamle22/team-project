@@ -17,6 +17,11 @@ public enum EnrolmentKind {
         return this.value;
     }
 
+    /**
+     * Returns the kind whose backend string is {@code value}, such as {@code "limited"}.
+     *
+     * @throws IllegalArgumentException if no kind matches {@code value}
+     */
     public static EnrolmentKind fromString(String value) throws IllegalArgumentException {
         for (EnrolmentKind e : values()) {
             if (e.value.equals(value)) {

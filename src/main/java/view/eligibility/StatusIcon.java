@@ -1,13 +1,15 @@
 package view.eligibility;
 
-import javax.swing.*;
-import java.awt.*;
+import java.awt.Component;
+import java.awt.Graphics;
+import javax.swing.Icon;
 
 /** The {@link StatusBadge} dot as an {@link Icon}, for trees, lists, and labels. */
 public final class StatusIcon implements Icon {
     private final String status;
     private final int size;
 
+    /** Creates an icon for {@code status} that's {@code size} pixels wide and high. */
     public StatusIcon(String status, int size) {
         this.status = status;
         this.size = size;

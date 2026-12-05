@@ -13,6 +13,7 @@ public final class Sessions {
     private final List<Section> fallWinter;
     private final List<Section> summer;
 
+    /** Creates a course's sections. An empty list means the course isn't offered in that period. */
     public Sessions(List<Section> fallWinter, List<Section> summer) {
         this.fallWinter = List.copyOf(Objects.requireNonNull(fallWinter, "fallWinter"));
         this.summer = List.copyOf(Objects.requireNonNull(summer, "summer"));
@@ -26,6 +27,7 @@ public final class Sessions {
         return summer;
     }
 
+    /** Returns the sections offered in {@code period}. */
     public List<Section> sections(SessionPeriod period) {
         return period == SessionPeriod.SUMMER ? summer : fallWinter;
     }
@@ -48,6 +50,7 @@ public final class Sessions {
         return this.fallWinter.contains(Section.S) || fallWinter.contains(Section.Y);
     }
 
+    /** Returns whether the course has any summer section. */
     public boolean offeredInSummer() {
         return !summer.isEmpty();
     }

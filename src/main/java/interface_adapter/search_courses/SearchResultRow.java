@@ -9,6 +9,7 @@ public final class SearchResultRow {
     private final String credits;
     private final String details;
 
+    /** Creates a row. {@code credits} is the course's weight, such as {@code "0.5"}. */
     public SearchResultRow(String code, String title, String credits, String details) {
         this.code = Objects.requireNonNull(code, "code");
         this.title = Objects.requireNonNull(title, "title");
