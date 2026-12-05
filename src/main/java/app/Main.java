@@ -11,9 +11,7 @@ public final class Main {
         FlatLightLaf.setup();
         SwingUtilities.invokeLater(() -> {
             AppBuilder builder = new AppBuilder()
-                .addCatalogSync()
-                .addSearch()
-                .addDgxPane();
+                .addCatalogSync().addSearch().addCourseDetails().addDgxPane();
             JFrame frame = builder.build();
             frame.setVisible(true);
             builder.startCatalogSync();

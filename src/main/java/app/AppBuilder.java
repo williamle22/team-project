@@ -22,6 +22,10 @@ import interface_adapter.search_courses.SearchCoursesViewModel;
 import interface_adapter.sync_catalog.SyncCatalogController;
 import interface_adapter.sync_catalog.SyncCatalogPresenter;
 import interface_adapter.sync_catalog.SyncCatalogViewModel;
+import interface_adapter.view_course_details.ViewCourseDetailsController;
+import interface_adapter.view_course_details.ViewCourseDetailsPresenter;
+import interface_adapter.view_course_details.ViewCourseDetailsViewModel;
+import use_case.view_course_details.ViewCourseDetailsInteractor;
 import java.awt.BorderLayout;
 import java.time.Clock;
 import javax.swing.JFrame;
@@ -43,6 +47,8 @@ import view.CatalogStatusBar;
 import view.SearchPanel;
 import view.dgx.AcademicPlannerPanel;
 import view.dgx.DgxPane;
+import view.SearchPanel;
+import view.CourseDetailsPanel;
 import view.eligibility.EligibilityView;
 
 /**
@@ -61,6 +67,9 @@ public final class AppBuilder {
     private SearchPanel searchPanel;
     private CheckEligibilityController checkEligibilityController;
     private EligibilityView eligibilityView;
+
+    private ViewCourseDetailsController courseDetailsController;
+    private CourseDetailsPanel courseDetailsPanel;
 
     /**
      * Adds Use Case 1 (Sync Catalog), with its status bar at the bottom of the window. After the window shows, call
@@ -108,6 +117,19 @@ public final class AppBuilder {
         checkEligibilityController = new CheckEligibilityController(interactor);
         eligibilityView = new EligibilityView(viewModel);
 
+        return this;
+    }
+
+    /** Connects Use Case 3, selecting a search result shows that course's details.*/
+    public AppBuilder addCourseDetails() {
+        ViewCourseDetailsViewModel viewModel = new ViewCourseDetailsViewModel();
+        courseDetailsController = new ViewCourseDetailsController(
+                new ViewCourseDetailsInteractor(catalog, new ViewCourseDetailsPresenter(viewModel)));
+        courseDetailsPanel = new CourseDetailsPanel(viewModel);
+
+        searchPanel.setOnCourseSelected(code -> courseDetailsController.execute(code));
+
+        root.add(courseDetailsPanel, BorderLayout.EAST);
         return this;
     }
 
