@@ -1,0 +1,138 @@
+package view.dgx;
+
+import entity.degree.DegreeType;
+import interface_adapter.manage_plans.PlanOption;
+import interface_adapter.manage_plans.PlanSelectionController;
+import interface_adapter.manage_plans.PlanSelectionState;
+import interface_adapter.manage_plans.PlanSelectionViewModel;
+import java.awt.BorderLayout;
+import java.awt.Component;
+import java.awt.FlowLayout;
+import java.awt.GridLayout;
+import java.beans.PropertyChangeEvent;
+import java.beans.PropertyChangeListener;
+import java.util.UUID;
+import java.util.function.Consumer;
+import javax.swing.BorderFactory;
+import javax.swing.JComboBox;
+import javax.swing.DefaultListCellRenderer;
+import javax.swing.JLabel;
+import javax.swing.JList;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JTextField;
+import javax.swing.SwingUtilities;
+
+/** Owns the plan selector and the active academic planner workspace. */
+public final class PlannerWorkspacePanel extends JPanel implements PropertyChangeListener {
+    private static final String CREATE_PLAN = "＋ Create new plan…";
+
+    private final PlanSelectionViewModel viewModel;
+    private final PlanSelectionController controller;
+    private final JComboBox<Object> planChoices = new JComboBox<>();
+    private final JPanel content = new JPanel(new BorderLayout());
+    private Consumer<UUID> planSelected = ignored -> {};
+    private boolean updatingChoices;
+
+    public PlannerWorkspacePanel(PlanSelectionViewModel viewModel, PlanSelectionController controller) {
+        super(new BorderLayout());
+        this.viewModel = viewModel;
+        this.controller = controller;
+
+        JPanel selector = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 6));
+        selector.setBorder(BorderFactory.createEmptyBorder(0, 8, 0, 8));
+        selector.add(new JLabel("Plan:"));
+        selector.add(planChoices);
+        planChoices.addActionListener(event -> selectionChanged());
+        add(selector, BorderLayout.NORTH);
+        content.add(new JLabel("Create or select a plan to start planning.", JLabel.CENTER), BorderLayout.CENTER);
+        add(content, BorderLayout.CENTER);
+
+        viewModel.addPropertyChangeListener(this);
+        redraw(viewModel.getState());
+    }
+
+    public void setPlanSelectedAction(Consumer<UUID> action) {
+        planSelected = action;
+    }
+
+    public void setWorkspace(Component component) {
+        content.removeAll();
+        content.add(component, BorderLayout.CENTER);
+        content.revalidate();
+        content.repaint();
+    }
+
+    @Override
+    public void propertyChange(PropertyChangeEvent event) {
+        if (!SwingUtilities.isEventDispatchThread()) {
+            SwingUtilities.invokeLater(() -> propertyChange(event));
+            return;
+        }
+        PlanSelectionState state = (PlanSelectionState) event.getNewValue();
+        redraw(state);
+        if (!state.getMessage().isEmpty()) {
+            JOptionPane.showMessageDialog(this, state.getMessage(), "Plans", JOptionPane.ERROR_MESSAGE);
+        }
+        if (state.getSelectedPlanId() != null) planSelected.accept(state.getSelectedPlanId());
+    }
+
+    private void redraw(PlanSelectionState state) {
+        updatingChoices = true;
+        try {
+            planChoices.removeAllItems();
+            for (PlanOption option : state.getPlans()) planChoices.addItem(option);
+            planChoices.addItem(CREATE_PLAN);
+            if (state.getSelectedPlanId() != null) {
+                for (int i = 0; i < planChoices.getItemCount(); i++) {
+                    Object item = planChoices.getItemAt(i);
+                    if (item instanceof PlanOption
+                            && ((PlanOption) item).getId().equals(state.getSelectedPlanId())) {
+                        planChoices.setSelectedIndex(i);
+                        break;
+                    }
+                }
+            } else {
+                planChoices.setSelectedIndex(planChoices.getItemCount() - 1);
+            }
+        } finally {
+            updatingChoices = false;
+        }
+    }
+
+    private void selectionChanged() {
+        if (updatingChoices) return;
+        Object selected = planChoices.getSelectedItem();
+        if (CREATE_PLAN.equals(selected)) {
+            showCreatePlanDialog();
+        } else if (selected instanceof PlanOption) {
+            controller.select(((PlanOption) selected).getId());
+        }
+    }
+
+    private void showCreatePlanDialog() {
+        JTextField name = new JTextField("My Plan", 18);
+        JComboBox<DegreeType> degree = new JComboBox<>(DegreeType.values());
+        degree.setRenderer(new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(JList<?> list, Object value, int index,
+                                                          boolean isSelected, boolean cellHasFocus) {
+                super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+                setText(value instanceof DegreeType ? ((DegreeType) value).getTitle() : "");
+                return this;
+            }
+        });
+        JPanel form = new JPanel(new GridLayout(2, 2, 8, 8));
+        form.add(new JLabel("Plan name:"));
+        form.add(name);
+        form.add(new JLabel("Degree type:"));
+        form.add(degree);
+        int result = JOptionPane.showConfirmDialog(this, form, "Create a plan",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        if (result == JOptionPane.OK_OPTION) {
+            controller.create(name.getText(), (DegreeType) degree.getSelectedItem());
+        } else {
+            redraw(viewModel.getState());
+        }
+    }
+}

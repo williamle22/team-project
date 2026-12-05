@@ -23,6 +23,9 @@ import interface_adapter.dgx.AcademicPlannerPresenter;
 import interface_adapter.dgx.AcademicPlannerViewModel;
 import interface_adapter.dgx.PlanController;
 import interface_adapter.dgx.PlannerProgram;
+import interface_adapter.manage_plans.PlanSelectionController;
+import interface_adapter.manage_plans.PlanSelectionPresenter;
+import interface_adapter.manage_plans.PlanSelectionViewModel;
 import interface_adapter.search_programs.SearchProgramsController;
 import interface_adapter.search_programs.SearchProgramsPresenter;
 import interface_adapter.search_programs.SearchProgramsViewModel;
@@ -31,10 +34,14 @@ import interface_adapter.sync_catalog.SyncCatalogPresenter;
 import interface_adapter.sync_catalog.SyncCatalogViewModel;
 import java.awt.BorderLayout;
 import java.time.Clock;
+import java.util.UUID;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 
 import use_case.*;
+import use_case.create_plan.CreatePlanInteractor;
+import use_case.list_plans.ListPlansInteractor;
+import use_case.select_plan.SelectPlanInteractor;
 import use_case.check_eligibility.CheckEligibilityInteractor;
 import use_case.check_graduation.CheckGraduationInteractor;
 import use_case.search_courses.SearchCoursesInteractor;
@@ -60,6 +67,7 @@ import view.CatalogStatusBar;
 import view.SearchPanel;
 import view.dgx.AcademicPlannerPanel;
 import view.dgx.DgxPane;
+import view.dgx.PlannerWorkspacePanel;
 import view.eligibility.EligibilityView;
 import view.graduation.GraduationPanel;
 import java.util.List;
@@ -75,6 +83,8 @@ public final class AppBuilder {
     private final InMemoryPlanRepository plans = new InMemoryPlanRepository();
     // CENTER is free for main views (CardLayout + ViewManagerModel)
     private final JPanel root = new JPanel(new BorderLayout());
+    private Runnable refreshCurrentPrograms = () -> {};
+    private PlannerWorkspacePanel plannerWorkspace;
     private final SyncCatalogViewModel syncCatalogViewModel = new SyncCatalogViewModel();
 
     private SyncCatalogController syncCatalogController;
@@ -132,7 +142,26 @@ public final class AppBuilder {
     }
 
     public AppBuilder addDgxPane() {
-        Plan plan = TemporaryPlanStub.createAndSave(plans);
+        PlanSelectionViewModel planSelectionViewModel = new PlanSelectionViewModel();
+        PlanSelectionPresenter planSelectionPresenter = new PlanSelectionPresenter(planSelectionViewModel);
+        PlanSelectionController planSelectionController = new PlanSelectionController(
+                new ListPlansInteractor(plans, planSelectionPresenter),
+                new CreatePlanInteractor(plans, planSelectionPresenter),
+                new SelectPlanInteractor(plans, planSelectionPresenter));
+        plannerWorkspace = new PlannerWorkspacePanel(planSelectionViewModel, planSelectionController);
+        plannerWorkspace.setPlanSelectedAction(this::showPlan);
+        planSelectionController.load();
+        root.add(plannerWorkspace, BorderLayout.CENTER);
+
+        syncCatalogViewModel.addPropertyChangeListener(e -> {
+            if (!syncCatalogViewModel.getState().isLoading()) refreshCurrentPrograms.run();
+        });
+        return this;
+    }
+
+    private void showPlan(UUID planId) {
+        Plan plan = plans.findPlan(planId).orElse(null);
+        if (plan == null) return;
         List<PlannerProgram> initialPrograms = ProgramRow.fromPlan(plan, catalog).stream()
                 .map(program -> new PlannerProgram(program.getCode(), program.getName(), program.getStatus()))
                 .collect(Collectors.toList());
@@ -140,17 +169,10 @@ public final class AppBuilder {
         AcademicPlannerPresenter plannerPresenter = new AcademicPlannerPresenter(academicPlannerViewModel,
                 new AddCourseToPlanOutputData(TermRow.fromPlan(plan), "Drag courses into term rows to add them to your planner!"));
 
-        // TODO: is this needed?
-        syncCatalogViewModel.addPropertyChangeListener(e -> {
-            if (!syncCatalogViewModel.getState().isLoading()) {
-                plannerPresenter.presentPrograms(ProgramRow.fromPlan(plan, catalog), "");
-            }
-        });
+        refreshCurrentPrograms = () -> plannerPresenter.presentPrograms(
+                ProgramRow.fromPlan(plans.findPlan(plan.getId()).orElse(plan), catalog), "");
         DgxPane dgxPane = getDgxPane(plannerPresenter, plan, academicPlannerViewModel);
-
-        root.add(dgxPane, BorderLayout.CENTER);
-
-        return this;
+        plannerWorkspace.setWorkspace(dgxPane);
     }
 
     private DgxPane getDgxPane(AcademicPlannerPresenter plannerPresenter, Plan plan,
