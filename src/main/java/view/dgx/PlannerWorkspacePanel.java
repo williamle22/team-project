@@ -32,6 +32,7 @@ public final class PlannerWorkspacePanel extends JPanel implements PropertyChang
     private final PlanSelectionViewModel viewModel;
     private final PlanSelectionController controller;
     private final JComboBox<Object> planChoices = new JComboBox<>();
+    private final JButton editPlan = new JButton("✎");
     private final JPanel content = new JPanel(new BorderLayout());
     private Consumer<UUID> planSelected = ignored -> {};
     private boolean updatingChoices;
@@ -45,7 +46,6 @@ public final class PlannerWorkspacePanel extends JPanel implements PropertyChang
         selector.setBorder(BorderFactory.createEmptyBorder(0, 8, 0, 8));
         selector.add(new JLabel("Plan:"));
         selector.add(planChoices);
-        JButton editPlan = new JButton("✎");
         editPlan.setToolTipText("Rename or remove the selected plan");
         editPlan.setFocusable(false);
         editPlan.addActionListener(event -> showEditPlanDialog());
@@ -90,6 +90,7 @@ public final class PlannerWorkspacePanel extends JPanel implements PropertyChang
 
     private void redraw(PlanSelectionState state) {
         updatingChoices = true;
+        editPlan.setVisible(!state.getPlans().isEmpty());
         try {
             planChoices.removeAllItems();
             for (PlanOption option : state.getPlans()) planChoices.addItem(option);
