@@ -80,14 +80,15 @@ Our version improves on the original in a number of ways:
 **Actor:** Student
 
 **Main flow:**
+
 1. From a course's detail view, the student opens its evaluations.
-2. The app fetches and shows past course evaluation results for that course.
+2. The app shows the course's past evaluation results: the average for each question, and a table with one row for each 
+evaluated section and instructor, giving the term, section, instructor, number of responses, and the "recommend" score.
 
 **Alternative flows:**
 - No evaluation data exists for the course: the app says so.
-- The evaluation source can't be reached: the app shows an error, and the rest of the course details still work.
-
-_The data source is still to be decided; see [API Usage](#api-usage)._
+- The evaluation data can't be read (for example, data/dgx.db is missing or damaged): the app shows an error, 
+and the rest of the course details still work.
 
 ### Use Case 5: Edit a Plan (User Story 3)
 **Actor:** Student
@@ -294,9 +295,9 @@ _The data source is still to be decided; see [API Usage](#api-usage)._
 
 ### Course evaluations
 
-**Documentation:** To be decided.
+**Documentation:** github.com/kam-eeel/dgx-backend 
 
-**How it's used:** Shows past evaluation results for a course (Use Case 4). dgx-backend doesn't provide this data, so we still need to choose a source, and decide whether the app calls it directly or the backend adds an endpoint for it.
+**How it's used:** Shows past evaluation results for a course (Use Case 4). The data comes from dgx-backend's GET /db, in the course_evals and eval_items tables, which Use Case 1 downloads to data/dgx.db. The app reads those tables locally, so no extra network call is needed.
 
 ---
 
@@ -332,7 +333,7 @@ To see eligibility checking without the planner, run the demo from the repo root
 mvn -q test-compile exec:java -Dexec.mainClass=demo.EligibilityDemo -Dexec.classpathScope=test
 ```
 
-The first launch needs an internet connection to download the catalog, which is saved to `data/dgx.db` in the folder the app runs from (the repo root when run from IntelliJ). The `data/` folder is in `.gitignore`. After that, the app works offline, except for course evaluations.
+The first launch needs an internet connection to download the catalog, which is saved to `data/dgx.db` in the folder the app runs from (the repo root when run from IntelliJ). The `data/` folder is in `.gitignore`. After that, the app works offline.
 
 To use a different server or data folder, pass system properties to the JVM. In IntelliJ, add them in the run configuration's **VM options** field. `-Ddgx.url=http://localhost:8080` points the app at another dgx-backend server, and `-Ddgx.data=/some/folder` stores the catalog cache and plans there instead of in `data/`.
 
