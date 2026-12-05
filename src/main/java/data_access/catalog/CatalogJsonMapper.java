@@ -80,11 +80,9 @@ public final class CatalogJsonMapper {
                 String k = nullableString(item, "kind");
                 TextKind kind = k == null ? null : TextKind.fromString(k);
 
-                items.add(new ExclusionItem(
-                        strings(item, "courses"), strings(item, "designators"), ints(item, "levels"),
-                        strings(item, "exclude"), bool(item, "concurrent"), nullableString(item, "note"), kind,
-                        nullableString(item, "text")
-                ));
+                items.add(new ExclusionItem(strings(item, "courses"), strings(item, "designators"),
+                        ints(item, "levels"), strings(item, "exclude"), bool(item, "concurrent"),
+                        nullableString(item, "note"), kind, nullableString(item, "text")));
             }
 
             return new Exclusions(items, strings(obj, "notes"), obj.getString("raw"));
@@ -195,8 +193,8 @@ public final class CatalogJsonMapper {
                 exclusions.add((ProgramReq) r);
             }
 
-            return new Enrolment(kind, req, exclusions, bool(obj, "first_round_only"), strings(obj, "notes"),
-                    obj.getString("raw"));
+            return new Enrolment(
+                    kind, req, exclusions, bool(obj, "first_round_only"), strings(obj, "notes"), obj.getString("raw"));
         } catch (JSONException | IllegalArgumentException e) {
             throw new CatalogFormatException("bad enrolment: " + json, e);
         }
@@ -245,12 +243,10 @@ public final class CatalogJsonMapper {
             throw new CatalogFormatException("row audience must be a profile, was " + a);
         }
 
-        return new CompletionRow(
-                row.getInt("number"), RowKind.fromString(row.getString("kind")), nullableString(row, "label"),
-                nullableString(row, "section"), nullableInt(row, "parent"), ints(row, "overlaps"),
-                nullableNode(row, "req"), (ProfileReq) a,
-                "transcript".equals(nullableString(row, "scope")), strings(row, "notes"), row.getString("raw")
-        );
+        return new CompletionRow(row.getInt("number"), RowKind.fromString(row.getString("kind")),
+                nullableString(row, "label"), nullableString(row, "section"), nullableInt(row, "parent"),
+                ints(row, "overlaps"), nullableNode(row, "req"), (ProfileReq) a,
+                "transcript".equals(nullableString(row, "scope")), strings(row, "notes"), row.getString("raw"));
     }
 
     private CourseList readList(JSONObject list) {

@@ -5,8 +5,14 @@ package entity.requirement;
  * {@link #getValue()} and {@link #fromString(String)}.
  */
 public enum TextKind {
-    PERMISSION("permission"), MEMBERSHIP("membership"), PLACEMENT("placement"), PREPARATION("preparation"),
-    ADMISSION("admission"), AMBIGUITY("ambiguity"), CONTENT("content"), OTHER("other");
+    PERMISSION("permission"),
+    MEMBERSHIP("membership"),
+    PLACEMENT("placement"),
+    PREPARATION("preparation"),
+    ADMISSION("admission"),
+    AMBIGUITY("ambiguity"),
+    CONTENT("content"),
+    OTHER("other");
 
     private final String value;
 

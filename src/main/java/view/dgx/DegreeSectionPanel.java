@@ -2,11 +2,18 @@ package view.dgx;
 
 import entity.degree.DegreeType;
 import interface_adapter.check_graduation.GraduationViewModel;
-
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
-import java.awt.*;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Font;
 import java.util.Objects;
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.border.EmptyBorder;
 
 /** Displays the degree currently attached to a plan. */
 final class DegreeSectionPanel extends JPanel {
@@ -29,8 +36,7 @@ final class DegreeSectionPanel extends JPanel {
         JPanel card = new JPanel(new BorderLayout());
         card.setOpaque(false);
         card.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(0xE5E5E5)),
-                new EmptyBorder(8, 0, 8, 0)));
+                BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(0xE5E5E5)), new EmptyBorder(8, 0, 8, 0)));
         JLabel name = new JLabel(degree.getTitle());
         name.setFont(name.getFont().deriveFont(Font.PLAIN, 14f));
         JPanel degreeRow = new JPanel();
@@ -46,5 +52,4 @@ final class DegreeSectionPanel extends JPanel {
         Dimension preferred = getPreferredSize();
         setMaximumSize(new Dimension(Integer.MAX_VALUE, preferred.height));
     }
-
 }

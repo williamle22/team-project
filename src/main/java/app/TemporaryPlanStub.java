@@ -1,15 +1,14 @@
 package app;
 
-import entity.plan.Plan;
+import entity.catalog.Section;
 import entity.degree.DegreeType;
+import entity.plan.Plan;
 import entity.plan.ProgramStatus;
 import entity.term.AcademicTerm;
 import entity.term.Placement;
-import entity.catalog.Section;
-import use_case.PlanRepository;
-
 import java.time.Year;
 import java.util.Objects;
+import use_case.PlanRepository;
 
 /** Temporary startup plan data until the home pane can load or create a plan. */
 public final class TemporaryPlanStub {

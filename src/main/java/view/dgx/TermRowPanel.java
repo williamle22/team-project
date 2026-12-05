@@ -2,9 +2,6 @@ package view.dgx;
 
 import interface_adapter.dgx.PlanController;
 import interface_adapter.dgx.PlannerTerm;
-
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Cursor;
@@ -18,16 +15,23 @@ import java.awt.datatransfer.UnsupportedFlavorException;
 import java.io.IOException;
 import java.util.UUID;
 import java.util.function.Consumer;
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.TransferHandler;
+import javax.swing.UIManager;
+import javax.swing.border.EmptyBorder;
 
 /** A single academic-term drop target with its planned courses. */
 public final class TermRowPanel extends JPanel {
-    public TermRowPanel(UUID planId, PlannerTerm term, PlanController controller,
-                     Consumer<Boolean> dragStateChanged) {
+    /** Creates a term row panel. */
+    public TermRowPanel(UUID planId, PlannerTerm term, PlanController controller, Consumer<Boolean> dragStateChanged) {
         super(new BorderLayout(0, 0));
         setOpaque(false);
         setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(0xE5E5E5)),
-                new EmptyBorder(6, 8, 6, 8)));
+                BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(0xE5E5E5)), new EmptyBorder(6, 8, 6, 8)));
 
         JPanel row = new JPanel(new BorderLayout(8, 0));
         row.setOpaque(false);
@@ -52,8 +56,7 @@ public final class TermRowPanel extends JPanel {
         removeButton.setForeground(UIManager.getColor("Label.disabledForeground"));
         removeButton.setFont(removeButton.getFont().deriveFont(20f));
         removeButton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        removeButton.addActionListener(e -> controller.removeTerm(planId,
-                term.getSeason(), term.getYear()));
+        removeButton.addActionListener(e -> controller.removeTerm(planId, term.getSeason(), term.getYear()));
         row.add(header, BorderLayout.WEST);
         row.add(removeButton, BorderLayout.EAST);
 
@@ -63,8 +66,8 @@ public final class TermRowPanel extends JPanel {
         courses.setOpaque(false);
         courses.setTransferHandler(dropHandler);
         if (term.getCourses().isEmpty()) {
-            Dimension courseBoxSize = new CourseBox("", term.getSeason(), term.getYear(), dropHandler,
-                    dragStateChanged).getPreferredSize();
+            Dimension courseBoxSize = new CourseBox("", term.getSeason(), term.getYear(), dropHandler, dragStateChanged)
+                                              .getPreferredSize();
             courses.add(Box.createRigidArea(new Dimension(1, courseBoxSize.height)));
         }
         for (String course : term.getCourses()) {
@@ -81,7 +84,9 @@ public final class TermRowPanel extends JPanel {
             @Override
             public boolean canImport(TransferSupport support) {
                 boolean accepts = support.isDataFlavorSupported(DataFlavor.stringFlavor);
-                if (accepts && support.isDrop()) support.setDropAction(COPY);
+                if (accepts && support.isDrop()) {
+                    support.setDropAction(COPY);
+                }
                 return accepts;
             }
 
@@ -95,9 +100,11 @@ public final class TermRowPanel extends JPanel {
                     String payload = ((String) transferable.getTransferData(DataFlavor.stringFlavor)).trim();
                     if (payload.startsWith("MOVE|")) {
                         String[] parts = payload.split("\\|", 4);
-                        if (parts.length != 4 || parts[3].isBlank()) return false;
-                        controller.moveCourse(planId, parts[3], Integer.parseInt(parts[1]), parts[2],
-                                term.getYear(), term.getSeason());
+                        if (parts.length != 4 || parts[3].isBlank()) {
+                            return false;
+                        }
+                        controller.moveCourse(planId, parts[3], Integer.parseInt(parts[1]), parts[2], term.getYear(),
+                                term.getSeason());
                         return true;
                     }
                     String courseCode = payload;
@@ -106,12 +113,10 @@ public final class TermRowPanel extends JPanel {
                     }
                     controller.addCourse(planId, courseCode, term.getYear(), term.getSeason());
                     return true;
-                } catch (IllegalArgumentException | UnsupportedFlavorException |
-                         IOException e) {
+                } catch (IllegalArgumentException | UnsupportedFlavorException | IOException e) {
                     return false;
                 }
             }
         };
     }
-
 }

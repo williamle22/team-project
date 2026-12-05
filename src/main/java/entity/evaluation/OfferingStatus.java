@@ -5,5 +5,7 @@ package entity.evaluation;
  * so the calendar can't say.
  */
 public enum OfferingStatus {
-    OFFERED, NOT_OFFERED, NOT_APPLICABLE;
+    OFFERED,
+    NOT_OFFERED,
+    NOT_APPLICABLE;
 }

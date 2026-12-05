@@ -115,7 +115,9 @@ _The data source is still to be decided; see [API Usage](#api-usage)._
 2. The student creates, renames, duplicates, or deletes a plan, or opens one to edit.
 3. The app saves every change automatically.
 
-**Alternative flow:** The student deletes a plan: the app asks for confirmation first.
+**Alternative flow:** 
+- When there are no plans available, the duplicate button and the modify plan button is hidden.
+- The student deletes a plan: the app asks for confirmation first.
 
 ### Use Case 7: Import and Export Plans (User Story 5)
 **Actor:** Student

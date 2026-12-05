@@ -85,7 +85,7 @@ public final class SearchFilters {
 
     @Override
     public String toString() {
-        return "SearchFilters{" + designator + ", levels " + levels + ", campuses " + campuses + ", breadth "
-                + breadth + "}";
+        return "SearchFilters{" + designator + ", levels " + levels + ", campuses " + campuses + ", breadth " + breadth
+                + "}";
     }
 }

@@ -10,20 +10,24 @@ public final class AcademicPlannerState {
     private final String message;
     private final String programMessage;
 
+    /** Creates a academic planner state. */
     public AcademicPlannerState() {
         this(List.of(), List.of(), "", "");
     }
 
+    /** Creates a academic planner state. */
     public AcademicPlannerState(List<PlannerTerm> terms, String message) {
         this(terms, List.of(), message, "");
     }
 
+    /** Creates a academic planner state. */
     public AcademicPlannerState(List<PlannerTerm> terms, List<PlannerProgram> programs, String message) {
         this(terms, programs, message, "");
     }
 
-    public AcademicPlannerState(List<PlannerTerm> terms, List<PlannerProgram> programs,
-                                String message, String programMessage) {
+    /** Creates a academic planner state. */
+    public AcademicPlannerState(
+            List<PlannerTerm> terms, List<PlannerProgram> programs, String message, String programMessage) {
         this.terms = List.copyOf(Objects.requireNonNull(terms, "terms"));
         this.programs = List.copyOf(Objects.requireNonNull(programs, "programs"));
         this.message = Objects.requireNonNull(message, "message");
@@ -34,12 +38,15 @@ public final class AcademicPlannerState {
         return terms;
     }
 
-    public List<PlannerProgram> getPrograms() { return programs; }
+    public List<PlannerProgram> getPrograms() {
+        return programs;
+    }
 
     public String getMessage() {
         return message;
     }
 
-    public String getProgramMessage() { return programMessage; }
-
+    public String getProgramMessage() {
+        return programMessage;
+    }
 }

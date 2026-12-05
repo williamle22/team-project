@@ -12,7 +12,6 @@ import java.util.Set;
  * contribute nothing.
  */
 public final class CourseCodeCollector implements RequirementVisitor<Set<String>> {
-
     @Override
     public Set<String> visitAnd(AndReq node) {
         return collectAll(node.getItems());

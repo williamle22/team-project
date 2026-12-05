@@ -22,8 +22,8 @@ public final class EvaluationNode {
      * Creates a node. {@code requirement} is {@code null} for a node with no requirement, such as one from
      * {@link #none(String)}.
      */
-    public EvaluationNode(Requirement requirement, Status status, String reason,
-                          List<EvaluationNode> children, List<String> counted) {
+    public EvaluationNode(Requirement requirement, Status status, String reason, List<EvaluationNode> children,
+            List<String> counted) {
         this.requirement = requirement;
         this.status = Objects.requireNonNull(status, "status");
         this.reason = reason;
@@ -90,10 +90,8 @@ public final class EvaluationNode {
             return false;
         }
         EvaluationNode that = (EvaluationNode) o;
-        return Objects.equals(requirement, that.requirement)
-                && status == that.status
-                && Objects.equals(reason, that.reason)
-                && children.equals(that.children)
+        return Objects.equals(requirement, that.requirement) && status == that.status
+                && Objects.equals(reason, that.reason) && children.equals(that.children)
                 && counted.equals(that.counted);
     }
 
@@ -104,7 +102,7 @@ public final class EvaluationNode {
 
     @Override
     public String toString() {
-        return "EvaluationNode{" + status + ", reason=" + reason + ", requirement=" + requirement + ", counted="
-                + counted + ", children=" + children + "}";
+        return "EvaluationNode{" + status + ", reason=" + reason + ", requirement=" + requirement
+                + ", counted=" + counted + ", children=" + children + "}";
     }
 }

@@ -43,7 +43,8 @@ public final class CourseOffering {
 
     /** Returns the activity types this offering has, in {@code LEC}, {@code TUT}, {@code PRA} order. */
     public Set<ActivityType> activityTypes() {
-        return activities.stream().map(Activity::getType)
+        return activities.stream()
+                .map(Activity::getType)
                 .collect(Collectors.toCollection(() -> EnumSet.noneOf(ActivityType.class)));
     }
 

@@ -24,7 +24,7 @@ public final class CheckGraduationOutputData {
      * completed courses only.
      */
     public CheckGraduationOutputData(UUID planId, boolean projected, Status overall, RowLine degree,
-                                     RowLine combination, List<String> notes, List<ProgramSummary> programs) {
+            RowLine combination, List<String> notes, List<ProgramSummary> programs) {
         this.planId = Objects.requireNonNull(planId, "planId");
         this.projected = projected;
         this.overall = Objects.requireNonNull(overall, "overall");
@@ -71,12 +71,8 @@ public final class CheckGraduationOutputData {
             return false;
         }
         CheckGraduationOutputData that = (CheckGraduationOutputData) o;
-        return planId.equals(that.planId)
-                && projected == that.projected
-                && overall == that.overall
-                && degree.equals(that.degree)
-                && combination.equals(that.combination)
-                && notes.equals(that.notes)
+        return planId.equals(that.planId) && projected == that.projected && overall == that.overall
+                && degree.equals(that.degree) && combination.equals(that.combination) && notes.equals(that.notes)
                 && programs.equals(that.programs);
     }
 

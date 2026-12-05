@@ -1,16 +1,16 @@
 package view.dgx;
 
-import entity.term.Season;
 import entity.degree.DegreeType;
+import entity.term.Season;
+import interface_adapter.check_graduation.GraduationViewModel;
 import interface_adapter.dgx.AcademicPlannerState;
 import interface_adapter.dgx.AcademicPlannerViewModel;
 import interface_adapter.dgx.PlanController;
-import interface_adapter.check_graduation.GraduationViewModel;
 import interface_adapter.search_programs.SearchProgramsController;
 import interface_adapter.search_programs.SearchProgramsViewModel;
-
-import javax.swing.*;
-import java.awt.*;
+import java.awt.BorderLayout;
+import java.awt.Font;
+import java.awt.GridLayout;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.beans.PropertyChangeEvent;
@@ -18,6 +18,15 @@ import java.beans.PropertyChangeListener;
 import java.time.LocalDate;
 import java.time.Year;
 import java.util.UUID;
+import javax.swing.BorderFactory;
+import javax.swing.BoxLayout;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JDialog;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
 
 /** Shows the planner heading, terms, and selected programs. */
 public class AcademicPlannerPanel extends JPanel implements PropertyChangeListener {
@@ -31,20 +40,19 @@ public class AcademicPlannerPanel extends JPanel implements PropertyChangeListen
     private Runnable seeDetails = () -> {};
     private Runnable refreshGraduation = () -> {};
 
+    /** Creates a academic planner panel. */
     public AcademicPlannerPanel(UUID planId, DegreeType degreeType, AcademicPlannerViewModel viewModel,
-                                PlanController planController,
-                                SearchProgramsViewModel searchProgramsViewModel,
-                                SearchProgramsController searchProgramsController,
-                                GraduationViewModel graduationViewModel) {
+            PlanController planController, SearchProgramsViewModel searchProgramsViewModel,
+            SearchProgramsController searchProgramsController, GraduationViewModel graduationViewModel) {
         super(new BorderLayout(8, 8));
         this.planId = planId;
         this.planController = planController;
         this.termSection = new TermSectionPanel(planId, planController);
         this.degreeSection = new DegreeSectionPanel(degreeType, () -> seeDetails.run(), graduationViewModel);
-        this.programSection = new ProgramSectionPanel(planId, viewModel,
-                searchProgramsViewModel, searchProgramsController, planController, graduationViewModel);
+        this.programSection = new ProgramSectionPanel(planId, viewModel, searchProgramsViewModel,
+                searchProgramsController, planController, graduationViewModel);
 
-        JPanel header = new JPanel(new BorderLayout());
+        final JPanel header = new JPanel(new BorderLayout());
         JPanel titleRow = new JPanel(new BorderLayout());
         JLabel title = new JLabel("Academic Planner");
         title.setFont(title.getFont().deriveFont(Font.BOLD, 16f));
@@ -80,16 +88,18 @@ public class AcademicPlannerPanel extends JPanel implements PropertyChangeListen
         this.refreshGraduation = refreshGraduation;
     }
 
+    /** Refreshes the graduation evaluation. */
     public void refreshGraduationEvaluation() {
         refreshGraduation.run();
     }
 
-
     private void showAddTermDialog() {
-        JComboBox<String> season = new JComboBox<>(new String[]{"Fall", "Winter", "Summer"});
+        final JComboBox<String> season = new JComboBox<>(new String[] {"Fall", "Winter", "Summer"});
         int currentYear = Year.now().getValue();
         Integer[] years = new Integer[13];
-        for (int i = 0; i < years.length; i++) years[i] = currentYear + 6 - i;
+        for (int i = 0; i < years.length; i++) {
+            years[i] = currentYear + 6 - i;
+        }
         JComboBox<Integer> year = new JComboBox<>(years);
         int academicYear = LocalDate.now().getMonthValue() >= 9 ? currentYear : currentYear - 1;
         year.setSelectedItem(academicYear);

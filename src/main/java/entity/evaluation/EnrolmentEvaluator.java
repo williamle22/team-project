@@ -32,7 +32,7 @@ public final class EnrolmentEvaluator {
         }
 
         EvaluationNode detail = new RequisiteEvaluator(snapshot, false, MembershipResolver.NONE)
-                .evaluate(enrolment.getReq().orElseThrow());
+                                        .evaluate(enrolment.getReq().orElseThrow());
 
         for (ProgramReq excluded : enrolment.getExclusions()) {
             for (String code : excluded.getPrograms()) {

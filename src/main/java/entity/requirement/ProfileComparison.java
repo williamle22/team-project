@@ -13,7 +13,11 @@ package entity.requirement;
  * Prefixes take precedence over the suffix.
  */
 public enum ProfileComparison {
-    EQUALS, HAS, MIN, MAX, BY;
+    EQUALS,
+    HAS,
+    MIN,
+    MAX,
+    BY;
 
     /**
      * Returns the comparison that the prefix or suffix of {@code attr} selects, or {@link #EQUALS} if neither

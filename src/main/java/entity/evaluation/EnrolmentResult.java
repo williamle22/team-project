@@ -47,9 +47,7 @@ public final class EnrolmentResult {
             return false;
         }
         EnrolmentResult that = (EnrolmentResult) o;
-        return status == that.status
-                && reason.equals(that.reason)
-                && Objects.equals(detail, that.detail)
+        return status == that.status && reason.equals(that.reason) && Objects.equals(detail, that.detail)
                 && notes.equals(that.notes);
     }
 

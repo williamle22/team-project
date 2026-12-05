@@ -1,13 +1,14 @@
 package view.dgx;
 
-import javax.swing.JSplitPane;
-import javax.swing.JPanel;
 import java.awt.CardLayout;
 import java.util.UUID;
+import javax.swing.JPanel;
+import javax.swing.JSplitPane;
 import view.SearchPanel;
 import view.graduation.GraduationPanel;
 
 // Split pane with course search and a planner/graduation card stack.
+/** Represents data used by this part of the application. */
 public class DgxPane extends JSplitPane {
     private final SearchPanel searchPanel;
     private final AcademicPlannerPanel academicPlannerPanel;
@@ -15,8 +16,9 @@ public class DgxPane extends JSplitPane {
     private final UUID planId;
     private final JPanel plannerPages = new JPanel(new CardLayout());
 
+    /** Creates a dgx pane. */
     public DgxPane(UUID planId, SearchPanel searchPanel, AcademicPlannerPanel academicPlannerPanel,
-                   GraduationPanel graduationPanel) {
+            GraduationPanel graduationPanel) {
         super(JSplitPane.HORIZONTAL_SPLIT);
 
         this.searchPanel = searchPanel;
@@ -30,6 +32,7 @@ public class DgxPane extends JSplitPane {
         academicPlannerPanel.setSeeDetailsAction(this::showGraduation);
         academicPlannerPanel.setRefreshGraduationAction(graduationPanel::refresh);
         graduationPanel.setBackAction(this::showPlanner);
+        graduationPanel.check(planId);
 
         setLeftComponent(searchPanel);
         setRightComponent(plannerPages);

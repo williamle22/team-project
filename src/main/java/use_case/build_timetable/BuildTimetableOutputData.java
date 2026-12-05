@@ -15,8 +15,8 @@ public final class BuildTimetableOutputData {
     private final List<String> warnings;
 
     /** Creates the timetable for the plan with ID {@code planId}. */
-    public BuildTimetableOutputData(UUID planId, List<TermTimetable> terms, List<CourseSections> courses,
-                                    List<String> warnings) {
+    public BuildTimetableOutputData(
+            UUID planId, List<TermTimetable> terms, List<CourseSections> courses, List<String> warnings) {
         this.planId = Objects.requireNonNull(planId, "planId");
         this.terms = List.copyOf(Objects.requireNonNull(terms, "terms"));
         this.courses = List.copyOf(Objects.requireNonNull(courses, "courses"));
@@ -59,7 +59,7 @@ public final class BuildTimetableOutputData {
 
     @Override
     public String toString() {
-        return "BuildTimetableOutputData{" + planId + ", terms=" + terms + ", courses=" + courses + ", warnings="
-                + warnings + "}";
+        return "BuildTimetableOutputData{" + planId + ", terms=" + terms + ", courses=" + courses
+                + ", warnings=" + warnings + "}";
     }
 }

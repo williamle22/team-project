@@ -17,7 +17,7 @@ public final class ProgramView {
 
     /** Creates a program's result, with its enrolment and completion lines. */
     public ProgramView(String code, String title, String status, GraduationLineView enrolment,
-                       GraduationLineView completion, List<String> notes) {
+            GraduationLineView completion, List<String> notes) {
         this.code = Objects.requireNonNull(code, "code");
         this.title = Objects.requireNonNull(title, "title");
         this.status = Objects.requireNonNull(status, "status");
@@ -59,12 +59,8 @@ public final class ProgramView {
             return false;
         }
         ProgramView that = (ProgramView) o;
-        return code.equals(that.code)
-                && title.equals(that.title)
-                && status.equals(that.status)
-                && enrolment.equals(that.enrolment)
-                && completion.equals(that.completion)
-                && notes.equals(that.notes);
+        return code.equals(that.code) && title.equals(that.title) && status.equals(that.status)
+                && enrolment.equals(that.enrolment) && completion.equals(that.completion) && notes.equals(that.notes);
     }
 
     @Override

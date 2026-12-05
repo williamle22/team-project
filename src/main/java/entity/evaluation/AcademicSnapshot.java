@@ -28,8 +28,8 @@ public final class AcademicSnapshot {
     private final AcademicTerm asOf;
 
     private AcademicSnapshot(Map<String, CourseRecord> taken, Map<String, CourseRecord> concurrent,
-                             Set<String> enrolledPrograms, Set<String> intendedPrograms, Double cgpa,
-                             Map<String, Object> profileFacts, AcademicTerm asOf) {
+            Set<String> enrolledPrograms, Set<String> intendedPrograms, Double cgpa, Map<String, Object> profileFacts,
+            AcademicTerm asOf) {
         this.taken = taken;
         this.concurrent = concurrent;
         this.enrolledPrograms = enrolledPrograms;
@@ -105,12 +105,9 @@ public final class AcademicSnapshot {
             return false;
         }
         AcademicSnapshot that = (AcademicSnapshot) o;
-        return taken.equals(that.taken)
-                && concurrent.equals(that.concurrent)
-                && enrolledPrograms.equals(that.enrolledPrograms)
-                && intendedPrograms.equals(that.intendedPrograms)
-                && Objects.equals(cgpa, that.cgpa)
-                && profileFacts.equals(that.profileFacts)
+        return taken.equals(that.taken) && concurrent.equals(that.concurrent)
+                && enrolledPrograms.equals(that.enrolledPrograms) && intendedPrograms.equals(that.intendedPrograms)
+                && Objects.equals(cgpa, that.cgpa) && profileFacts.equals(that.profileFacts)
                 && Objects.equals(asOf, that.asOf);
     }
 
@@ -121,9 +118,9 @@ public final class AcademicSnapshot {
 
     @Override
     public String toString() {
-        return "AcademicSnapshot{taken=" + taken.values() + ", concurrent=" + concurrent.values() + ", enrolled="
-                + enrolledPrograms + ", intended=" + intendedPrograms + ", cgpa=" + cgpa + ", facts=" + profileFacts
-                + ", asOf=" + asOf + "}";
+        return "AcademicSnapshot{taken=" + taken.values() + ", concurrent=" + concurrent.values()
+                + ", enrolled=" + enrolledPrograms + ", intended=" + intendedPrograms + ", cgpa=" + cgpa
+                + ", facts=" + profileFacts + ", asOf=" + asOf + "}";
     }
 
     /** Builds an {@code AcademicSnapshot}. A record replaces an earlier record with the same code. */
@@ -211,14 +208,11 @@ public final class AcademicSnapshot {
                 }
             }
 
-            return new AcademicSnapshot(
-                    Collections.unmodifiableMap(new LinkedHashMap<>(taken)),
+            return new AcademicSnapshot(Collections.unmodifiableMap(new LinkedHashMap<>(taken)),
                     Collections.unmodifiableMap(new LinkedHashMap<>(concurrent)),
                     Collections.unmodifiableSet(new LinkedHashSet<>(enrolledPrograms)),
-                    Collections.unmodifiableSet(new LinkedHashSet<>(intendedPrograms)),
-                    cgpa,
-                    Collections.unmodifiableMap(new LinkedHashMap<>(profileFacts)),
-                    asOf);
+                    Collections.unmodifiableSet(new LinkedHashSet<>(intendedPrograms)), cgpa,
+                    Collections.unmodifiableMap(new LinkedHashMap<>(profileFacts)), asOf);
         }
     }
 }
