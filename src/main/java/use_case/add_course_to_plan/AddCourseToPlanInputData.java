@@ -10,11 +10,17 @@ public final class AddCourseToPlanInputData {
     private final UUID planId;
     private final String courseCode;
     private final AcademicTerm targetTerm;
+    private final AcademicTerm sourceTerm;
 
     public AddCourseToPlanInputData(UUID planId, String courseCode, AcademicTerm targetTerm) {
+        this(planId, courseCode, targetTerm, null);
+    }
+
+    public AddCourseToPlanInputData(UUID planId, String courseCode, AcademicTerm targetTerm, AcademicTerm sourceTerm) {
         this.planId = Objects.requireNonNull(planId, "planId");
         this.courseCode = Objects.requireNonNull(courseCode, "courseCode");
         this.targetTerm = Objects.requireNonNull(targetTerm, "targetTerm");
+        this.sourceTerm = sourceTerm;
     }
 
     public UUID getPlanId() {
@@ -30,6 +36,9 @@ public final class AddCourseToPlanInputData {
         return targetTerm;
     }
 
+    /** Returns the source term for a move, or null when this request adds a catalog course. */
+    public AcademicTerm getSourceTerm() { return sourceTerm; }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -40,12 +49,12 @@ public final class AddCourseToPlanInputData {
         }
         AddCourseToPlanInputData that = (AddCourseToPlanInputData) o;
         return planId.equals(that.planId) && courseCode.equals(that.courseCode)
-                && Objects.equals(targetTerm, that.targetTerm);
+                && Objects.equals(targetTerm, that.targetTerm) && Objects.equals(sourceTerm, that.sourceTerm);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(planId, courseCode, targetTerm);
+        return Objects.hash(planId, courseCode, targetTerm, sourceTerm);
     }
 
     @Override

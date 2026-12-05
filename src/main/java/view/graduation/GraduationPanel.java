@@ -14,15 +14,7 @@ import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.List;
 import java.util.UUID;
-import javax.swing.BorderFactory;
-import javax.swing.ButtonGroup;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
-import javax.swing.JRadioButton;
-import javax.swing.JScrollPane;
-import javax.swing.JTree;
-import javax.swing.SwingUtilities;
-import javax.swing.UIManager;
+import javax.swing.*;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeCellRenderer;
 import javax.swing.tree.DefaultTreeModel;
@@ -38,6 +30,7 @@ public final class GraduationPanel extends JPanel implements PropertyChangeListe
     private static final int ICON_SIZE = 10;
 
     private final CheckGraduationController controller;
+    private Runnable back;
     private final StatusBadge badge = new StatusBadge();
     private final JLabel summary = new JLabel();
     private final JRadioButton completedOnly = new JRadioButton("Completed only", true);
@@ -48,8 +41,13 @@ public final class GraduationPanel extends JPanel implements PropertyChangeListe
 
     /** Creates a panel that shows {@code viewModel}'s current state and listens for changes. */
     public GraduationPanel(GraduationViewModel viewModel, CheckGraduationController controller) {
+        this(viewModel, controller, () -> {});
+    }
+
+    public GraduationPanel(GraduationViewModel viewModel, CheckGraduationController controller, Runnable back) {
         super(new BorderLayout(0, 8));
         this.controller = controller;
+        this.back = back;
 
         summary.setFont(summary.getFont().deriveFont(Font.BOLD, summary.getFont().getSize2D() + 2f));
 
@@ -60,6 +58,9 @@ public final class GraduationPanel extends JPanel implements PropertyChangeListe
         wholePlan.addActionListener(e -> recheck());
 
         JPanel heading = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        JButton backButton = new JButton("Back to planner");
+        backButton.addActionListener(e -> this.back.run());
+        heading.add(backButton);
         heading.add(badge);
         heading.add(summary);
         heading.add(completedOnly);
@@ -83,8 +84,21 @@ public final class GraduationPanel extends JPanel implements PropertyChangeListe
 
     /** Checks the plan, and checks it again whenever the student changes the toggle. */
     public void check(UUID planId) {
-        this.planId = planId;
+        setPlanId(planId);
         recheck();
+    }
+
+    public void setPlanId(UUID planId) {
+        this.planId = planId;
+    }
+
+    /** Rechecks the current plan using the mode currently selected on this panel. */
+    public void refresh() {
+        recheck();
+    }
+
+    public void setBackAction(Runnable back) {
+        this.back = back;
     }
 
     @Override

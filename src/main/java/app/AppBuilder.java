@@ -5,6 +5,7 @@ import data_access.catalog.HttpCatalogDownloader;
 import data_access.catalog.LiveCatalogRepository;
 import data_access.catalog.SqliteCatalogLoader;
 import data_access.plan.InMemoryPlanRepository;
+import data_access.degree.ResourceDegreeRepository;
 import entity.evaluation.EligibilityEvaluator;
 import entity.plan.CreditWeights;
 import entity.plan.GpaCalculator;
@@ -12,13 +13,19 @@ import entity.plan.Plan;
 import interface_adapter.check_eligibility.CheckEligibilityController;
 import interface_adapter.check_eligibility.CheckEligibilityPresenter;
 import interface_adapter.check_eligibility.EligibilityViewModel;
-import interface_adapter.dgx.AcademicPlannerPresenter;
-import interface_adapter.dgx.AcademicPlannerViewModel;
-import interface_adapter.dgx.AddCourseToPlanController;
-import interface_adapter.dgx.AddTermToPlanController;
+import interface_adapter.check_graduation.CheckGraduationController;
+import interface_adapter.check_graduation.CheckGraduationPresenter;
+import interface_adapter.check_graduation.GraduationViewModel;
 import interface_adapter.search_courses.SearchCoursesController;
 import interface_adapter.search_courses.SearchCoursesPresenter;
 import interface_adapter.search_courses.SearchCoursesViewModel;
+import interface_adapter.dgx.AcademicPlannerPresenter;
+import interface_adapter.dgx.AcademicPlannerViewModel;
+import interface_adapter.dgx.PlanController;
+import interface_adapter.dgx.PlannerProgram;
+import interface_adapter.search_programs.SearchProgramsController;
+import interface_adapter.search_programs.SearchProgramsPresenter;
+import interface_adapter.search_programs.SearchProgramsViewModel;
 import interface_adapter.sync_catalog.SyncCatalogController;
 import interface_adapter.sync_catalog.SyncCatalogPresenter;
 import interface_adapter.sync_catalog.SyncCatalogViewModel;
@@ -26,24 +33,37 @@ import java.awt.BorderLayout;
 import java.time.Clock;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
-import use_case.CurrentAcademicYear;
-import use_case.PlanReader;
-import use_case.SnapshotFactory;
-import use_case.TermRow;
+
+import use_case.*;
+import use_case.check_eligibility.CheckEligibilityInteractor;
+import use_case.check_graduation.CheckGraduationInteractor;
+import use_case.search_courses.SearchCoursesInteractor;
+import use_case.sync_catalog.SyncCatalogInputBoundary;
+import use_case.sync_catalog.SyncCatalogInteractor;
 import use_case.add_course_to_plan.AddCourseToPlanInputBoundary;
 import use_case.add_course_to_plan.AddCourseToPlanInteractor;
 import use_case.add_course_to_plan.AddCourseToPlanOutputData;
 import use_case.add_term_to_plan.AddTermToPlanInputBoundary;
 import use_case.add_term_to_plan.AddTermToPlanInteractor;
-import use_case.check_eligibility.CheckEligibilityInteractor;
-import use_case.search_courses.SearchCoursesInteractor;
-import use_case.sync_catalog.SyncCatalogInputBoundary;
-import use_case.sync_catalog.SyncCatalogInteractor;
+import use_case.remove_term_from_plan.RemoveTermInputBoundary;
+import use_case.remove_term_from_plan.RemoveTermInteractor;
+import use_case.search_programs.SearchProgramsInteractor;
+import use_case.add_program_to_plan.AddProgramToPlanInputBoundary;
+import use_case.add_program_to_plan.AddProgramToPlanInteractor;
+import use_case.remove_program_from_plan.RemoveProgramFromPlanInputBoundary;
+import use_case.remove_program_from_plan.RemoveProgramFromPlanInteractor;
+import use_case.update_program_status.UpdateProgramStatusInputBoundary;
+import use_case.update_program_status.UpdateProgramStatusInteractor;
+import use_case.remove_course_from_plan.RemoveCourseFromPlanInputBoundary;
+import use_case.remove_course_from_plan.RemoveCourseFromPlanInteractor;
 import view.CatalogStatusBar;
 import view.SearchPanel;
 import view.dgx.AcademicPlannerPanel;
 import view.dgx.DgxPane;
 import view.eligibility.EligibilityView;
+import view.graduation.GraduationPanel;
+import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Builds the main window. Each {@code add} method connects one use case and its view. Pass {@code catalog} to every use
@@ -112,11 +132,20 @@ public final class AppBuilder {
     }
 
     public AppBuilder addDgxPane() {
-        AcademicPlannerViewModel academicPlannerViewModel = new AcademicPlannerViewModel();
         Plan plan = TemporaryPlanStub.createAndSave(plans);
-
+        List<PlannerProgram> initialPrograms = ProgramRow.fromPlan(plan, catalog).stream()
+                .map(program -> new PlannerProgram(program.getCode(), program.getName(), program.getStatus()))
+                .collect(Collectors.toList());
+        AcademicPlannerViewModel academicPlannerViewModel = new AcademicPlannerViewModel(initialPrograms);
         AcademicPlannerPresenter plannerPresenter = new AcademicPlannerPresenter(academicPlannerViewModel,
                 new AddCourseToPlanOutputData(TermRow.fromPlan(plan), "Drag courses into term rows to add them to your planner!"));
+
+        // TODO: is this needed?
+        syncCatalogViewModel.addPropertyChangeListener(e -> {
+            if (!syncCatalogViewModel.getState().isLoading()) {
+                plannerPresenter.presentPrograms(ProgramRow.fromPlan(plan, catalog), "");
+            }
+        });
         DgxPane dgxPane = getDgxPane(plannerPresenter, plan, academicPlannerViewModel);
 
         root.add(dgxPane, BorderLayout.CENTER);
@@ -124,19 +153,43 @@ public final class AppBuilder {
         return this;
     }
 
-    private DgxPane getDgxPane(AcademicPlannerPresenter plannerPresenter, Plan plan, AcademicPlannerViewModel academicPlannerViewModel) {
+    private DgxPane getDgxPane(AcademicPlannerPresenter plannerPresenter, Plan plan,
+                               AcademicPlannerViewModel academicPlannerViewModel) {
         AddCourseToPlanInputBoundary addCourseInteractor = new AddCourseToPlanInteractor(
                 plans, catalog, plannerPresenter);
-        AddCourseToPlanController addCourseController =
-                new AddCourseToPlanController(addCourseInteractor);
         AddTermToPlanInputBoundary addTermInteractor =
                 new AddTermToPlanInteractor(plans, plannerPresenter);
-        AddTermToPlanController addTermController = new AddTermToPlanController(addTermInteractor);
+        RemoveTermInputBoundary removeTermInteractor = new RemoveTermInteractor(plans, plannerPresenter);
 
-        return new DgxPane(
-                searchPanel,
-                new AcademicPlannerPanel(plan.getId(), academicPlannerViewModel, addCourseController, addTermController)
-        );
+        SearchProgramsViewModel searchProgramsViewModel = new SearchProgramsViewModel();
+        SearchProgramsPresenter searchProgramsPresenter = new SearchProgramsPresenter(searchProgramsViewModel);
+        SearchProgramsController searchProgramsController = new SearchProgramsController(
+                new SearchProgramsInteractor(catalog, searchProgramsPresenter));
+        AddProgramToPlanInputBoundary addProgramInteractor = new AddProgramToPlanInteractor(
+                plans, catalog, plannerPresenter);
+        RemoveProgramFromPlanInputBoundary removeProgramInteractor = new RemoveProgramFromPlanInteractor(
+                plans, catalog, plannerPresenter);
+        UpdateProgramStatusInputBoundary updateProgramStatusInteractor = new UpdateProgramStatusInteractor(
+                plans, catalog, plannerPresenter);
+        RemoveCourseFromPlanInputBoundary removeCourseInteractor = new RemoveCourseFromPlanInteractor(
+                plans, plannerPresenter);
+        PlanController planController = new PlanController(addCourseInteractor, addTermInteractor,
+                removeTermInteractor, addProgramInteractor, removeProgramInteractor, updateProgramStatusInteractor,
+                removeCourseInteractor);
+
+        GraduationViewModel graduationViewModel = new GraduationViewModel();
+        CheckGraduationPresenter graduationPresenter = new CheckGraduationPresenter(graduationViewModel);
+        CheckGraduationController graduationController = new CheckGraduationController(
+                new CheckGraduationInteractor(plans, catalog, new ResourceDegreeRepository(),
+                        new SnapshotFactory(catalog, new GpaCalculator(CreditWeights.FROM_CODE)),
+                        graduationPresenter));
+        GraduationPanel graduationPanel = new GraduationPanel(graduationViewModel, graduationController);
+
+        AcademicPlannerPanel academicPlannerPanel = new AcademicPlannerPanel(plan.getId(), plan.getDegree().orElseThrow(
+                        () -> new IllegalStateException("The temporary plan has no degree.")),
+                        academicPlannerViewModel, planController,
+                        searchProgramsViewModel, searchProgramsController, graduationViewModel);
+        return new DgxPane(plan.getId(), searchPanel, academicPlannerPanel, graduationPanel);
     }
 
     /** Returns the main window. The caller makes it visible. */
