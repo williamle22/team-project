@@ -1,0 +1,125 @@
+@startuml
+skinparam dpi 150
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 40
+skinparam ranksep 130
+skinparam linetype ortho
+
+skinparam package {
+  FontColor black
+  BorderColor white
+  TitleAlignment right
+}
+
+skinparam class {
+  BackgroundColor white
+  FontColor black
+  BorderColor black
+}
+
+hide empty members
+
+title Use Case 2: Search Programs
+
+package "Interface Adapters" as IA #D3EDD4 {
+  class SearchProgramsController {
+    - interactor : SearchProgramsInputBoundary
+    + execute(query : String, types : Set<String>) : void
+  }
+
+  class SearchProgramsPresenter {
+    - viewModel : SearchProgramsViewModel
+    + prepareSuccessView(data : SearchProgramsOutputData) : void
+    + prepareFailView(message : String) : void
+  }
+
+  abstract class "ViewModel<SearchProgramsState>" as ViewModel {
+    - support : PropertyChangeSupport
+    - state : SearchProgramsState
+    + getState() : SearchProgramsState
+    + setState(state : SearchProgramsState) : void
+    + firePropertyChanged() : void
+    + addPropertyChangeListener(listener : PropertyChangeListener) : void
+  }
+
+  class SearchProgramsViewModel
+
+  class SearchProgramsState {
+    - results : List<ProgramResultRow>
+    - message : String
+  }
+}
+
+package "Application Business Rules" as ABR #F9D3CF {
+  interface SearchProgramsInputBoundary {
+    + execute(input : SearchProgramsInputData) : void
+  }
+
+  class SearchProgramsInputData {
+    - query : String
+    - types : Set<ProgramType>
+  }
+
+  class SearchProgramsInteractor {
+    - catalog : SearchProgramsDataAccessInterface
+    - presenter : SearchProgramsOutputBoundary
+    + execute(input : SearchProgramsInputData) : void
+  }
+
+  interface SearchProgramsOutputBoundary {
+    + prepareSuccessView(data : SearchProgramsOutputData) : void
+    + prepareFailView(message : String) : void
+  }
+
+  class SearchProgramsOutputData {
+    - results : List<ProgramResultItem>
+  }
+
+  interface SearchProgramsDataAccessInterface {
+    + isLoaded() : boolean
+    + searchPrograms(query : String, types : Set<ProgramType>) : List<Program>
+  }
+}
+
+package "Enterprise Business Rules" as EBR #FFF1BF {
+  class Program
+}
+
+package "Frameworks & Drivers" as FD #D4E4F6 {
+  class LiveCatalogRepository {
+    - programIndex : SearchIndex<Program>
+    + isLoaded() : boolean
+    + searchPrograms(query : String, types : Set<ProgramType>) : List<Program>
+  }
+}
+
+IA -[hidden]right- ABR
+ABR -[hidden]down- FD
+
+SearchProgramsController -[hidden]down- SearchProgramsPresenter
+SearchProgramsPresenter -[hidden]down- SearchProgramsViewModel
+SearchProgramsInputData -[hidden]down- SearchProgramsInputBoundary
+SearchProgramsInputBoundary -[hidden]down- SearchProgramsOutputBoundary
+SearchProgramsOutputBoundary -[hidden]down- SearchProgramsOutputData
+
+
+SearchProgramsController -right-> SearchProgramsInputBoundary
+SearchProgramsController .right.> SearchProgramsInputData
+
+ViewModel <|-left- SearchProgramsViewModel
+SearchProgramsPresenter -down-> SearchProgramsViewModel
+SearchProgramsPresenter .left.> SearchProgramsState
+SearchProgramsOutputBoundary <|.left. SearchProgramsPresenter
+SearchProgramsPresenter .right.> SearchProgramsOutputData
+
+SearchProgramsInputBoundary <|.[norank]. SearchProgramsInteractor
+SearchProgramsInteractor -[norank]-> SearchProgramsOutputBoundary
+SearchProgramsInteractor .[norank].> SearchProgramsInputData
+SearchProgramsInteractor .[norank].> SearchProgramsOutputData
+SearchProgramsInteractor -down-> SearchProgramsDataAccessInterface
+SearchProgramsInteractor ....> Program
+
+SearchProgramsDataAccessInterface <|.... LiveCatalogRepository
+LiveCatalogRepository .up.> Program
+@enduml

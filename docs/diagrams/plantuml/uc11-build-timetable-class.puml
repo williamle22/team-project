@@ -1,0 +1,206 @@
+@startuml
+skinparam dpi 150
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 40
+skinparam ranksep 130
+skinparam linetype ortho
+
+skinparam package {
+  FontColor black
+  BorderColor white
+  TitleAlignment right
+}
+
+skinparam class {
+  BackgroundColor white
+  FontColor black
+  BorderColor black
+}
+
+hide empty members
+
+title Use Case 11: Build Timetable
+
+package "Frameworks & Drivers" as FD2 #D4E4F6 {
+  class TimetableView {
+    - controller : BuildTimetableController
+    - planId : UUID
+    + open(planId : UUID) : void
+    + propertyChange(evt : PropertyChangeEvent) : void
+  }
+}
+
+package "Interface Adapters" as IA #D3EDD4 {
+  class BuildTimetableController {
+    - interactor : BuildTimetableInputBoundary
+    - presenter : BuildTimetableOutputBoundary
+    + open(planId : UUID) : void
+    + choose(planId : UUID, plannedCourseId : UUID, activityType : String, activityCode : String) : void
+  }
+
+  class BuildTimetablePresenter {
+    - viewModel : TimetableViewModel
+    + prepareLoadingView() : void
+    + prepareSuccessView(data : BuildTimetableOutputData) : void
+    + prepareFailView(message : String) : void
+  }
+
+  abstract class "ViewModel<TimetableState>" as ViewModel {
+    - support : PropertyChangeSupport
+    - state : TimetableState
+    + getState() : TimetableState
+    + setState(state : TimetableState) : void
+    + firePropertyChanged() : void
+    + addPropertyChangeListener(listener : PropertyChangeListener) : void
+  }
+
+  class TimetableViewModel
+
+  class TimetableState {
+    - planId : UUID
+    - loading : boolean
+    - terms : List<TermGrid>
+    - dropdowns : List<SectionDropdown>
+    - warnings : List<String>
+    - message : String
+  }
+}
+
+package "Application Business Rules" as ABR #F9D3CF {
+  interface BuildTimetableInputBoundary {
+    + execute(input : BuildTimetableInputData) : void
+  }
+
+  class BuildTimetableInputData {
+    - planId : UUID
+    - plannedCourseId : UUID
+    - activityType : String
+    - activityCode : String
+  }
+
+  class BuildTimetableInteractor {
+    - plans : PlanRepository
+    - source : TimetableSource
+    - currentYear : CurrentAcademicYear
+    - presenter : BuildTimetableOutputBoundary
+    + execute(input : BuildTimetableInputData) : void
+  }
+
+  interface BuildTimetableOutputBoundary {
+    + prepareLoadingView() : void
+    + prepareSuccessView(data : BuildTimetableOutputData) : void
+    + prepareFailView(message : String) : void
+  }
+
+  class BuildTimetableOutputData {
+    - planId : UUID
+    - terms : List<TermTimetable>
+    - courses : List<CourseSections>
+    - warnings : List<String>
+  }
+
+  interface TimetableSource {
+    + fetch(courseCodes : Collection<String>) : TimetableFetch
+  }
+
+  class TimetableFetch {
+    - offerings : Map<String, List<CourseOffering>>
+    - failedCodes : Set<String>
+    + offeringsFor(code : String) : List<CourseOffering>
+  }
+
+  interface PlanReader {
+    + findPlan(id : UUID) : Optional<Plan>
+  }
+
+  interface PlanRepository {
+    + save(plan : Plan) : void
+  }
+
+  class CurrentAcademicYear {
+    - clock : Clock
+    + isCurrent(placement : Placement) : boolean
+  }
+}
+
+package "Enterprise Business Rules" as EBR #FFF1BF {
+  class Timetable {
+    - courses : List<ScheduledCourse>
+    + termsCovered() : List<AcademicTerm>
+    + meetingsIn(term : AcademicTerm) : List<ScheduledMeeting>
+    + conflicts() : List<Conflict>
+    + missingChoices() : Map<String, Set<ActivityType>>
+    + staleChoices() : Map<String, Map<ActivityType, String>>
+  }
+
+  class ScheduledCourse {
+    - offering : CourseOffering
+    - choice : TimetableChoice
+    + chosenActivities() : List<Activity>
+    + missingTypes() : Set<ActivityType>
+    + staleChoices() : Map<ActivityType, String>
+  }
+
+  class Plan
+}
+
+package "Frameworks & Drivers" as FD #D4E4F6 {
+  class EasiTimetableClient {
+    - baseUrl : String
+    - mapper : TtbJsonMapper
+    - client : HttpClient
+    - cache : Map<String, List<CourseOffering>>
+    + fetch(courseCodes : Collection<String>) : TimetableFetch
+  }
+
+  class TtbJsonMapper {
+    + parse(responseBody : String) : List<CourseOffering>
+  }
+}
+
+IA -[hidden]right- ABR
+FD2 -[hidden]up- IA
+ABR -[hidden]down- FD
+
+BuildTimetableController -[hidden]down- BuildTimetablePresenter
+BuildTimetablePresenter -[hidden]down- TimetableViewModel
+BuildTimetableInputData -[hidden]down- BuildTimetableInputBoundary
+BuildTimetableInputBoundary -[hidden]down- BuildTimetableOutputBoundary
+BuildTimetableOutputBoundary -[hidden]down- BuildTimetableOutputData
+
+TimetableView -up-> BuildTimetableController
+TimetableView .up.> TimetableViewModel
+TimetableView .up.> TimetableState
+
+BuildTimetableController -right-> BuildTimetableInputBoundary
+BuildTimetableController .right.> BuildTimetableInputData
+BuildTimetableController -[norank]-> BuildTimetableOutputBoundary
+
+ViewModel <|-left- TimetableViewModel
+BuildTimetablePresenter -down-> TimetableViewModel
+BuildTimetablePresenter .left.> TimetableState
+BuildTimetableOutputBoundary <|.left. BuildTimetablePresenter
+BuildTimetablePresenter .right.> BuildTimetableOutputData
+
+BuildTimetableInputBoundary <|.[norank]. BuildTimetableInteractor
+BuildTimetableInteractor -[norank]-> BuildTimetableOutputBoundary
+BuildTimetableInteractor .[norank].> BuildTimetableInputData
+BuildTimetableInteractor .[norank].> BuildTimetableOutputData
+BuildTimetableInteractor -down-> TimetableSource
+BuildTimetableInteractor -down-> PlanRepository
+BuildTimetableInteractor -[norank]-> CurrentAcademicYear
+TimetableFetch -[hidden]down- CurrentAcademicYear
+BuildTimetableInteractor .down.> TimetableFetch
+BuildTimetableInteractor ......> Timetable
+BuildTimetableInteractor ......> ScheduledCourse
+BuildTimetableInteractor ......> Plan
+PlanReader <|-- PlanRepository
+TimetableSource .down.> TimetableFetch
+
+Timetable --> "*" ScheduledCourse
+
+TimetableSource <|.... EasiTimetableClient
+EasiTimetableClient --> TtbJsonMapper
+TtbJsonMapper -[hidden]down- Timetable
+@enduml

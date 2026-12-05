@@ -1,0 +1,197 @@
+@startuml
+skinparam dpi 150
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 45
+skinparam ranksep 130
+skinparam linetype ortho
+
+skinparam package {
+  FontColor black
+  BorderColor white
+  TitleAlignment right
+}
+
+skinparam class {
+  BackgroundColor white
+  FontColor black
+  BorderColor black
+}
+
+hide empty members
+
+title Use Case 10: Check Graduation Eligibility
+
+package "Frameworks & Drivers" as FD2 #D4E4F6 {
+  class GraduationPanel {
+    - controller : CheckGraduationController
+    - planId : UUID
+    + check(planId : UUID) : void
+    + propertyChange(evt : PropertyChangeEvent) : void
+  }
+}
+
+package "Interface Adapters" as IA #D3EDD4 {
+  class CheckGraduationController {
+    - interactor : CheckGraduationInputBoundary
+    + execute(planId : UUID, projected : boolean) : void
+  }
+
+  class CheckGraduationPresenter {
+    - viewModel : GraduationViewModel
+    + prepareSuccessView(data : CheckGraduationOutputData) : void
+    + prepareFailView(message : String) : void
+  }
+
+  abstract class "ViewModel<GraduationState>" as ViewModel {
+    - support : PropertyChangeSupport
+    - state : GraduationState
+    + getState() : GraduationState
+    + setState(state : GraduationState) : void
+    + firePropertyChanged() : void
+    + addPropertyChangeListener(listener : PropertyChangeListener) : void
+  }
+
+  class GraduationViewModel
+
+  class GraduationState {
+    - planId : UUID
+    - projected : boolean
+    - status : String
+    - summary : String
+    - degree : GraduationLineView
+    - combination : GraduationLineView
+    - notes : List<String>
+    - programs : List<ProgramView>
+    - error : String
+  }
+}
+
+package "Application Business Rules" as ABR #F9D3CF {
+  interface CheckGraduationInputBoundary {
+    + execute(input : CheckGraduationInputData) : void
+  }
+
+  class CheckGraduationInputData {
+    - planId : UUID
+    - projected : boolean
+  }
+
+  class CheckGraduationInteractor {
+    - plans : PlanReader
+    - catalog : CatalogReader
+    - degrees : DegreeReader
+    - snapshots : SnapshotFactory
+    - presenter : CheckGraduationOutputBoundary
+    - enrolment : EnrolmentEvaluator
+    - completion : CompletionEvaluator
+    - degreeEvaluator : DegreeEvaluator
+    - printer : RequirementPrinter
+    + execute(input : CheckGraduationInputData) : void
+  }
+
+  interface CheckGraduationOutputBoundary {
+    + prepareSuccessView(data : CheckGraduationOutputData) : void
+    + prepareFailView(message : String) : void
+  }
+
+  class CheckGraduationOutputData {
+    - planId : UUID
+    - projected : boolean
+    - overall : Status
+    - degree : RowLine
+    - combination : RowLine
+    - notes : List<String>
+    - programs : List<ProgramSummary>
+  }
+
+  interface PlanReader {
+    + findPlan(id : UUID) : Optional<Plan>
+  }
+
+  interface CatalogReader {
+    + isLoaded() : boolean
+    + findProgram(code : String) : Optional<Program>
+    + findCourse(code : String) : Optional<Course>
+  }
+
+  interface DegreeReader {
+    + findDegree(type : DegreeType) : Optional<Degree>
+    + allDegrees() : List<Degree>
+  }
+
+  class SnapshotFactory {
+    - catalog : CatalogReader
+    - gpa : GpaCalculator
+    + forCourse(plan : Plan, target : PlannedCourse) : AcademicSnapshot
+    + wholePlan(plan : Plan) : AcademicSnapshot
+    + completedOnly(plan : Plan) : AcademicSnapshot
+  }
+}
+
+package "Enterprise Business Rules" as EBR #FFF1BF {
+  class EnrolmentEvaluator {
+    + evaluate(enrolment : Enrolment, snapshot : AcademicSnapshot) : EnrolmentResult
+  }
+
+  class CompletionEvaluator {
+    + evaluate(completion : Completion, snapshot : AcademicSnapshot) : CompletionResult
+  }
+
+  class DegreeEvaluator {
+    - completion : CompletionEvaluator
+    + evaluate(degree : Degree, snapshot : AcademicSnapshot, programs : List<ProgramProgress>) : DegreeProgress
+  }
+
+  class RequirementPrinter {
+    + print(r : Requirement) : String
+  }
+
+  class Plan
+}
+
+IA -[hidden]right- ABR
+FD2 -[hidden]up- IA
+
+CheckGraduationController -[hidden]down- CheckGraduationPresenter
+CheckGraduationPresenter -[hidden]down- GraduationViewModel
+CheckGraduationInputData -[hidden]down- CheckGraduationInputBoundary
+CheckGraduationInputBoundary -[hidden]down- CheckGraduationOutputBoundary
+CheckGraduationOutputBoundary -[hidden]down- CheckGraduationOutputData
+EnrolmentEvaluator -[hidden]down- CompletionEvaluator
+CompletionEvaluator -[hidden]down- DegreeEvaluator
+
+GraduationPanel -up-> CheckGraduationController
+GraduationPanel .up.> GraduationViewModel
+GraduationPanel .up.> GraduationState
+
+CheckGraduationController -right-> CheckGraduationInputBoundary
+CheckGraduationController .right.> CheckGraduationInputData
+
+ViewModel <|-left- GraduationViewModel
+CheckGraduationPresenter -down-> GraduationViewModel
+CheckGraduationPresenter .left.> GraduationState
+CheckGraduationOutputBoundary <|.left. CheckGraduationPresenter
+CheckGraduationPresenter .right.> CheckGraduationOutputData
+
+CheckGraduationInputBoundary <|.[norank]. CheckGraduationInteractor
+CheckGraduationInteractor -[norank]-> CheckGraduationOutputBoundary
+CheckGraduationInteractor .[norank].> CheckGraduationInputData
+CheckGraduationInteractor .[norank].> CheckGraduationOutputData
+CheckGraduationInteractor -down-> PlanReader
+CheckGraduationInteractor --> DegreeReader
+CheckGraduationInteractor --> CatalogReader
+CheckGraduationInteractor --> SnapshotFactory
+PlanReader -[hidden]down- DegreeReader
+DegreeReader -[hidden]down- CatalogReader
+SnapshotFactory -up-> CatalogReader
+
+CheckGraduationInteractor -down-> EnrolmentEvaluator
+CheckGraduationInteractor -down-> CompletionEvaluator
+CheckGraduationInteractor -down-> DegreeEvaluator
+DegreeEvaluator -up-> CompletionEvaluator
+CheckGraduationInteractor -down-> RequirementPrinter
+CheckGraduationInteractor ..> Plan
+SnapshotFactory ..> Plan
+
+@enduml

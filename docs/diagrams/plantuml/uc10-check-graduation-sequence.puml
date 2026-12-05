@@ -1,0 +1,138 @@
+@startuml
+skinparam dpi 150
+skinparam ParticipantBackgroundColor white
+skinparam ParticipantBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+title Use Case 10: Check Graduation Eligibility
+
+actor Student
+box "Frameworks & Drivers" #D4E4F6
+  participant GraduationPanel
+end box
+box "Interface Adapters" #D3EDD4
+  participant CheckGraduationController
+  participant CheckGraduationPresenter
+  participant GraduationViewModel
+end box
+box "Application Business Rules" #F9D3CF
+  participant CheckGraduationInteractor
+  participant CatalogReader
+  participant PlanReader
+  participant DegreeReader
+  participant SnapshotFactory
+end box
+box "Enterprise Business Rules" #FFF1BF
+  participant EnrolmentEvaluator
+  participant CompletionEvaluator
+  participant DegreeEvaluator
+end box
+
+[-> GraduationPanel : check(planId)
+activate GraduationPanel
+GraduationPanel -> GraduationPanel : recheck(), and again whenever the Student\nchanges the "Completed only" / "Whole plan" toggle
+GraduationPanel -> CheckGraduationController : execute(planId, projected)
+activate CheckGraduationController
+CheckGraduationController -> CheckGraduationInteractor : execute(CheckGraduationInputData)
+activate CheckGraduationInteractor
+
+CheckGraduationInteractor -> CatalogReader : isLoaded()
+activate CatalogReader
+CatalogReader --> CheckGraduationInteractor : boolean
+deactivate CatalogReader
+
+alt still syncing
+  CheckGraduationInteractor -> CheckGraduationPresenter : prepareFailView("Course data is still loading.")
+else catalog loaded
+  CheckGraduationInteractor -> PlanReader : findPlan(planId)
+  activate PlanReader
+  PlanReader --> CheckGraduationInteractor : Optional<Plan>
+  deactivate PlanReader
+
+  alt no such plan
+    CheckGraduationInteractor -> CheckGraduationPresenter : prepareFailView("That plan no longer exists.")
+  else plan has no degree
+    CheckGraduationInteractor -> CheckGraduationPresenter : prepareFailView("Choose a degree for this plan.")
+  else plan has a degree
+    CheckGraduationInteractor -> DegreeReader : findDegree(type)
+    activate DegreeReader
+    DegreeReader --> CheckGraduationInteractor : Optional<Degree>
+    deactivate DegreeReader
+    CheckGraduationInteractor -> SnapshotFactory : wholePlan(plan) if projected,\nelse completedOnly(plan)
+    activate SnapshotFactory
+    loop each counted planned course and transfer credit
+      SnapshotFactory -> CatalogReader : findCourse(code)
+      activate CatalogReader
+      CatalogReader --> SnapshotFactory : Optional<Course>
+      deactivate CatalogReader
+    end
+    SnapshotFactory --> CheckGraduationInteractor : AcademicSnapshot
+    deactivate SnapshotFactory
+
+    loop each program in the plan
+      CheckGraduationInteractor -> CatalogReader : findProgram(code)
+      activate CatalogReader
+      CatalogReader --> CheckGraduationInteractor : Optional<Program>
+      deactivate CatalogReader
+      alt program in the calendar
+        CheckGraduationInteractor -> EnrolmentEvaluator : evaluate(enrolment, snapshot)
+        activate EnrolmentEvaluator
+        EnrolmentEvaluator --> CheckGraduationInteractor : EnrolmentResult
+        deactivate EnrolmentEvaluator
+        opt program has completion rules
+          CheckGraduationInteractor -> CompletionEvaluator : evaluate(completion, snapshot)
+          activate CompletionEvaluator
+          CompletionEvaluator --> CheckGraduationInteractor : CompletionResult
+          deactivate CompletionEvaluator
+        end
+      else not in the calendar
+        CheckGraduationInteractor -> CheckGraduationInteractor : unknown(code), marked Review
+      end
+    end
+
+    CheckGraduationInteractor -> DegreeEvaluator : evaluate(degree, snapshot, programs)
+    activate DegreeEvaluator
+    DegreeEvaluator -> CompletionEvaluator : evaluate(degree\ncompletion, snapshot)
+    activate CompletionEvaluator
+    CompletionEvaluator --> DegreeEvaluator : CompletionResult
+    deactivate CompletionEvaluator
+    DegreeEvaluator -> DegreeEvaluator : check the program\ncombination
+    DegreeEvaluator --> CheckGraduationInteractor : DegreeProgress
+    deactivate DegreeEvaluator
+
+    CheckGraduationInteractor -> CheckGraduationInteractor : unplacedCredits(plan)
+    loop each distinct planned course or specified transfer credit code
+      CheckGraduationInteractor -> CatalogReader : findCourse(code)
+      activate CatalogReader
+      CatalogReader --> CheckGraduationInteractor : Optional<Course>
+      deactivate CatalogReader
+    end
+
+    CheckGraduationInteractor -> CheckGraduationPresenter : prepareSuccessView(CheckGraduationOutputData)
+    activate CheckGraduationPresenter
+  end
+end
+
+CheckGraduationPresenter -> GraduationViewModel : setState(GraduationState)
+activate GraduationViewModel
+GraduationViewModel --> CheckGraduationPresenter
+deactivate GraduationViewModel
+CheckGraduationPresenter -> GraduationViewModel : firePropertyChanged()
+activate GraduationViewModel
+GraduationViewModel -> GraduationPanel : propertyChange(evt)
+activate GraduationPanel
+GraduationPanel -> GraduationPanel : show(GraduationState)
+GraduationPanel --> GraduationViewModel
+deactivate GraduationPanel
+GraduationViewModel --> CheckGraduationPresenter
+deactivate GraduationViewModel
+CheckGraduationPresenter --> CheckGraduationInteractor
+deactivate CheckGraduationPresenter
+
+CheckGraduationInteractor --> CheckGraduationController
+deactivate CheckGraduationInteractor
+CheckGraduationController --> GraduationPanel
+deactivate CheckGraduationController
+GraduationPanel --> Student : shows each requirement's status, or the error message
+deactivate GraduationPanel
+@enduml
