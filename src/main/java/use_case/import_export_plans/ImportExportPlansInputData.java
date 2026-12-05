@@ -8,6 +8,10 @@ public class ImportExportPlansInputData {
     private final UUID planId;
     private final Path filePath;
 
+    public ImportExportPlansInputData(Path filePath) {
+        this(null, filePath);
+    }
+
     public ImportExportPlansInputData(UUID planId, Path filePath) {
         this.planId = planId;
         this.filePath = Objects.requireNonNull(filePath, "filePath");

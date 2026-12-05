@@ -4,7 +4,7 @@ import java.nio.file.Path;
 import java.util.Objects;
 import java.util.UUID;
 
-public class ImportExportPlansOutputData {
+public final class ImportExportPlansOutputData {
     private final UUID planId;
     private final String planName;
     private final Path filePath;
@@ -45,5 +45,36 @@ public class ImportExportPlansOutputData {
 
     public boolean isNewId() {
         return newId;
+    }
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof ImportExportPlansOutputData)) {
+            return false;
+        }
+        ImportExportPlansOutputData that = (ImportExportPlansOutputData) o;
+        return newId == that.newId
+                && Objects.equals(planId, that.planId)
+                && Objects.equals(planName, that.planName)
+                && Objects.equals(filePath, that.filePath)
+                && Objects.equals(action, that.action);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(planId, planName, filePath, action, newId);
+    }
+
+    @Override
+    public String toString() {
+        return "ImportExportPlansOutputData{"
+                + "planId=" + planId
+                + ", planName='" + planName + '\''
+                + ", filePath=" + filePath
+                + ", action='" + action + '\''
+                + ", newId=" + newId
+                + '}';
     }
 }
