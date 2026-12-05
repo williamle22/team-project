@@ -4,6 +4,8 @@ import data_access.catalog.FileCatalogCache;
 import data_access.catalog.HttpCatalogDownloader;
 import data_access.catalog.LiveCatalogRepository;
 import data_access.catalog.SqliteCatalogLoader;
+import data_access.plan.JsonPlanRepository;
+import data_access.plan.PlanJsonMapper;
 import data_access.plan.InMemoryPlanRepository;
 import entity.evaluation.EligibilityEvaluator;
 import entity.plan.CreditWeights;
@@ -52,7 +54,8 @@ import view.eligibility.EligibilityView;
 public final class AppBuilder {
     private final AppConfig config = AppConfig.load();
     private final LiveCatalogRepository catalog = new LiveCatalogRepository();
-    private final InMemoryPlanRepository plans = new InMemoryPlanRepository();
+    private final JsonPlanRepository plans =
+            new JsonPlanRepository(config.dataDirectory().resolve("plans"), new PlanJsonMapper());
     // CENTER is free for main views (CardLayout + ViewManagerModel)
     private final JPanel root = new JPanel(new BorderLayout());
     private final SyncCatalogViewModel syncCatalogViewModel = new SyncCatalogViewModel();
