@@ -3,7 +3,7 @@ package use_case.view_course_details;
 import java.util.List;
 import java.util.Objects;
 
-public final class ViewCourseDetailsOutputData{
+public final class ViewCourseDetailsOutputData {
     private final String code;
     private final String title;
     private final String description;
@@ -16,9 +16,9 @@ public final class ViewCourseDetailsOutputData{
     private final RequirementText exclusions;
 
     public ViewCourseDetailsOutputData(String code, String title, String description, double weight,
-                                   List<String> breadth, List<String> fallWinterSections,
-                                   List<String> summerSections, RequirementText prerequisites,
-                                   RequirementText corequisites, RequirementText exclusions){
+                                       List<String> breadth, List<String> fallWinterSections,
+                                       List<String> summerSections, RequirementText prerequisites,
+                                       RequirementText corequisites, RequirementText exclusions) {
         this.code = Objects.requireNonNull(code, "code");
         this.title = Objects.requireNonNull(title, "title");
         this.description = Objects.requireNonNull(description, "description");
@@ -31,35 +31,35 @@ public final class ViewCourseDetailsOutputData{
         this.exclusions = Objects.requireNonNull(exclusions, "exclusions");
     }
 
-    public String getCode(){
+    public String getCode() {
         return code;
     }
 
-    public String getTitle(){
+    public String getTitle() {
         return title;
     }
 
-    public String getDescription(){
+    public String getDescription() {
         return description;
     }
 
-    public double getWeight(){
+    public double getWeight() {
         return weight;
     }
 
-    public List<String> getBreadth(){
+    public List<String> getBreadth() {
         return breadth;
     }
 
-    public List<String> getFallWinterSections(){
+    public List<String> getFallWinterSections() {
         return fallWinterSections;
     }
 
-    public List<String> getSummerSections(){
+    public List<String> getSummerSections() {
         return summerSections;
     }
 
-    public RequirementText getPrerequisites(){
+    public RequirementText getPrerequisites() {
         return prerequisites;
     }
 

@@ -3,11 +3,10 @@ package view;
 import interface_adapter.view_course_details.ViewCourseDetailsRequirementBlock;
 import interface_adapter.view_course_details.ViewCourseDetailsState;
 import interface_adapter.view_course_details.ViewCourseDetailsViewModel;
-
-import javax.swing.*;
 import java.awt.*;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import javax.swing.*;
 
 /**
  * The course details panel for Use Case 3: heading, facts, sessions, description, and the prerequisites,
@@ -135,7 +134,9 @@ public final class CourseDetailsPanel extends JPanel implements PropertyChangeLi
         return area;
     }
 
-    /** A panel that matches the scroll pane's width, so wrapped text wraps instead of scrolling sideways. */
+    /**
+     * A panel that matches the scroll pane's width, so wrapped text wraps instead of scrolling sideways.
+     */
     private static final class WidthTrackingPanel extends JPanel implements Scrollable {
         @Override
         public Dimension getPreferredScrollableViewportSize() {

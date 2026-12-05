@@ -95,8 +95,6 @@ public final class AppBuilder {
         SearchCoursesPresenter presenter = new SearchCoursesPresenter(viewModel);
         SearchCoursesInteractor interactor = new SearchCoursesInteractor(catalog, presenter);
         SearchCoursesController controller = new SearchCoursesController(interactor);
-        SearchPanel panel = new SearchPanel(viewModel, controller);
-        searchPanel = panel;
         searchPanel = new SearchPanel(viewModel, controller);
 
         syncCatalogViewModel.addPropertyChangeListener(e -> {
