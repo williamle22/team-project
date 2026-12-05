@@ -30,10 +30,11 @@ import interface_adapter.view_course_evals.ViewCourseEvalsController;
 import interface_adapter.view_course_evals.ViewCourseEvalsPresenter;
 import interface_adapter.view_course_evals.ViewCourseEvalsViewModel;
 import use_case.view_course_details.ViewCourseDetailsInteractor;
-import java.awt.BorderLayout;
+
+import java.awt.*;
 import java.time.Clock;
-import javax.swing.JFrame;
-import javax.swing.JPanel;
+import javax.swing.*;
+
 import use_case.CurrentAcademicYear;
 import use_case.PlanReader;
 import use_case.SnapshotFactory;
