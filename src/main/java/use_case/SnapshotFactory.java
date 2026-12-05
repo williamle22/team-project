@@ -93,8 +93,8 @@ public final class SnapshotFactory {
      * with a passing final grade.
      */
     public AcademicSnapshot completedOnly(Plan plan) {
-        List<PlannedCourse> passed = plan.getCourses().stream().filter(SnapshotFactory::passed)
-                .collect(Collectors.toList());
+        List<PlannedCourse> passed =
+                plan.getCourses().stream().filter(SnapshotFactory::passed).collect(Collectors.toList());
 
         return builder(plan, taken(plan, passed), passed, gpa.cgpa(plan)).build();
     }
@@ -138,12 +138,12 @@ public final class SnapshotFactory {
         }
     }
 
-    private static AcademicSnapshot.Builder builder(Plan plan, Map<String, CourseRecord> taken,
-                                                    List<PlannedCourse> completed, OptionalDouble cgpa) {
+    private static AcademicSnapshot.Builder builder(
+            Plan plan, Map<String, CourseRecord> taken, List<PlannedCourse> completed, OptionalDouble cgpa) {
         AcademicSnapshot.Builder b = AcademicSnapshot.builder()
-                .taken(taken.values())
-                .profileFact("min_year_of_study", yearOfStudy(credits(plan, completed)))
-                .profileFact("has_transfer_credits", !plan.getTransferCredits().isEmpty());
+                                             .taken(taken.values())
+                                             .profileFact("min_year_of_study", yearOfStudy(credits(plan, completed)))
+                                             .profileFact("has_transfer_credits", !plan.getTransferCredits().isEmpty());
 
         cgpa.ifPresent(b::cgpa);
 

@@ -3,12 +3,11 @@ package use_case.update_program_status;
 import entity.catalog.Program;
 import entity.plan.Plan;
 import entity.plan.ProgramStatus;
+import java.util.Objects;
+import java.util.Optional;
 import use_case.CatalogReader;
 import use_case.PlanRepository;
 import use_case.ProgramRow;
-
-import java.util.Objects;
-import java.util.Optional;
 
 /** Changes an existing program selection's status and returns the refreshed program rows. */
 public final class UpdateProgramStatusInteractor implements UpdateProgramStatusInputBoundary {
@@ -16,8 +15,9 @@ public final class UpdateProgramStatusInteractor implements UpdateProgramStatusI
     private final CatalogReader catalog;
     private final UpdateProgramStatusOutputBoundary presenter;
 
-    public UpdateProgramStatusInteractor(PlanRepository plans, CatalogReader catalog,
-                                         UpdateProgramStatusOutputBoundary presenter) {
+    /** Creates a update program status interactor. */
+    public UpdateProgramStatusInteractor(
+            PlanRepository plans, CatalogReader catalog, UpdateProgramStatusOutputBoundary presenter) {
         this.plans = Objects.requireNonNull(plans, "plans");
         this.catalog = Objects.requireNonNull(catalog, "catalog");
         this.presenter = Objects.requireNonNull(presenter, "presenter");
@@ -45,9 +45,8 @@ public final class UpdateProgramStatusInteractor implements UpdateProgramStatusI
             return;
         }
         plans.save(plan);
-        String name = catalog.findProgram(input.getProgramCode()).map(Program::getTitle)
-                .orElse(input.getProgramCode());
-        presenter.prepareSuccessView(new UpdateProgramStatusOutputData(ProgramRow.fromPlan(plan, catalog),
-                "Updated " + name + " to " + status.name().toLowerCase() + "."));
+        String name = catalog.findProgram(input.getProgramCode()).map(Program::getTitle).orElse(input.getProgramCode());
+        presenter.prepareSuccessView(new UpdateProgramStatusOutputData(
+                ProgramRow.fromPlan(plan, catalog), "Updated " + name + " to " + status.name().toLowerCase() + "."));
     }
 }

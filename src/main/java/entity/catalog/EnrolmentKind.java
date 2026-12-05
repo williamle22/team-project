@@ -5,7 +5,10 @@ package entity.catalog;
  * {@link #fromString(String)}.
  */
 public enum EnrolmentKind {
-    OPEN("open"), LIMITED("limited"), FOCUS("focus"), SUSPENDED("suspended");
+    OPEN("open"),
+    LIMITED("limited"),
+    FOCUS("focus"),
+    SUSPENDED("suspended");
 
     private final String value;
 

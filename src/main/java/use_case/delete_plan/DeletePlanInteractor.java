@@ -10,6 +10,7 @@ public final class DeletePlanInteractor implements DeletePlanInputBoundary {
     private final PlanRepository plans;
     private final DeletePlanOutputBoundary presenter;
 
+    /** Creates a delete plan interactor. */
     public DeletePlanInteractor(PlanRepository plans, DeletePlanOutputBoundary presenter) {
         this.plans = Objects.requireNonNull(plans, "plans");
         this.presenter = Objects.requireNonNull(presenter, "presenter");

@@ -9,6 +9,7 @@ public final class CreatePlanInteractor implements CreatePlanInputBoundary {
     private final PlanRepository plans;
     private final CreatePlanOutputBoundary presenter;
 
+    /** Creates a create plan interactor. */
     public CreatePlanInteractor(PlanRepository plans, CreatePlanOutputBoundary presenter) {
         this.plans = Objects.requireNonNull(plans, "plans");
         this.presenter = Objects.requireNonNull(presenter, "presenter");

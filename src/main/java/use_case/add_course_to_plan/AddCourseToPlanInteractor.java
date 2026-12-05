@@ -3,17 +3,16 @@ package use_case.add_course_to_plan;
 import entity.catalog.Course;
 import entity.catalog.Section;
 import entity.plan.Plan;
+import entity.plan.PlannedCourse;
 import entity.term.AcademicTerm;
 import entity.term.Placement;
 import entity.term.Season;
-import use_case.CatalogReader;
-import use_case.PlanRepository;
-import use_case.TermRow;
-
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
-import entity.plan.PlannedCourse;
+import use_case.CatalogReader;
+import use_case.PlanRepository;
+import use_case.TermRow;
 
 /** Coordinates adding a course to a plan and saving the updated plan. */
 public final class AddCourseToPlanInteractor implements AddCourseToPlanInputBoundary {
@@ -21,8 +20,9 @@ public final class AddCourseToPlanInteractor implements AddCourseToPlanInputBoun
     private final CatalogReader catalog;
     private final AddCourseToPlanOutputBoundary presenter;
 
-    public AddCourseToPlanInteractor(PlanRepository plans, CatalogReader catalog,
-                                     AddCourseToPlanOutputBoundary presenter) {
+    /** Creates a add course to plan interactor. */
+    public AddCourseToPlanInteractor(
+            PlanRepository plans, CatalogReader catalog, AddCourseToPlanOutputBoundary presenter) {
         this.plans = Objects.requireNonNull(plans, "plans");
         this.catalog = Objects.requireNonNull(catalog, "catalog");
         this.presenter = Objects.requireNonNull(presenter, "presenter");
@@ -53,8 +53,11 @@ public final class AddCourseToPlanInteractor implements AddCourseToPlanInputBoun
             if (input.getSourceTerm() == null) {
                 plan.addCourse(catalogCourse.get().getCode(), placement);
             } else {
-                Optional<PlannedCourse> existing = plan.coursesIn(input.getSourceTerm()).stream()
-                        .filter(course -> course.getCode().equalsIgnoreCase(courseCode)).findFirst();
+                Optional<PlannedCourse> existing =
+                        plan.coursesIn(input.getSourceTerm())
+                                .stream()
+                                .filter(course -> course.getCode().equalsIgnoreCase(courseCode))
+                                .findFirst();
                 if (existing.isEmpty()) {
                     presenter.prepareFailView(courseCode + " is no longer in " + input.getSourceTerm() + ".");
                     return;
@@ -68,7 +71,8 @@ public final class AddCourseToPlanInteractor implements AddCourseToPlanInputBoun
 
         plans.save(plan);
         presenter.prepareSuccessView(new AddCourseToPlanOutputData(TermRow.fromPlan(plan),
-                (input.getSourceTerm() == null ? "Added " : "Moved ") + catalogCourse.get().getCode() + " to " + targetTerm + "."));
+                (input.getSourceTerm() == null ? "Added " : "Moved ") + catalogCourse.get().getCode() + " to "
+                        + targetTerm + "."));
     }
 
     private static Placement placementFor(Course course, AcademicTerm targetTerm) {

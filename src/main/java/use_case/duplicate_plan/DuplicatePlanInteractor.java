@@ -1,14 +1,15 @@
 package use_case.duplicate_plan;
 
+import entity.plan.Plan;
 import java.util.Objects;
 import use_case.PlanRepository;
-import entity.plan.Plan;
 
 /** Copies a saved plan with a new id and user-supplied name. */
 public final class DuplicatePlanInteractor implements DuplicatePlanInputBoundary {
     private final PlanRepository plans;
     private final DuplicatePlanOutputBoundary presenter;
 
+    /** Creates a duplicate plan interactor. */
     public DuplicatePlanInteractor(PlanRepository plans, DuplicatePlanOutputBoundary presenter) {
         this.plans = Objects.requireNonNull(plans, "plans");
         this.presenter = Objects.requireNonNull(presenter, "presenter");

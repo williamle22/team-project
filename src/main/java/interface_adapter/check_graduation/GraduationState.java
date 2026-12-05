@@ -100,15 +100,10 @@ public final class GraduationState {
             return false;
         }
         GraduationState that = (GraduationState) o;
-        return projected == that.projected
-                && Objects.equals(planId, that.planId)
-                && Objects.equals(status, that.status)
-                && Objects.equals(summary, that.summary)
-                && Objects.equals(degree, that.degree)
-                && Objects.equals(combination, that.combination)
-                && Objects.equals(notes, that.notes)
-                && Objects.equals(programs, that.programs)
-                && Objects.equals(error, that.error);
+        return projected == that.projected && Objects.equals(planId, that.planId) && Objects.equals(status, that.status)
+                && Objects.equals(summary, that.summary) && Objects.equals(degree, that.degree)
+                && Objects.equals(combination, that.combination) && Objects.equals(notes, that.notes)
+                && Objects.equals(programs, that.programs) && Objects.equals(error, that.error);
     }
 
     @Override
@@ -118,8 +113,7 @@ public final class GraduationState {
 
     @Override
     public String toString() {
-        return "GraduationState{" + planId + (projected ? ", whole plan" : ", completed only") + ", " + status
-                + ", \"" + summary + "\", " + programs.size() + " programs, notes=" + notes + ", error=" + error
-                + "}";
+        return "GraduationState{" + planId + (projected ? ", whole plan" : ", completed only") + ", " + status + ", \""
+                + summary + "\", " + programs.size() + " programs, notes=" + notes + ", error=" + error + "}";
     }
 }

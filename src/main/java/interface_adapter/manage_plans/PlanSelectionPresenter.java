@@ -13,17 +13,19 @@ import use_case.select_plan.SelectPlanOutputBoundary;
 
 /** Converts plan use case results into selector state. */
 public final class PlanSelectionPresenter implements CreatePlanOutputBoundary, ListPlansOutputBoundary,
-        SelectPlanOutputBoundary, DuplicatePlanOutputBoundary, RenamePlanOutputBoundary, DeletePlanOutputBoundary {
+                                                     SelectPlanOutputBoundary, DuplicatePlanOutputBoundary,
+                                                     RenamePlanOutputBoundary, DeletePlanOutputBoundary {
     private final PlanSelectionViewModel viewModel;
 
+    /** Creates a plan selection presenter. */
     public PlanSelectionPresenter(PlanSelectionViewModel viewModel) {
         this.viewModel = viewModel;
     }
 
     @Override
     public void present(List<PlanSummary> plans, UUID selectedPlanId) {
-        List<PlanOption> options = plans.stream()
-                .map(plan -> new PlanOption(plan.getId(), plan.getName())).collect(Collectors.toList());
+        List<PlanOption> options =
+                plans.stream().map(plan -> new PlanOption(plan.getId(), plan.getName())).collect(Collectors.toList());
         update(new PlanSelectionState(options, selectedPlanId, ""));
     }
 

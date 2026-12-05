@@ -9,6 +9,7 @@ public final class RenamePlanInteractor implements RenamePlanInputBoundary {
     private final PlanRepository plans;
     private final RenamePlanOutputBoundary presenter;
 
+    /** Creates a rename plan interactor. */
     public RenamePlanInteractor(PlanRepository plans, RenamePlanOutputBoundary presenter) {
         this.plans = Objects.requireNonNull(plans, "plans");
         this.presenter = Objects.requireNonNull(presenter, "presenter");

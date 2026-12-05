@@ -3,11 +3,10 @@ package use_case.add_program_to_plan;
 import entity.catalog.Program;
 import entity.plan.Plan;
 import entity.plan.ProgramStatus;
-import use_case.CatalogReader;
-import use_case.PlanRepository;
-
 import java.util.Objects;
 import java.util.Optional;
+import use_case.CatalogReader;
+import use_case.PlanRepository;
 
 /** Adds an intended program to a plan and returns the updated program rows. */
 public final class AddProgramToPlanInteractor implements AddProgramToPlanInputBoundary {
@@ -15,8 +14,9 @@ public final class AddProgramToPlanInteractor implements AddProgramToPlanInputBo
     private final CatalogReader catalog;
     private final AddProgramToPlanOutputBoundary presenter;
 
-    public AddProgramToPlanInteractor(PlanRepository plans, CatalogReader catalog,
-                                     AddProgramToPlanOutputBoundary presenter) {
+    /** Creates a add program to plan interactor. */
+    public AddProgramToPlanInteractor(
+            PlanRepository plans, CatalogReader catalog, AddProgramToPlanOutputBoundary presenter) {
         this.plans = Objects.requireNonNull(plans, "plans");
         this.catalog = Objects.requireNonNull(catalog, "catalog");
         this.presenter = Objects.requireNonNull(presenter, "presenter");
@@ -31,7 +31,8 @@ public final class AddProgramToPlanInteractor implements AddProgramToPlanInputBo
         }
         Optional<Program> selected = catalog.findProgram(input.getProgramCode());
         if (selected.isEmpty()) {
-            presenter.prepareProgramFailView("Program " + input.getProgramCode() + " isn't available in the loaded catalog.");
+            presenter.prepareProgramFailView(
+                    "Program " + input.getProgramCode() + " isn't available in the loaded catalog.");
             return;
         }
 

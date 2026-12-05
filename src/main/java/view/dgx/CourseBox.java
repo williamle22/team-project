@@ -1,21 +1,22 @@
 package view.dgx;
 
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
-import javax.swing.border.LineBorder;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.FlowLayout;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 import java.awt.datatransfer.StringSelection;
 import java.awt.dnd.DragSource;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.util.function.Consumer;
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import javax.swing.border.LineBorder;
 
 /** A compact display tile for one planned course. */
 public final class CourseBox extends JPanel {
+    /** Creates a course box. */
     public CourseBox(String courseCode, String sourceSeason, int sourceYear, TransferHandler dropHandler,
-                     Consumer<Boolean> dragStateChanged) {
+            Consumer<Boolean> dragStateChanged) {
         super(new FlowLayout(FlowLayout.LEFT, 0, 0));
         JLabel label = new JLabel(courseCode);
         label.setForeground(UIManager.getColor("Label.foreground"));
@@ -45,7 +46,9 @@ public final class CourseBox extends JPanel {
                 }
 
                 @Override
-                public int getSourceActions(JComponent component) { return COPY_OR_MOVE; }
+                public int getSourceActions(JComponent component) {
+                    return COPY_OR_MOVE;
+                }
 
                 @Override
                 protected void exportDone(JComponent source, java.awt.datatransfer.Transferable data, int action) {
@@ -61,7 +64,9 @@ public final class CourseBox extends JPanel {
                 }
 
                 @Override
-                public void mouseReleased(MouseEvent event) { dragStateChanged.accept(false); }
+                public void mouseReleased(MouseEvent event) {
+                    dragStateChanged.accept(false);
+                }
             });
             label.addMouseListener(new MouseAdapter() {
                 @Override
@@ -71,9 +76,10 @@ public final class CourseBox extends JPanel {
                 }
 
                 @Override
-                public void mouseReleased(MouseEvent event) { dragStateChanged.accept(false); }
+                public void mouseReleased(MouseEvent event) {
+                    dragStateChanged.accept(false);
+                }
             });
         }
     }
-
 }

@@ -6,6 +6,9 @@ import use_case.PlanSummary;
 
 /** Presents the remaining plans after deletion. */
 public interface DeletePlanOutputBoundary {
+    /** Represents data used by this part of the application. */
     void present(List<PlanSummary> plans, UUID selectedPlanId);
+
+    /** Represents data used by this part of the application. */
     void prepareFailView(String message);
 }

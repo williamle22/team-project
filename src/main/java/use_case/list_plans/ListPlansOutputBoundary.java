@@ -6,6 +6,9 @@ import use_case.PlanSummary;
 
 /** Presents available plans and the plan to select. */
 public interface ListPlansOutputBoundary {
+    /** Represents data used by this part of the application. */
     void present(List<PlanSummary> plans, UUID selectedPlanId);
+
+    /** Represents data used by this part of the application. */
     void prepareFailView(String message);
 }

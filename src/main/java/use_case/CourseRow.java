@@ -6,6 +6,7 @@ import java.util.Objects;
 public final class CourseRow {
     private final String code;
 
+    /** Creates a course row. */
     public CourseRow(String code) {
         this.code = Objects.requireNonNull(code, "code");
     }
@@ -16,8 +17,10 @@ public final class CourseRow {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof CourseRow)) return false;
+        if (this == o)
+            return true;
+        if (!(o instanceof CourseRow))
+            return false;
         CourseRow courseRow = (CourseRow) o;
         return code.equals(courseRow.code);
     }

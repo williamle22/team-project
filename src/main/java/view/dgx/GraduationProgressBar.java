@@ -4,12 +4,11 @@ import interface_adapter.check_graduation.GraduationLineView;
 import interface_adapter.check_graduation.GraduationState;
 import interface_adapter.check_graduation.GraduationViewModel;
 import interface_adapter.check_graduation.ProgramView;
-
-import javax.swing.*;
 import java.awt.*;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.Objects;
+import javax.swing.*;
 
 /** Compact progress bar for a degree or program, backed by the latest graduation evaluation. */
 final class GraduationProgressBar extends JProgressBar implements PropertyChangeListener {
@@ -56,8 +55,11 @@ final class GraduationProgressBar extends JProgressBar implements PropertyChange
             second = state.getCombination();
             title = "Degree";
         } else {
-            ProgramView program = state.getPrograms().stream()
-                    .filter(candidate -> candidate.getCode().equals(programCode)).findFirst().orElse(null);
+            ProgramView program = state.getPrograms()
+                                          .stream()
+                                          .filter(candidate -> candidate.getCode().equals(programCode))
+                                          .findFirst()
+                                          .orElse(null);
             if (program == null) {
                 unavailable("Program progress will appear after graduation is evaluated.");
                 return;
@@ -91,7 +93,8 @@ final class GraduationProgressBar extends JProgressBar implements PropertyChange
     private static void collect(GraduationLineView line, int[] counts) {
         if (line.getChildren().isEmpty()) {
             counts[1]++;
-            if ("met".equals(line.getStatus())) counts[0]++;
+            if ("met".equals(line.getStatus()))
+                counts[0]++;
         } else {
             for (GraduationLineView child : line.getChildren()) collect(child, counts);
         }

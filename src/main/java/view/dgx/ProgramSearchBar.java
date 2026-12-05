@@ -5,12 +5,6 @@ import interface_adapter.search_programs.ProgramResultRow;
 import interface_adapter.search_programs.SearchProgramsController;
 import interface_adapter.search_programs.SearchProgramsState;
 import interface_adapter.search_programs.SearchProgramsViewModel;
-import view.ScrollSettings;
-
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
-import javax.swing.event.DocumentEvent;
-import javax.swing.event.DocumentListener;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -23,6 +17,11 @@ import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.Set;
 import java.util.UUID;
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import view.ScrollSettings;
 
 /** Inline program search with matching programs shown in a dropdown popup. */
 final class ProgramSearchBar extends JPanel implements PropertyChangeListener {
@@ -41,9 +40,8 @@ final class ProgramSearchBar extends JPanel implements PropertyChangeListener {
     private ProgramResultRow selectedProgram;
     private boolean settingSelection;
 
-    ProgramSearchBar(UUID planId, SearchProgramsViewModel viewModel,
-                     SearchProgramsController searchController,
-                     PlanController planController) {
+    ProgramSearchBar(UUID planId, SearchProgramsViewModel viewModel, SearchProgramsController searchController,
+            PlanController planController) {
         super(new BorderLayout());
         this.planId = planId;
         this.searchController = searchController;
@@ -52,13 +50,25 @@ final class ProgramSearchBar extends JPanel implements PropertyChangeListener {
         query.putClientProperty("JTextField.placeholderText", "Search programs");
         query.putClientProperty("JTextField.showClearButton", true);
         query.getDocument().addDocumentListener(new DocumentListener() {
-            @Override public void insertUpdate(DocumentEvent e) { queryChanged(); }
-            @Override public void removeUpdate(DocumentEvent e) { queryChanged(); }
-            @Override public void changedUpdate(DocumentEvent e) { queryChanged(); }
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                queryChanged();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                queryChanged();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                queryChanged();
+            }
         });
         query.getInputMap().put(KeyStroke.getKeyStroke("ENTER"), "search-programs");
         query.getActionMap().put("search-programs", new AbstractAction() {
-            @Override public void actionPerformed(ActionEvent e) {
+            @Override
+            public void actionPerformed(ActionEvent e) {
                 debounce.stop();
                 search();
             }
@@ -98,7 +108,8 @@ final class ProgramSearchBar extends JPanel implements PropertyChangeListener {
 
     private void search() {
         String text = query.getText().trim();
-        if (!text.isEmpty()) searchController.execute(text, Set.of());
+        if (!text.isEmpty())
+            searchController.execute(text, Set.of());
     }
 
     @Override
@@ -107,7 +118,8 @@ final class ProgramSearchBar extends JPanel implements PropertyChangeListener {
             SwingUtilities.invokeLater(() -> propertyChange(event));
             return;
         }
-        if (query.getText().isBlank()) return;
+        if (query.getText().isBlank())
+            return;
         SearchProgramsState state = (SearchProgramsState) event.getNewValue();
         results.removeAll();
         if (!state.getMessage().isEmpty()) {
@@ -125,8 +137,7 @@ final class ProgramSearchBar extends JPanel implements PropertyChangeListener {
     private JPanel resultRow(ProgramResultRow result) {
         JPanel row = new JPanel(new BorderLayout(8, 0));
         row.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(0xE5E5E5)),
-                new EmptyBorder(6, 6, 6, 6)));
+                BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(0xE5E5E5)), new EmptyBorder(6, 6, 6, 6)));
         JPanel details = new JPanel(new BorderLayout(0, 2));
         details.setOpaque(false);
         JLabel name = new JLabel(result.getTitle());
@@ -164,7 +175,8 @@ final class ProgramSearchBar extends JPanel implements PropertyChangeListener {
     }
 
     private void addSelectedProgram() {
-        if (selectedProgram == null) return;
+        if (selectedProgram == null)
+            return;
         planController.addProgram(planId, selectedProgram.getCode());
         selectedProgram = null;
         addSelected.setEnabled(false);
@@ -174,7 +186,8 @@ final class ProgramSearchBar extends JPanel implements PropertyChangeListener {
     }
 
     private void showResultsPopup() {
-        if (!query.isShowing()) return;
+        if (!query.isShowing())
+            return;
         int contentHeight = Math.min(POPUP_HEIGHT, Math.max(42, results.getPreferredSize().height + 8));
         resultsPopup.setPopupSize(Math.max(POPUP_WIDTH, query.getWidth()), contentHeight);
         resultsPopup.show(query, 0, query.getHeight());

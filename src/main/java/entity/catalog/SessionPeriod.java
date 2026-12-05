@@ -5,7 +5,8 @@ package entity.catalog;
  * {@link #fromString(String)}.
  */
 public enum SessionPeriod {
-    FALL_WINTER("fall_winter"), SUMMER("summer");
+    FALL_WINTER("fall_winter"),
+    SUMMER("summer");
 
     private final String value;
 
@@ -31,4 +32,3 @@ public enum SessionPeriod {
         throw new IllegalArgumentException("unknown session period: " + value);
     }
 }
-

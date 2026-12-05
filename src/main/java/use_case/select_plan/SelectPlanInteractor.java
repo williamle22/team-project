@@ -8,6 +8,7 @@ public final class SelectPlanInteractor implements SelectPlanInputBoundary {
     private final PlanRepository plans;
     private final SelectPlanOutputBoundary presenter;
 
+    /** Creates a select plan interactor. */
     public SelectPlanInteractor(PlanRepository plans, SelectPlanOutputBoundary presenter) {
         this.plans = Objects.requireNonNull(plans, "plans");
         this.presenter = Objects.requireNonNull(presenter, "presenter");

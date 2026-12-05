@@ -2,16 +2,15 @@ package view.dgx;
 
 import interface_adapter.dgx.PlanController;
 import interface_adapter.dgx.PlannerTerm;
-import view.ScrollSettings;
-
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
 import java.awt.*;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.UnsupportedFlavorException;
 import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import view.ScrollSettings;
 
 /** Term heading, fixed-height scroll list, and course-removal drop target. */
 final class TermSectionPanel extends JPanel {
@@ -110,15 +109,18 @@ final class TermSectionPanel extends JPanel {
             @Override
             public boolean canImport(TransferSupport support) {
                 String[] move = movePayload(support);
-                if (move == null) return false;
-                if (support.isDrop()) support.setDropAction(MOVE);
+                if (move == null)
+                    return false;
+                if (support.isDrop())
+                    support.setDropAction(MOVE);
                 return true;
             }
 
             @Override
             public boolean importData(TransferSupport support) {
                 String[] move = movePayload(support);
-                if (move == null) return false;
+                if (move == null)
+                    return false;
                 try {
                     planController.removeCourse(planId, move[3], move[2], Integer.parseInt(move[1]));
                     return true;
@@ -128,12 +130,14 @@ final class TermSectionPanel extends JPanel {
             }
 
             private String[] movePayload(TransferSupport support) {
-                if (!support.isDataFlavorSupported(DataFlavor.stringFlavor)) return null;
+                if (!support.isDataFlavorSupported(DataFlavor.stringFlavor))
+                    return null;
                 try {
-                    String payload = ((String) support.getTransferable()
-                            .getTransferData(DataFlavor.stringFlavor)).trim();
+                    String payload =
+                            ((String) support.getTransferable().getTransferData(DataFlavor.stringFlavor)).trim();
                     String[] parts = payload.split("\\|", 4);
-                    if (parts.length != 4 || !parts[0].equals("MOVE") || parts[3].isBlank()) return null;
+                    if (parts.length != 4 || !parts[0].equals("MOVE") || parts[3].isBlank())
+                        return null;
                     Integer.parseInt(parts[1]);
                     return parts;
                 } catch (UnsupportedFlavorException | IOException | IllegalArgumentException e) {
@@ -147,8 +151,7 @@ final class TermSectionPanel extends JPanel {
         JPanel header = new JPanel(new BorderLayout(8, 0));
         header.setOpaque(false);
         header.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(0xE5E5E5)),
-                new EmptyBorder(4, 8, 5, 8)));
+                BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(0xE5E5E5)), new EmptyBorder(4, 8, 5, 8)));
         JLabel semester = new JLabel("SEMESTER");
         JLabel courses = new JLabel("COURSES", SwingConstants.CENTER);
         Color heading = UIManager.getColor("Label.disabledForeground");

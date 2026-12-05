@@ -2,12 +2,11 @@ package use_case.remove_program_from_plan;
 
 import entity.catalog.Program;
 import entity.plan.Plan;
+import java.util.Objects;
+import java.util.Optional;
 import use_case.CatalogReader;
 import use_case.PlanRepository;
 import use_case.ProgramRow;
-
-import java.util.Objects;
-import java.util.Optional;
 
 /** Removes a selected program from a plan and returns the remaining program rows. */
 public final class RemoveProgramFromPlanInteractor implements RemoveProgramFromPlanInputBoundary {
@@ -15,8 +14,9 @@ public final class RemoveProgramFromPlanInteractor implements RemoveProgramFromP
     private final CatalogReader catalog;
     private final RemoveProgramFromPlanOutputBoundary presenter;
 
-    public RemoveProgramFromPlanInteractor(PlanRepository plans, CatalogReader catalog,
-                                          RemoveProgramFromPlanOutputBoundary presenter) {
+    /** Creates a remove program from plan interactor. */
+    public RemoveProgramFromPlanInteractor(
+            PlanRepository plans, CatalogReader catalog, RemoveProgramFromPlanOutputBoundary presenter) {
         this.plans = Objects.requireNonNull(plans, "plans");
         this.catalog = Objects.requireNonNull(catalog, "catalog");
         this.presenter = Objects.requireNonNull(presenter, "presenter");
@@ -39,7 +39,7 @@ public final class RemoveProgramFromPlanInteractor implements RemoveProgramFromP
         }
         plans.save(plan);
         String name = program.map(Program::getTitle).orElse(input.getProgramCode());
-        presenter.prepareSuccessView(new RemoveProgramFromPlanOutputData(ProgramRow.fromPlan(plan, catalog),
-                "Removed " + name + " from the plan."));
+        presenter.prepareSuccessView(new RemoveProgramFromPlanOutputData(
+                ProgramRow.fromPlan(plan, catalog), "Removed " + name + " from the plan."));
     }
 }

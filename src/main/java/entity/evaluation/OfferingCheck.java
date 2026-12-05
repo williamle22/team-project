@@ -24,7 +24,7 @@ public final class OfferingCheck {
             return OfferingStatus.NOT_OFFERED;
         }
 
-        return sessions.get().offers(placement.getPeriod(), placement.getSection())
-                ? OfferingStatus.OFFERED : OfferingStatus.NOT_OFFERED;
+        return sessions.get().offers(placement.getPeriod(), placement.getSection()) ? OfferingStatus.OFFERED
+                                                                                    : OfferingStatus.NOT_OFFERED;
     }
 }

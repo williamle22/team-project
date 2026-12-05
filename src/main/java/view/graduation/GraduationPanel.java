@@ -44,6 +44,7 @@ public final class GraduationPanel extends JPanel implements PropertyChangeListe
         this(viewModel, controller, () -> {});
     }
 
+    /** Creates a graduation panel. */
     public GraduationPanel(GraduationViewModel viewModel, CheckGraduationController controller, Runnable back) {
         super(new BorderLayout(0, 8));
         this.controller = controller;
@@ -179,16 +180,20 @@ public final class GraduationPanel extends JPanel implements PropertyChangeListe
 
     static String html(GraduationLineView line, Color grey) {
         String colour = String.format("#%06x", grey.getRGB() & 0xFFFFFF);
-        StringBuilder sb = new StringBuilder("<html><b>").append(escape(line.getLabel())).append("</b> ")
-                .append(escape(line.getText()));
+        StringBuilder sb = new StringBuilder("<html><b>")
+                                   .append(escape(line.getLabel()))
+                                   .append("</b> ")
+                                   .append(escape(line.getText()));
 
         if (!line.getReason().isEmpty()) {
-            sb.append(" <font color='").append(colour).append("'>").append(escape(line.getReason()))
-                    .append("</font>");
+            sb.append(" <font color='").append(colour).append("'>").append(escape(line.getReason())).append("</font>");
         }
 
         if (!line.getClaimed().isEmpty()) {
-            sb.append(" <font color='").append(colour).append("'>(").append(escape(line.getClaimed()))
+            sb.append(" <font color='")
+                    .append(colour)
+                    .append("'>(")
+                    .append(escape(line.getClaimed()))
                     .append(")</font>");
         }
 
@@ -206,8 +211,8 @@ public final class GraduationPanel extends JPanel implements PropertyChangeListe
 
     private static final class LineRenderer extends DefaultTreeCellRenderer {
         @Override
-        public Component getTreeCellRendererComponent(JTree tree, Object value, boolean selected, boolean expanded,
-                                                      boolean leaf, int row, boolean hasFocus) {
+        public Component getTreeCellRendererComponent(
+                JTree tree, Object value, boolean selected, boolean expanded, boolean leaf, int row, boolean hasFocus) {
             super.getTreeCellRendererComponent(tree, value, selected, expanded, leaf, row, hasFocus);
 
             Object item = ((DefaultMutableTreeNode) value).getUserObject();

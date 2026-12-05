@@ -3,7 +3,6 @@ package interface_adapter.manage_plans;
 import entity.degree.DegreeType;
 import java.util.Objects;
 import java.util.UUID;
-
 import use_case.create_plan.CreatePlanInputBoundary;
 import use_case.create_plan.CreatePlanInputData;
 import use_case.delete_plan.DeletePlanInputBoundary;
@@ -25,11 +24,10 @@ public final class PlanSelectionController {
     private final RenamePlanInputBoundary renamePlan;
     private final DeletePlanInputBoundary deletePlan;
 
+    /** Creates a plan selection controller. */
     public PlanSelectionController(ListPlansInputBoundary listPlans, CreatePlanInputBoundary createPlan,
-                                   SelectPlanInputBoundary selectPlan,
-                                   DuplicatePlanInputBoundary duplicatePlan,
-                                   RenamePlanInputBoundary renamePlan,
-                                   DeletePlanInputBoundary deletePlan) {
+            SelectPlanInputBoundary selectPlan, DuplicatePlanInputBoundary duplicatePlan,
+            RenamePlanInputBoundary renamePlan, DeletePlanInputBoundary deletePlan) {
         this.listPlans = Objects.requireNonNull(listPlans, "listPlans");
         this.createPlan = Objects.requireNonNull(createPlan, "createPlan");
         this.selectPlan = Objects.requireNonNull(selectPlan, "selectPlan");
@@ -38,16 +36,33 @@ public final class PlanSelectionController {
         this.deletePlan = Objects.requireNonNull(deletePlan, "deletePlan");
     }
 
-    public void load() { listPlans.execute(); }
+    /** Loads the available plans. */
+    public void load() {
+        listPlans.execute();
+    }
+
+    /** Creates a plan with the supplied settings. */
     public void create(String name, DegreeType degree) {
         createPlan.execute(new CreatePlanInputData(name, degree));
     }
-    public void select(UUID planId) { selectPlan.execute(new SelectPlanInputData(planId)); }
+
+    /** Selects the requested plan. */
+    public void select(UUID planId) {
+        selectPlan.execute(new SelectPlanInputData(planId));
+    }
+
+    /** Duplicates the source plan. */
     public void duplicate(UUID sourcePlanId, String name) {
         duplicatePlan.execute(new DuplicatePlanInputData(sourcePlanId, name));
     }
+
+    /** Renames the selected plan. */
     public void rename(UUID planId, String name) {
         renamePlan.execute(new RenamePlanInputData(planId, name));
     }
-    public void delete(UUID planId) { deletePlan.execute(new DeletePlanInputData(planId)); }
+
+    /** Deletes the selected plan. */
+    public void delete(UUID planId) {
+        deletePlan.execute(new DeletePlanInputData(planId));
+    }
 }

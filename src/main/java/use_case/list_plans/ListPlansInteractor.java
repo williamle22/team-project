@@ -9,6 +9,7 @@ public final class ListPlansInteractor implements ListPlansInputBoundary {
     private final PlanRepository plans;
     private final ListPlansOutputBoundary presenter;
 
+    /** Creates a list plans interactor. */
     public ListPlansInteractor(PlanRepository plans, ListPlansOutputBoundary presenter) {
         this.plans = Objects.requireNonNull(plans, "plans");
         this.presenter = Objects.requireNonNull(presenter, "presenter");

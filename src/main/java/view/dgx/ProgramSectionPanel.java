@@ -1,20 +1,19 @@
 package view.dgx;
 
+import entity.plan.ProgramStatus;
+import interface_adapter.check_graduation.GraduationViewModel;
 import interface_adapter.dgx.AcademicPlannerState;
 import interface_adapter.dgx.AcademicPlannerViewModel;
 import interface_adapter.dgx.PlanController;
 import interface_adapter.dgx.PlannerProgram;
-import interface_adapter.check_graduation.GraduationViewModel;
 import interface_adapter.search_programs.SearchProgramsController;
 import interface_adapter.search_programs.SearchProgramsViewModel;
-import entity.plan.ProgramStatus;
-
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
 import java.awt.*;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.UUID;
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
 
 /** Displays selected programs by name and provides program search. */
 final class ProgramSectionPanel extends JPanel implements PropertyChangeListener {
@@ -24,11 +23,9 @@ final class ProgramSectionPanel extends JPanel implements PropertyChangeListener
     private final JPanel cards = new JPanel();
     private final JLabel message = new JLabel(" ");
 
-    ProgramSectionPanel(UUID planId, AcademicPlannerViewModel programViewModel,
-                        SearchProgramsViewModel searchViewModel,
-                        SearchProgramsController searchController,
-                        PlanController planController,
-                        GraduationViewModel graduationViewModel) {
+    ProgramSectionPanel(UUID planId, AcademicPlannerViewModel programViewModel, SearchProgramsViewModel searchViewModel,
+            SearchProgramsController searchController, PlanController planController,
+            GraduationViewModel graduationViewModel) {
         super(new BorderLayout(0, 4));
         this.planId = planId;
         this.planController = planController;
@@ -42,8 +39,7 @@ final class ProgramSectionPanel extends JPanel implements PropertyChangeListener
         title.setFont(title.getFont().deriveFont(Font.BOLD, 16f));
         heading.add(title);
         heading.add(Box.createHorizontalStrut(8));
-        ProgramSearchBar searchBar = new ProgramSearchBar(planId, searchViewModel,
-                searchController, planController);
+        ProgramSearchBar searchBar = new ProgramSearchBar(planId, searchViewModel, searchController, planController);
         searchBar.setPreferredSize(new Dimension(280, 28));
         heading.add(searchBar);
         add(heading, BorderLayout.NORTH);
@@ -83,8 +79,7 @@ final class ProgramSectionPanel extends JPanel implements PropertyChangeListener
             name.setFont(name.getFont().deriveFont(Font.PLAIN, 14f));
             addCell(name, 1, row, 1, true, new Insets(0, 0, 0, 8));
 
-            GraduationProgressBar progress = GraduationProgressBar.forProgram(graduationViewModel,
-                    program.getCode());
+            GraduationProgressBar progress = GraduationProgressBar.forProgram(graduationViewModel, program.getCode());
             addCell(progress, 2, row, 0, true, new Insets(0, 0, 0, 8));
 
             JComboBox<ProgramStatus> status = new JComboBox<>(ProgramStatus.values());
@@ -92,11 +87,12 @@ final class ProgramSectionPanel extends JPanel implements PropertyChangeListener
             status.setPreferredSize(new Dimension(120, 26));
             status.setRenderer(new DefaultListCellRenderer() {
                 @Override
-                public java.awt.Component getListCellRendererComponent(JList<?> list, Object value, int index,
-                        boolean isSelected, boolean cellHasFocus) {
-                    JLabel label = (JLabel) super.getListCellRendererComponent(
-                            list, value, index, isSelected, cellHasFocus);
-                    if (value instanceof ProgramStatus) label.setText(statusLabel((ProgramStatus) value));
+                public java.awt.Component getListCellRendererComponent(
+                        JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
+                    JLabel label =
+                            (JLabel) super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+                    if (value instanceof ProgramStatus)
+                        label.setText(statusLabel((ProgramStatus) value));
                     return label;
                 }
             });
@@ -147,14 +143,13 @@ final class ProgramSectionPanel extends JPanel implements PropertyChangeListener
         addCell(spacer, 4, 0, 0, false, new Insets(2, 4, 3, 0));
     }
 
-    private void addCell(java.awt.Component component, int column, int row, double weightx,
-                         boolean separator, Insets insets) {
+    private void addCell(
+            java.awt.Component component, int column, int row, double weightx, boolean separator, Insets insets) {
         JPanel cell = new JPanel(new BorderLayout());
         cell.setOpaque(false);
         if (separator) {
             cell.setBorder(BorderFactory.createCompoundBorder(
-                    BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(0xE5E5E5)),
-                    new EmptyBorder(4, 0, 4, 0)));
+                    BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(0xE5E5E5)), new EmptyBorder(4, 0, 4, 0)));
         }
         cell.add(component, BorderLayout.CENTER);
         GridBagConstraints constraints = new GridBagConstraints();

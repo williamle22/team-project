@@ -14,9 +14,9 @@ import java.beans.PropertyChangeListener;
 import java.util.UUID;
 import java.util.function.Consumer;
 import javax.swing.BorderFactory;
-import javax.swing.JComboBox;
 import javax.swing.DefaultListCellRenderer;
 import javax.swing.JButton;
+import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JOptionPane;
@@ -37,6 +37,7 @@ public final class PlannerWorkspacePanel extends JPanel implements PropertyChang
     private Consumer<UUID> planSelected = ignored -> {};
     private boolean updatingChoices;
 
+    /** Creates a planner workspace panel. */
     public PlannerWorkspacePanel(PlanSelectionViewModel viewModel, PlanSelectionController controller) {
         super(new BorderLayout());
         this.viewModel = viewModel;
@@ -63,6 +64,7 @@ public final class PlannerWorkspacePanel extends JPanel implements PropertyChang
         planSelected = action;
     }
 
+    /** Sets the planner workspace component. */
     public void setWorkspace(Component component) {
         content.removeAll();
         content.add(component, BorderLayout.CENTER);
@@ -95,12 +97,12 @@ public final class PlannerWorkspacePanel extends JPanel implements PropertyChang
             planChoices.removeAllItems();
             for (PlanOption option : state.getPlans()) planChoices.addItem(option);
             planChoices.addItem(CREATE_PLAN);
-            if (!state.getPlans().isEmpty()) planChoices.addItem(DUPLICATE_PLAN);
+            if (!state.getPlans().isEmpty())
+                planChoices.addItem(DUPLICATE_PLAN);
             if (state.getSelectedPlanId() != null) {
                 for (int i = 0; i < planChoices.getItemCount(); i++) {
                     Object item = planChoices.getItemAt(i);
-                    if (item instanceof PlanOption
-                            && ((PlanOption) item).getId().equals(state.getSelectedPlanId())) {
+                    if (item instanceof PlanOption && ((PlanOption) item).getId().equals(state.getSelectedPlanId())) {
                         planChoices.setSelectedIndex(i);
                         break;
                     }
@@ -114,7 +116,8 @@ public final class PlannerWorkspacePanel extends JPanel implements PropertyChang
     }
 
     private void selectionChanged() {
-        if (updatingChoices) return;
+        if (updatingChoices)
+            return;
         Object selected = planChoices.getSelectedItem();
         if (CREATE_PLAN.equals(selected)) {
             showCreatePlanDialog();
@@ -130,8 +133,8 @@ public final class PlannerWorkspacePanel extends JPanel implements PropertyChang
         JComboBox<DegreeType> degree = new JComboBox<>(DegreeType.values());
         degree.setRenderer(new DefaultListCellRenderer() {
             @Override
-            public Component getListCellRendererComponent(JList<?> list, Object value, int index,
-                                                          boolean isSelected, boolean cellHasFocus) {
+            public Component getListCellRendererComponent(
+                    JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
                 super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
                 setText(value instanceof DegreeType ? ((DegreeType) value).getTitle() : "");
                 return this;
@@ -142,8 +145,8 @@ public final class PlannerWorkspacePanel extends JPanel implements PropertyChang
         form.add(name);
         form.add(new JLabel("Degree type:"));
         form.add(degree);
-        int result = JOptionPane.showConfirmDialog(this, form, "Create a plan",
-                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        int result = JOptionPane.showConfirmDialog(
+                this, form, "Create a plan", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
         if (result == JOptionPane.OK_OPTION) {
             controller.create(name.getText(), (DegreeType) degree.getSelectedItem());
         } else {
@@ -171,11 +174,12 @@ public final class PlannerWorkspacePanel extends JPanel implements PropertyChang
         form.add(source);
         form.add(new JLabel("New plan name:"));
         form.add(name);
-        int result = JOptionPane.showConfirmDialog(this, form, "Duplicate a plan",
-                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        int result = JOptionPane.showConfirmDialog(
+                this, form, "Duplicate a plan", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
         if (result == JOptionPane.OK_OPTION) {
             PlanOption selected = (PlanOption) source.getSelectedItem();
-            if (selected != null) controller.duplicate(selected.getId(), name.getText());
+            if (selected != null)
+                controller.duplicate(selected.getId(), name.getText());
         } else {
             redraw(state);
         }
@@ -185,28 +189,30 @@ public final class PlannerWorkspacePanel extends JPanel implements PropertyChang
         PlanSelectionState state = viewModel.getState();
         UUID selectedPlanId = state.getSelectedPlanId();
         if (selectedPlanId == null) {
-            JOptionPane.showMessageDialog(this, "Create or select a plan first.", "Edit plan",
-                    JOptionPane.INFORMATION_MESSAGE);
+            JOptionPane.showMessageDialog(
+                    this, "Create or select a plan first.", "Edit plan", JOptionPane.INFORMATION_MESSAGE);
             return;
         }
-        PlanOption selectedPlan = state.getPlans().stream()
-                .filter(plan -> plan.getId().equals(selectedPlanId)).findFirst().orElse(null);
-        if (selectedPlan == null) return;
+        PlanOption selectedPlan =
+                state.getPlans().stream().filter(plan -> plan.getId().equals(selectedPlanId)).findFirst().orElse(null);
+        if (selectedPlan == null)
+            return;
 
         JTextField name = new JTextField(selectedPlan.getName(), 20);
         JPanel form = new JPanel(new GridLayout(1, 2, 8, 8));
         form.add(new JLabel("Plan name:"));
         form.add(name);
         Object[] actions = {"Save name", "Remove plan", "Cancel"};
-        int choice = JOptionPane.showOptionDialog(this, form, "Edit plan",
-                JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE, null, actions, actions[0]);
+        int choice = JOptionPane.showOptionDialog(this, form, "Edit plan", JOptionPane.DEFAULT_OPTION,
+                JOptionPane.PLAIN_MESSAGE, null, actions, actions[0]);
         if (choice == 0) {
             controller.rename(selectedPlanId, name.getText());
         } else if (choice == 1) {
             int confirm = JOptionPane.showConfirmDialog(this,
-                    "Remove \"" + selectedPlan.getName() + "\"? This cannot be undone.",
-                    "Remove plan", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
-            if (confirm == JOptionPane.YES_OPTION) controller.delete(selectedPlanId);
+                    "Remove \"" + selectedPlan.getName() + "\"? This cannot be undone.", "Remove plan",
+                    JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+            if (confirm == JOptionPane.YES_OPTION)
+                controller.delete(selectedPlanId);
         }
     }
 }

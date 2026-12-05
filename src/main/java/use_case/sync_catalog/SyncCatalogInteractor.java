@@ -18,8 +18,8 @@ public final class SyncCatalogInteractor implements SyncCatalogInputBoundary {
     private final SyncCatalogOutputBoundary presenter;
 
     /** Creates the Use Case 1 interactor. */
-    public SyncCatalogInteractor(CatalogSource source, CatalogCache cache,
-                                 LiveCatalog live, SyncCatalogOutputBoundary presenter) {
+    public SyncCatalogInteractor(
+            CatalogSource source, CatalogCache cache, LiveCatalog live, SyncCatalogOutputBoundary presenter) {
         this.source = source;
         this.cache = cache;
         this.live = live;
@@ -113,9 +113,7 @@ public final class SyncCatalogInteractor implements SyncCatalogInputBoundary {
     private void finish(CatalogReader catalog, Outcome outcome) {
         live.replace(catalog);
         CatalogVersion version = catalog.version().orElseThrow();
-        presenter.prepareSuccessView(new SyncCatalogOutputData(
-                outcome, version.getSchoolYear(), version.getLastUpdated(),
-                catalog.allCourses().size(), catalog.allPrograms().size()
-        ));
+        presenter.prepareSuccessView(new SyncCatalogOutputData(outcome, version.getSchoolYear(),
+                version.getLastUpdated(), catalog.allCourses().size(), catalog.allPrograms().size()));
     }
 }

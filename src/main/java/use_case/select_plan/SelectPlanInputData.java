@@ -7,9 +7,12 @@ import java.util.UUID;
 public final class SelectPlanInputData {
     private final UUID planId;
 
+    /** Creates a select plan input data. */
     public SelectPlanInputData(UUID planId) {
         this.planId = Objects.requireNonNull(planId, "planId");
     }
 
-    public UUID getPlanId() { return planId; }
+    public UUID getPlanId() {
+        return planId;
+    }
 }

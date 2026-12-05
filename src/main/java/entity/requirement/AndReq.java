@@ -62,7 +62,7 @@ public final class AndReq extends Requirement {
 
     @Override
     public String toString() {
-        return "AndReq{" + items + (weight == null ? "" : ", weight " + weight)
-                + (isConcurrent() ? ", concurrent" : "") + "}";
+        return "AndReq{" + items + (weight == null ? "" : ", weight " + weight) + (isConcurrent() ? ", concurrent" : "")
+                + "}";
     }
 }

@@ -3,17 +3,17 @@ package use_case.remove_term_from_plan;
 import entity.plan.Plan;
 import entity.term.AcademicTerm;
 import entity.term.Season;
-import use_case.PlanRepository;
-import use_case.TermRow;
-
 import java.util.Objects;
 import java.util.Optional;
+import use_case.PlanRepository;
+import use_case.TermRow;
 
 /** Removes an empty academic term from a plan and saves the result. */
 public final class RemoveTermInteractor implements RemoveTermInputBoundary {
     private final PlanRepository plans;
     private final RemoveTermOutputBoundary presenter;
 
+    /** Creates a remove term interactor. */
     public RemoveTermInteractor(PlanRepository plans, RemoveTermOutputBoundary presenter) {
         this.plans = Objects.requireNonNull(plans, "plans");
         this.presenter = Objects.requireNonNull(presenter, "presenter");
@@ -45,7 +45,7 @@ public final class RemoveTermInteractor implements RemoveTermInputBoundary {
         }
 
         plans.save(plan);
-        presenter.prepareSuccessView(new RemoveTermOutputData(TermRow.fromPlan(plan),
-                "Removed " + term + " from your plan."));
+        presenter.prepareSuccessView(
+                new RemoveTermOutputData(TermRow.fromPlan(plan), "Removed " + term + " from your plan."));
     }
 }
