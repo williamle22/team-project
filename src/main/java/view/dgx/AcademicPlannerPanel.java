@@ -8,7 +8,9 @@ import interface_adapter.dgx.AcademicPlannerViewModel;
 import interface_adapter.dgx.PlanController;
 import interface_adapter.search_programs.SearchProgramsController;
 import interface_adapter.search_programs.SearchProgramsViewModel;
-import java.awt.*;
+import java.awt.BorderLayout;
+import java.awt.Font;
+import java.awt.GridLayout;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.beans.PropertyChangeEvent;
@@ -16,7 +18,15 @@ import java.beans.PropertyChangeListener;
 import java.time.LocalDate;
 import java.time.Year;
 import java.util.UUID;
-import javax.swing.*;
+import javax.swing.BorderFactory;
+import javax.swing.BoxLayout;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JDialog;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
 
 /** Shows the planner heading, terms, and selected programs. */
 public class AcademicPlannerPanel extends JPanel implements PropertyChangeListener {
@@ -42,7 +52,7 @@ public class AcademicPlannerPanel extends JPanel implements PropertyChangeListen
         this.programSection = new ProgramSectionPanel(planId, viewModel, searchProgramsViewModel,
                 searchProgramsController, planController, graduationViewModel);
 
-        JPanel header = new JPanel(new BorderLayout());
+        final JPanel header = new JPanel(new BorderLayout());
         JPanel titleRow = new JPanel(new BorderLayout());
         JLabel title = new JLabel("Academic Planner");
         title.setFont(title.getFont().deriveFont(Font.BOLD, 16f));
@@ -84,7 +94,7 @@ public class AcademicPlannerPanel extends JPanel implements PropertyChangeListen
     }
 
     private void showAddTermDialog() {
-        JComboBox<String> season = new JComboBox<>(new String[] {"Fall", "Winter", "Summer"});
+        final JComboBox<String> season = new JComboBox<>(new String[] {"Fall", "Winter", "Summer"});
         int currentYear = Year.now().getValue();
         Integer[] years = new Integer[13];
         for (int i = 0; i < years.length; i++) {

@@ -2,9 +2,17 @@ package view.dgx;
 
 import entity.degree.DegreeType;
 import interface_adapter.check_graduation.GraduationViewModel;
-import java.awt.*;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Font;
 import java.util.Objects;
-import javax.swing.*;
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
 import javax.swing.border.EmptyBorder;
 
 /** Displays the degree currently attached to a plan. */

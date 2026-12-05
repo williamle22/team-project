@@ -4,11 +4,12 @@ import interface_adapter.check_graduation.GraduationLineView;
 import interface_adapter.check_graduation.GraduationState;
 import interface_adapter.check_graduation.GraduationViewModel;
 import interface_adapter.check_graduation.ProgramView;
-import java.awt.*;
+import java.awt.Dimension;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.Objects;
-import javax.swing.*;
+import javax.swing.JProgressBar;
+import javax.swing.SwingUtilities;
 
 /** Compact progress bar for a degree or program, backed by the latest graduation evaluation. */
 final class GraduationProgressBar extends JProgressBar implements PropertyChangeListener {

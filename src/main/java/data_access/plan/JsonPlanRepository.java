@@ -152,7 +152,7 @@ public final class JsonPlanRepository implements PlanRepository {
     }
 
     private static JSONObject writePlan(Plan plan, Instant lastModified) {
-        JSONObject json = new JSONObject();
+        final JSONObject json = new JSONObject();
         json.put("id", plan.getId().toString());
         json.put("name", plan.getName());
         json.put("degree", plan.getDegree().map(Enum::name).orElse(null));
@@ -186,15 +186,15 @@ public final class JsonPlanRepository implements PlanRepository {
 
     private static JSONObject writeCourse(PlannedCourse course) {
         Placement placement = course.getPlacement();
-        JSONObject json = new JSONObject()
-                                  .put("id", course.getId().toString())
-                                  .put("code", course.getCode())
-                                  .put("crNcr", course.isCrNcr())
-                                  .put("placement",
-                                          new JSONObject()
-                                                  .put("period", placement.getPeriod().name())
-                                                  .put("year", placement.getYear())
-                                                  .put("section", placement.getSection().name()));
+        final JSONObject json = new JSONObject()
+                                        .put("id", course.getId().toString())
+                                        .put("code", course.getCode())
+                                        .put("crNcr", course.isCrNcr())
+                                        .put("placement",
+                                                new JSONObject()
+                                                        .put("period", placement.getPeriod().name())
+                                                        .put("year", placement.getYear())
+                                                        .put("section", placement.getSection().name()));
 
         CourseGrade grade = course.getGrade();
         JSONObject gradeJson = new JSONObject();
@@ -224,9 +224,9 @@ public final class JsonPlanRepository implements PlanRepository {
     }
 
     private static Plan readPlan(JSONObject json) {
-        UUID id = UUID.fromString(json.getString("id"));
-        String name = json.getString("name");
-        DegreeType degree = json.isNull("degree") ? null : DegreeType.valueOf(json.getString("degree"));
+        final UUID id = UUID.fromString(json.getString("id"));
+        final String name = json.getString("name");
+        final DegreeType degree = json.isNull("degree") ? null : DegreeType.valueOf(json.getString("degree"));
 
         List<ProgramSelection> programs = new ArrayList<>();
         JSONArray programArray = json.getJSONArray("programs");
