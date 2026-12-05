@@ -134,9 +134,13 @@ final class ProgramSectionPanel extends JPanel implements PropertyChangeListener
         code.setPreferredSize(new Dimension(125, 18));
         addCell(code, 0, 0, 0, false, new Insets(2, 0, 3, 8));
         addCell(columnLabel("PROGRAM"), 1, 0, 1, false, new Insets(2, 0, 3, 8));
-        addCell(columnLabel("PROGRESS"), 2, 0, 0, false, new Insets(2, 0, 3, 8));
+        JLabel progress = columnLabel("PROGRESS");
+        progress.setPreferredSize(new Dimension(105, 18));
+        progress.setHorizontalAlignment(SwingConstants.CENTER);
+        addCell(progress, 2, 0, 0, false, new Insets(2, 0, 3, 8));
         JLabel status = columnLabel("STATUS");
         status.setPreferredSize(new Dimension(120, 18));
+        status.setHorizontalAlignment(SwingConstants.CENTER);
         addCell(status, 3, 0, 0, false, new Insets(2, 0, 3, 8));
         JLabel spacer = new JLabel();
         spacer.setPreferredSize(new Dimension(28, 18));
