@@ -4,6 +4,7 @@ import data_access.catalog.FileCatalogCache;
 import data_access.catalog.HttpCatalogDownloader;
 import data_access.catalog.LiveCatalogRepository;
 import data_access.catalog.SqliteCatalogLoader;
+import data_access.course_eval.SqliteCourseEvalReader;
 import data_access.plan.InMemoryPlanRepository;
 import entity.evaluation.EligibilityEvaluator;
 import entity.plan.CreditWeights;
@@ -25,11 +26,15 @@ import interface_adapter.sync_catalog.SyncCatalogViewModel;
 import interface_adapter.view_course_details.ViewCourseDetailsController;
 import interface_adapter.view_course_details.ViewCourseDetailsPresenter;
 import interface_adapter.view_course_details.ViewCourseDetailsViewModel;
+import interface_adapter.view_course_evals.ViewCourseEvalsController;
+import interface_adapter.view_course_evals.ViewCourseEvalsPresenter;
+import interface_adapter.view_course_evals.ViewCourseEvalsViewModel;
 import use_case.view_course_details.ViewCourseDetailsInteractor;
-import java.awt.BorderLayout;
+
+import java.awt.*;
 import java.time.Clock;
-import javax.swing.JFrame;
-import javax.swing.JPanel;
+import javax.swing.*;
+
 import use_case.CurrentAcademicYear;
 import use_case.PlanReader;
 import use_case.SnapshotFactory;
@@ -43,6 +48,8 @@ import use_case.check_eligibility.CheckEligibilityInteractor;
 import use_case.search_courses.SearchCoursesInteractor;
 import use_case.sync_catalog.SyncCatalogInputBoundary;
 import use_case.sync_catalog.SyncCatalogInteractor;
+import use_case.TermRow;
+import use_case.view_course_evals.ViewCourseEvalsInteractor;
 import view.CatalogStatusBar;
 import view.SearchPanel;
 import view.dgx.AcademicPlannerPanel;
@@ -50,6 +57,7 @@ import view.dgx.DgxPane;
 import view.SearchPanel;
 import view.CourseDetailsPanel;
 import view.eligibility.EligibilityView;
+import view.CourseEvalsPanel;
 
 /**
  * Builds the main window. Each {@code add} method connects one use case and its view. Pass {@code catalog} to every use
@@ -130,6 +138,24 @@ public final class AppBuilder {
         searchPanel.setOnCourseSelected(code -> courseDetailsController.execute(code));
 
         root.add(courseDetailsPanel, BorderLayout.EAST);
+        return this;
+    }
+
+    /** Connects Use Case 4: the Evaluations button in the details panel opens the evaluations in a dialog. */
+    public AppBuilder addCourseEvals() {
+        ViewCourseEvalsViewModel viewModel = new ViewCourseEvalsViewModel();
+        ViewCourseEvalsController controller = new ViewCourseEvalsController(new ViewCourseEvalsInteractor(
+                new SqliteCourseEvalReader(config.dataDirectory().resolve("dgx.db")),
+                new ViewCourseEvalsPresenter(viewModel)));
+
+        JDialog dialog = new JDialog((Frame) null, "Course evaluations");
+        dialog.add(new CourseEvalsPanel(viewModel));
+        dialog.setSize(800, 600);
+
+        courseDetailsPanel.setOnShowEvaluations(code -> {
+            controller.execute(code);
+            dialog.setVisible(true);
+        });
         return this;
     }
 

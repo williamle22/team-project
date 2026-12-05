@@ -34,6 +34,7 @@ public class ViewCourseDetailsPresenter implements ViewCourseDetailsOutputBounda
                 block("Prerequisites", data.getPrerequisites()),
                 block("Corequisites", data.getCorequisites()),
                 block("Exclusions", data.getExclusions())));
+        state.setCourseCode(data.getCode());
         update(state);
     }
 
