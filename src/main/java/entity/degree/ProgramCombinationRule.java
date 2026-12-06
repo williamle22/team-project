@@ -47,8 +47,8 @@ public final class ProgramCombinationRule {
         for (ProgramType type : programs) {
             counts.merge(type, 1, Integer::sum);
         }
-        return combinations.stream().anyMatch(c -> c.entrySet().stream()
-                .allMatch(e -> counts.getOrDefault(e.getKey(), 0) >= e.getValue()));
+        return combinations.stream().anyMatch(
+                c -> c.entrySet().stream().allMatch(e -> counts.getOrDefault(e.getKey(), 0) >= e.getValue()));
     }
 
     /** Returns user-facing text such as {@code 1 Specialist, or 2 Majors, or 1 Major and 2 Minors}. */

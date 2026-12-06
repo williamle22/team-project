@@ -26,9 +26,8 @@ public final class CompletionRow {
      *
      * @throws IllegalArgumentException if {@code number} is less than 1
      */
-    public CompletionRow(int number, RowKind kind, String label, String section, Integer parent,
-                         List<Integer> overlaps, Requirement req, ProfileReq audience,
-                         boolean transcriptScope, List<String> notes, String raw) {
+    public CompletionRow(int number, RowKind kind, String label, String section, Integer parent, List<Integer> overlaps,
+            Requirement req, ProfileReq audience, boolean transcriptScope, List<String> notes, String raw) {
         if (number < 1) {
             throw new IllegalArgumentException("number must be >= 1, was " + number);
         }
@@ -115,17 +114,11 @@ public final class CompletionRow {
             return false;
         }
         CompletionRow that = (CompletionRow) o;
-        return number == that.number
-                && kind == that.kind
-                && Objects.equals(label, that.label)
-                && Objects.equals(section, that.section)
-                && Objects.equals(parent, that.parent)
-                && overlaps.equals(that.overlaps)
-                && Objects.equals(req, that.req)
-                && Objects.equals(audience, that.audience)
-                && transcriptScope == that.transcriptScope
-                && notes.equals(that.notes)
-                && raw.equals(that.raw);
+        return number == that.number && kind == that.kind && Objects.equals(label, that.label)
+                && Objects.equals(section, that.section) && Objects.equals(parent, that.parent)
+                && overlaps.equals(that.overlaps) && Objects.equals(req, that.req)
+                && Objects.equals(audience, that.audience) && transcriptScope == that.transcriptScope
+                && notes.equals(that.notes) && raw.equals(that.raw);
     }
 
     @Override

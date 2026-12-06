@@ -94,11 +94,8 @@ public final class CourseRecord {
             return false;
         }
         CourseRecord that = (CourseRecord) o;
-        return course.equals(that.course)
-                && Objects.equals(grade, that.grade)
-                && transfer == that.transfer
-                && crNcr == that.crNcr
-                && Double.compare(weight, that.weight) == 0;
+        return course.equals(that.course) && Objects.equals(grade, that.grade) && transfer == that.transfer
+                && crNcr == that.crNcr && Double.compare(weight, that.weight) == 0;
     }
 
     @Override

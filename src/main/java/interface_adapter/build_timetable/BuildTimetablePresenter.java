@@ -47,11 +47,15 @@ public final class BuildTimetablePresenter implements BuildTimetableOutputBounda
 
         data.getCourses().forEach(c -> colours.putIfAbsent(c.getCode(), colours.size()));
 
-        List<TermGrid> terms = data.getTerms().stream()
-                .map(t -> new TermGrid(t.getTermLabel(), t.getMeetings().stream()
-                        .map(b -> gridBlock(b, colours.get(b.getCourseCode())))
-                        .collect(Collectors.toList())))
-                .collect(Collectors.toList());
+        List<TermGrid> terms = data.getTerms()
+                                       .stream()
+                                       .map(t
+                                               -> new TermGrid(t.getTermLabel(),
+                                                       t.getMeetings()
+                                                               .stream()
+                                                               .map(b -> gridBlock(b, colours.get(b.getCourseCode())))
+                                                               .collect(Collectors.toList())))
+                                       .collect(Collectors.toList());
         List<SectionDropdown> dropdowns = new ArrayList<>();
         data.getCourses().forEach(c -> c.getActivities().forEach(a -> dropdowns.add(dropdown(c, a))));
         List<String> warnings = new ArrayList<>(data.getWarnings());
@@ -89,20 +93,14 @@ public final class BuildTimetablePresenter implements BuildTimetableOutputBounda
     }
 
     private static GridBlock gridBlock(MeetingBlock block, int colour) {
-        return new GridBlock(
-                block.getDay().getValue() - 1,
-                block.getStart().toSecondOfDay() / 60,
-                block.getEnd().toSecondOfDay() / 60,
-                block.getCourseCode() + " " + block.getActivityCode(),
-                block.getLocation().orElse(""),
-                block.getMapUrl().orElse(null),
-                colour, block.isConflicting()
-        );
+        return new GridBlock(block.getDay().getValue() - 1, block.getStart().toSecondOfDay() / 60,
+                block.getEnd().toSecondOfDay() / 60, block.getCourseCode() + " " + block.getActivityCode(),
+                block.getLocation().orElse(""), block.getMapUrl().orElse(null), colour, block.isConflicting());
     }
 
     private static SectionDropdown dropdown(CourseSections course, ActivityChoice choice) {
-        List<SectionItem> items = new ArrayList<>(
-                List.of(new SectionItem(null, "Choose a " + choice.getActivityType())));
+        List<SectionItem> items =
+                new ArrayList<>(List.of(new SectionItem(null, "Choose a " + choice.getActivityType())));
 
         choice.getOptions().forEach(so -> items.add(new SectionItem(so.getCode(), optionLabel(so))));
 
@@ -126,18 +124,18 @@ public final class BuildTimetablePresenter implements BuildTimetableOutputBounda
         if (option.getMeetings().isEmpty()) {
             parts.add("asynchronous");
         } else {
-            parts.add(option.getMeetings().stream()
-                    .map(BuildTimetablePresenter::meetingLabel)
-                    .distinct()
-                    .collect(Collectors.joining(", ")));
+            parts.add(option.getMeetings()
+                            .stream()
+                            .map(BuildTimetablePresenter::meetingLabel)
+                            .distinct()
+                            .collect(Collectors.joining(", ")));
         }
 
         return String.join(DOT, parts);
     }
 
     private static String meetingLabel(MeetingBlock block) {
-        return block.getDay().getDisplayName(TextStyle.SHORT, Locale.ENGLISH) + " "
-                + TIME.format(block.getStart()) + DASH + TIME.format(block.getEnd());
+        return block.getDay().getDisplayName(TextStyle.SHORT, Locale.ENGLISH) + " " + TIME.format(block.getStart())
+                + DASH + TIME.format(block.getEnd());
     }
-
 }

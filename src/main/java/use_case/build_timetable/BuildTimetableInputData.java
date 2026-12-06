@@ -27,8 +27,8 @@ public final class BuildTimetableInputData {
      * Returns input that sets the {@code activityType} section of planned course {@code plannedCourseId} to
      * {@code activityCode}, then builds the timetable. A {@code null} {@code activityCode} clears the choice.
      */
-    public static BuildTimetableInputData choose(UUID planId, UUID plannedCourseId, String activityType,
-                                                 String activityCode) {
+    public static BuildTimetableInputData choose(
+            UUID planId, UUID plannedCourseId, String activityType, String activityCode) {
         return new BuildTimetableInputData(planId, Objects.requireNonNull(plannedCourseId, "plannedCourseId"),
                 Objects.requireNonNull(activityType, "activityType"), activityCode);
     }
@@ -69,7 +69,7 @@ public final class BuildTimetableInputData {
 
     @Override
     public String toString() {
-        return "BuildTimetableInputData{" + planId + ", plannedCourseId=" + plannedCourseId + ", activityType="
-                + activityType + ", activityCode=" + activityCode + "}";
+        return "BuildTimetableInputData{" + planId + ", plannedCourseId=" + plannedCourseId
+                + ", activityType=" + activityType + ", activityCode=" + activityCode + "}";
     }
 }

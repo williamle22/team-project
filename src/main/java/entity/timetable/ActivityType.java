@@ -5,7 +5,9 @@ package entity.timetable;
  * through {@link #getValue()} and {@link #fromString(String)}.
  */
 public enum ActivityType {
-    LEC("LEC"), TUT("TUT"), PRA("PRA");
+    LEC("LEC"),
+    TUT("TUT"),
+    PRA("PRA");
 
     private final String value;
 

@@ -132,25 +132,17 @@ public final class CourseFilter {
             return false;
         }
         CourseFilter that = (CourseFilter) o;
-        return transfer == that.transfer
-                && crNcr == that.crNcr
-                && perDesignator == that.perDesignator
-                && courses.equals(that.courses)
-                && designators.equals(that.designators)
-                && levels.equals(that.levels)
-                && breadth.equals(that.breadth)
-                && lists.equals(that.lists)
-                && requirements.equals(that.requirements)
-                && exclude.equals(that.exclude)
-                && excludeDesignators.equals(that.excludeDesignators)
-                && Objects.equals(maxCourseAmount, that.maxCourseAmount)
-                && Objects.equals(minGrade, that.minGrade);
+        return transfer == that.transfer && crNcr == that.crNcr && perDesignator == that.perDesignator
+                && courses.equals(that.courses) && designators.equals(that.designators) && levels.equals(that.levels)
+                && breadth.equals(that.breadth) && lists.equals(that.lists) && requirements.equals(that.requirements)
+                && exclude.equals(that.exclude) && excludeDesignators.equals(that.excludeDesignators)
+                && Objects.equals(maxCourseAmount, that.maxCourseAmount) && Objects.equals(minGrade, that.minGrade);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(courses, designators, levels, breadth, lists, requirements,
-                exclude, excludeDesignators, maxCourseAmount, minGrade, transfer, crNcr, perDesignator);
+        return Objects.hash(courses, designators, levels, breadth, lists, requirements, exclude, excludeDesignators,
+                maxCourseAmount, minGrade, transfer, crNcr, perDesignator);
     }
 
     @Override

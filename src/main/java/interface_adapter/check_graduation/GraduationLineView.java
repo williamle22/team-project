@@ -18,7 +18,7 @@ public final class GraduationLineView {
 
     /** Creates a line and its children. */
     public GraduationLineView(String label, String text, String status, String reason, String claimed,
-                              List<GraduationLineView> children) {
+            List<GraduationLineView> children) {
         this.label = Objects.requireNonNull(label, "label");
         this.text = Objects.requireNonNull(text, "text");
         this.status = Objects.requireNonNull(status, "status");
@@ -60,12 +60,8 @@ public final class GraduationLineView {
             return false;
         }
         GraduationLineView that = (GraduationLineView) o;
-        return label.equals(that.label)
-                && text.equals(that.text)
-                && status.equals(that.status)
-                && reason.equals(that.reason)
-                && claimed.equals(that.claimed)
-                && children.equals(that.children);
+        return label.equals(that.label) && text.equals(that.text) && status.equals(that.status)
+                && reason.equals(that.reason) && claimed.equals(that.claimed) && children.equals(that.children);
     }
 
     @Override
@@ -75,7 +71,7 @@ public final class GraduationLineView {
 
     @Override
     public String toString() {
-        return "GraduationLineView{" + label + ": " + status + " \"" + text + "\", reason=" + reason + ", claimed="
-                + claimed + ", children=" + children + "}";
+        return "GraduationLineView{" + label + ": " + status + " \"" + text + "\", reason=" + reason
+                + ", claimed=" + claimed + ", children=" + children + "}";
     }
 }

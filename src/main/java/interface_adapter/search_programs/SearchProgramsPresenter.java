@@ -19,8 +19,8 @@ public final class SearchProgramsPresenter implements SearchProgramsOutputBounda
 
     @Override
     public void prepareSuccessView(SearchProgramsOutputData data) {
-        List<ProgramResultRow> rows = data.getResults().stream().map(SearchProgramsPresenter::toRow)
-                .collect(Collectors.toList());
+        List<ProgramResultRow> rows =
+                data.getResults().stream().map(SearchProgramsPresenter::toRow).collect(Collectors.toList());
 
         update(rows, rows.isEmpty() ? NO_MATCHES : "");
     }

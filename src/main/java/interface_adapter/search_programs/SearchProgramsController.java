@@ -22,7 +22,7 @@ public final class SearchProgramsController {
      * @throws IllegalArgumentException if a type name is unknown
      */
     public void execute(String query, Set<String> types) {
-        interactor.execute(new SearchProgramsInputData(query,
-                types.stream().map(ProgramType::fromString).collect(Collectors.toSet())));
+        interactor.execute(new SearchProgramsInputData(
+                query, types.stream().map(ProgramType::fromString).collect(Collectors.toSet())));
     }
 }

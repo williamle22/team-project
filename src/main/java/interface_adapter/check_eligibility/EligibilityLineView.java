@@ -46,9 +46,7 @@ public final class EligibilityLineView {
             return false;
         }
         EligibilityLineView that = (EligibilityLineView) o;
-        return text.equals(that.text)
-                && status.equals(that.status)
-                && reason.equals(that.reason)
+        return text.equals(that.text) && status.equals(that.status) && reason.equals(that.reason)
                 && children.equals(that.children);
     }
 
@@ -59,7 +57,6 @@ public final class EligibilityLineView {
 
     @Override
     public String toString() {
-        return "EligibilityLineView{" + status + " \"" + text + "\", reason=" + reason + ", children=" + children
-                + "}";
+        return "EligibilityLineView{" + status + " \"" + text + "\", reason=" + reason + ", children=" + children + "}";
     }
 }

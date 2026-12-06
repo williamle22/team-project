@@ -21,8 +21,8 @@ public final class PlannedCourse {
     private final TimetableChoice timetable;
 
     /** Creates an entry. {@code timetable} is {@code null} when the student hasn't chosen a timetable. */
-    public PlannedCourse(UUID id, String code, Placement placement, boolean crNcr,
-                         CourseGrade grade, TimetableChoice timetable) {
+    public PlannedCourse(
+            UUID id, String code, Placement placement, boolean crNcr, CourseGrade grade, TimetableChoice timetable) {
         this.id = Objects.requireNonNull(id, "id");
         this.code = Objects.requireNonNull(code, "code");
         this.placement = Objects.requireNonNull(placement, "placement");
@@ -91,8 +91,8 @@ public final class PlannedCourse {
             return false;
         }
         PlannedCourse that = (PlannedCourse) o;
-        return id.equals(that.id) && code.equals(that.code) && placement.equals(that.placement)
-                && crNcr == that.crNcr && grade.equals(that.grade) && Objects.equals(timetable, that.timetable);
+        return id.equals(that.id) && code.equals(that.code) && placement.equals(that.placement) && crNcr == that.crNcr
+                && grade.equals(that.grade) && Objects.equals(timetable, that.timetable);
     }
 
     @Override

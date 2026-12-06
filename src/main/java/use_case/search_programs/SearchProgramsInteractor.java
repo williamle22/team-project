@@ -15,8 +15,7 @@ public final class SearchProgramsInteractor implements SearchProgramsInputBounda
     private final SearchProgramsOutputBoundary presenter;
 
     /** Creates the Use Case 2 program search interactor. */
-    public SearchProgramsInteractor(SearchProgramsDataAccessInterface catalog,
-                                    SearchProgramsOutputBoundary presenter) {
+    public SearchProgramsInteractor(SearchProgramsDataAccessInterface catalog, SearchProgramsOutputBoundary presenter) {
         this.catalog = catalog;
         this.presenter = presenter;
     }
@@ -31,8 +30,8 @@ public final class SearchProgramsInteractor implements SearchProgramsInputBounda
         List<Program> matches = new ArrayList<>(catalog.searchPrograms(input.getQuery(), input.getTypes()));
         matches.sort(CodeRanking.by(input.getQuery(), Program::getCode));
 
-        List<ProgramResultItem> items = matches.stream().map(SearchProgramsInteractor::toItem)
-                .collect(Collectors.toList());
+        List<ProgramResultItem> items =
+                matches.stream().map(SearchProgramsInteractor::toItem).collect(Collectors.toList());
 
         presenter.prepareSuccessView(new SearchProgramsOutputData(items));
     }

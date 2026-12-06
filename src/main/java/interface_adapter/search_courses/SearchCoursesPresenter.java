@@ -22,8 +22,8 @@ public final class SearchCoursesPresenter implements SearchCoursesOutputBoundary
 
     @Override
     public void prepareSuccessView(SearchCoursesOutputData data) {
-        List<SearchResultRow> rows = data.getResults().stream().map(SearchCoursesPresenter::toRow)
-                .collect(Collectors.toList());
+        List<SearchResultRow> rows =
+                data.getResults().stream().map(SearchCoursesPresenter::toRow).collect(Collectors.toList());
 
         String message = rows.isEmpty() ? NO_MATCHES : "";
 

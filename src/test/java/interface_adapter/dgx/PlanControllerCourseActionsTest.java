@@ -12,15 +12,16 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-class AddCourseToPlanControllerTest {
+class PlanControllerCourseActionsTest {
     private static final UUID PLAN_ID = UUID.randomUUID();
 
     private final List<AddCourseToPlanInputData> inputs = new ArrayList<>();
-    private final AddCourseToPlanController controller = new AddCourseToPlanController(inputs::add);
+    private final PlanController controller = new PlanController(inputs::add, input -> { }, input -> { },
+            input -> { }, input -> { }, input -> { }, input -> { });
 
     @Test
     void sendsPlanCourseAndTermToInteractor() {
-        controller.execute(PLAN_ID, "CSC148H1", 2027, Season.SUMMER.name());
+        controller.addCourse(PLAN_ID, "CSC148H1", 2027, Season.SUMMER.name());
 
         assertEquals(List.of(new AddCourseToPlanInputData(PLAN_ID, "CSC148H1",
                 new AcademicTerm(Season.SUMMER, 2027))), inputs);
@@ -29,7 +30,7 @@ class AddCourseToPlanControllerTest {
     @Test
     void unknownSeasonDoesNotDispatchInput() {
         assertThrows(IllegalArgumentException.class,
-                () -> controller.execute(PLAN_ID, "CSC148H1", 2027, "spring"));
+                () -> controller.addCourse(PLAN_ID, "CSC148H1", 2027, "spring"));
         assertEquals(List.of(), inputs);
     }
 }

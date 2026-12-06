@@ -54,7 +54,7 @@ public final class CheckEligibilityOutputData {
 
     @Override
     public String toString() {
-        return "CheckEligibilityOutputData{" + planId + ", courses=" + courses.values() + ", planWarnings="
-                + planWarnings + "}";
+        return "CheckEligibilityOutputData{" + planId + ", courses=" + courses.values()
+                + ", planWarnings=" + planWarnings + "}";
     }
 }
