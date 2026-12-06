@@ -24,8 +24,8 @@ public final class Completion {
      *
      * @throws IllegalArgumentException if two rows share a number or two lists share a name
      */
-    public Completion(List<CompletionRow> requirements, List<CourseList> lists,
-                      List<Requirement> exclusions, List<String> notes, String raw) {
+    public Completion(List<CompletionRow> requirements, List<CourseList> lists, List<Requirement> exclusions,
+            List<String> notes, String raw) {
         this.requirements = List.copyOf(Objects.requireNonNull(requirements, "requirements"));
         this.lists = List.copyOf(Objects.requireNonNull(lists, "lists"));
         this.exclusions = List.copyOf(Objects.requireNonNull(exclusions, "exclusions"));
@@ -99,11 +99,8 @@ public final class Completion {
             return false;
         }
         Completion that = (Completion) o;
-        return requirements.equals(that.requirements)
-                && lists.equals(that.lists)
-                && exclusions.equals(that.exclusions)
-                && notes.equals(that.notes)
-                && raw.equals(that.raw);
+        return requirements.equals(that.requirements) && lists.equals(that.lists) && exclusions.equals(that.exclusions)
+                && notes.equals(that.notes) && raw.equals(that.raw);
     }
 
     @Override

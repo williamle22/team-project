@@ -51,8 +51,7 @@ public final class CheckEligibilityInteractor implements CheckEligibilityInputBo
 
     /** Creates the Use Case 8 interactor. */
     public CheckEligibilityInteractor(PlanReader plans, CatalogReader catalog, SnapshotFactory snapshots,
-                                      CurrentAcademicYear currentYear, EligibilityEvaluator evaluator,
-                                      CheckEligibilityOutputBoundary presenter) {
+            CurrentAcademicYear currentYear, EligibilityEvaluator evaluator, CheckEligibilityOutputBoundary presenter) {
         this.plans = plans;
         this.catalog = catalog;
         this.snapshots = snapshots;
@@ -91,21 +90,21 @@ public final class CheckEligibilityInteractor implements CheckEligibilityInputBo
             courses.put(c.getId(), check(plan, c, course.get()));
         }
 
-        presenter.prepareSuccessView(new CheckEligibilityOutputData(plan.getId(), courses,
-                planWarnings(plan, resolved)));
+        presenter.prepareSuccessView(
+                new CheckEligibilityOutputData(plan.getId(), courses, planWarnings(plan, resolved)));
     }
 
     private static CourseEligibility unknown(PlannedCourse c) {
         EligibilityLine line = new EligibilityLine("Not in the current calendar", Status.REVIEW, null, List.of());
 
-        return new CourseEligibility(c.getId(), c.getCode(), c.getPlacement().toString(), Status.REVIEW,
-                List.of(line), List.of());
+        return new CourseEligibility(
+                c.getId(), c.getCode(), c.getPlacement().toString(), Status.REVIEW, List.of(line), List.of());
     }
 
     private CourseEligibility check(Plan plan, PlannedCourse c, Course course) {
         Placement placement = c.getPlacement();
-        EligibilityResult result = evaluator.evaluate(course, placement, snapshots.forCourse(plan, c),
-                currentYear.isCurrent(placement));
+        EligibilityResult result =
+                evaluator.evaluate(course, placement, snapshots.forCourse(plan, c), currentYear.isCurrent(placement));
 
         List<EligibilityLine> sections = new ArrayList<>();
         sections.add(section("Prerequisites", result.getPrerequisites()));
@@ -124,9 +123,8 @@ public final class CheckEligibilityInteractor implements CheckEligibilityInputBo
             warnings.add(capitalize(w));
         }
 
-
-        return new CourseEligibility(c.getId(), c.getCode(), placement.toString(), result.getOverall(), sections,
-                warnings);
+        return new CourseEligibility(
+                c.getId(), c.getCode(), placement.toString(), result.getOverall(), sections, warnings);
     }
 
     private EligibilityLine section(String title, EvaluationNode node) {
@@ -137,8 +135,8 @@ public final class CheckEligibilityInteractor implements CheckEligibilityInputBo
         List<EligibilityLine> reasons = new ArrayList<>();
 
         for (ExclusionReason reason : outcome.getReasons()) {
-            reasons.add(new EligibilityLine(capitalize(reason.getText()), reason.getResult().toStatus(), null,
-                    List.of()));
+            reasons.add(
+                    new EligibilityLine(capitalize(reason.getText()), reason.getResult().toStatus(), null, List.of()));
         }
 
         return new EligibilityLine("Exclusions", outcome.getResult().toStatus(), null, reasons);
@@ -167,8 +165,8 @@ public final class CheckEligibilityInteractor implements CheckEligibilityInputBo
         } else if (r instanceof NotReq) {
             text = "None of";
         } else {
-            return new EligibilityLine(capitalize(printer.print(r)), node.getStatus(), node.getReason().orElse(null),
-                    List.of());
+            return new EligibilityLine(
+                    capitalize(printer.print(r)), node.getStatus(), node.getReason().orElse(null), List.of());
         }
 
         if (r.isConcurrent()) {

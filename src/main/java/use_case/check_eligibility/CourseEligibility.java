@@ -19,7 +19,7 @@ public final class CourseEligibility {
 
     /** Creates the result for one planned course. */
     public CourseEligibility(UUID plannedCourseId, String code, String placementLabel, Status overall,
-                             List<EligibilityLine> sections, List<String> warnings) {
+            List<EligibilityLine> sections, List<String> warnings) {
         this.plannedCourseId = Objects.requireNonNull(plannedCourseId, "plannedCourseId");
         this.code = Objects.requireNonNull(code, "code");
         this.placementLabel = Objects.requireNonNull(placementLabel, "placementLabel");
@@ -61,12 +61,9 @@ public final class CourseEligibility {
             return false;
         }
         CourseEligibility that = (CourseEligibility) o;
-        return plannedCourseId.equals(that.plannedCourseId)
-                && code.equals(that.code)
-                && placementLabel.equals(that.placementLabel)
-                && overall == that.overall
-                && sections.equals(that.sections)
-                && warnings.equals(that.warnings);
+        return plannedCourseId.equals(that.plannedCourseId) && code.equals(that.code)
+                && placementLabel.equals(that.placementLabel) && overall == that.overall
+                && sections.equals(that.sections) && warnings.equals(that.warnings);
     }
 
     @Override

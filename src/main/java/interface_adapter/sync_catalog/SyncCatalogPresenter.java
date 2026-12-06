@@ -38,16 +38,13 @@ public final class SyncCatalogPresenter implements SyncCatalogOutputBoundary {
                                 + String.format(Locale.ENGLISH, "%,d", data.getCourseCount()) + " courses)");
                 break;
             case UP_TO_DATE:
-                update(false, Severity.INFO, false,
-                        "Course data is up to date (updated " + date + ")");
+                update(false, Severity.INFO, false, "Course data is up to date (updated " + date + ")");
                 break;
             case OFFLINE_USING_CACHE:
-                update(false, Severity.WARNING, true,
-                        "Offline: using course data from " + date);
+                update(false, Severity.WARNING, true, "Offline: using course data from " + date);
                 break;
             case UPDATE_FAILED_USING_CACHE:
-                update(false, Severity.WARNING, true,
-                        "Couldn't update course data; using the copy from " + date);
+                update(false, Severity.WARNING, true, "Couldn't update course data; using the copy from " + date);
                 break;
             default:
                 throw new IllegalArgumentException("unknown outcome " + data.getOutcome());

@@ -32,9 +32,9 @@ public final class HttpCatalogDownloader implements CatalogSource {
     private final String baseUrl;
     private final Path downloadDirectory;
     private final HttpClient client = HttpClient.newBuilder()
-            .connectTimeout(Duration.ofSeconds(10))
-            .followRedirects(HttpClient.Redirect.NORMAL)
-            .build();
+                                              .connectTimeout(Duration.ofSeconds(10))
+                                              .followRedirects(HttpClient.Redirect.NORMAL)
+                                              .build();
 
     /**
      * Creates a downloader. {@code baseUrl} is dgx-backend's URL, without a trailing slash. {@code downloadDirectory}
@@ -47,9 +47,8 @@ public final class HttpCatalogDownloader implements CatalogSource {
 
     @Override
     public FetchResult fetchIfNewer(Optional<Instant> cachedTime) throws CatalogUnavailableException {
-        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(baseUrl + "/db"))
-                .timeout(Duration.ofSeconds(60))
-                .GET();
+        HttpRequest.Builder builder =
+                HttpRequest.newBuilder(URI.create(baseUrl + "/db")).timeout(Duration.ofSeconds(60)).GET();
 
         cachedTime.ifPresent(instant -> builder.header("If-Modified-Since", HTTP_DATE.format(instant)));
 
@@ -102,7 +101,8 @@ public final class HttpCatalogDownloader implements CatalogSource {
     }
 
     private static Instant lastModified(HttpResponse<Path> resp) {
-        return resp.headers().firstValue("Last-Modified")
+        return resp.headers()
+                .firstValue("Last-Modified")
                 .map(v -> ZonedDateTime.parse(v, DateTimeFormatter.RFC_1123_DATE_TIME).toInstant())
                 .orElse(null);
     }

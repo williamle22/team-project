@@ -43,6 +43,8 @@ class AddCourseToPlanInputDataTest {
                 AcademicTerm.fall(2026));
         AddCourseToPlanInputData differentCourse = new AddCourseToPlanInputData(PLAN_ID, "CSC209H1",
                 AcademicTerm.fall(2026));
+        AddCourseToPlanInputData withSource = new AddCourseToPlanInputData(PLAN_ID, "CSC148H1",
+                AcademicTerm.fall(2026), AcademicTerm.winter(2027));
 
         assertEquals(first, first);
         assertEquals(first, same);
@@ -50,6 +52,7 @@ class AddCourseToPlanInputDataTest {
         assertNotEquals(first, differentTerm);
         assertNotEquals(first, differentPlan);
         assertNotEquals(first, differentCourse);
+        assertNotEquals(first, withSource);
         assertNotEquals(first, "other");
 
     }

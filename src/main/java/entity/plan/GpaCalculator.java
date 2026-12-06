@@ -65,11 +65,12 @@ public final class GpaCalculator {
         return gpa(plan, GpaCalculator::projectedGrade, c -> true);
     }
 
-    private OptionalDouble gpa(Plan plan, Function<PlannedCourse, Optional<Integer>> grade,
-                               Predicate<PlannedCourse> include) {
-        List<PlannedCourse> graded = plan.getCourses().stream()
-                .filter(c -> !c.isCrNcr() && grade.apply(c).isPresent())
-                .collect(Collectors.toList());
+    private OptionalDouble gpa(
+            Plan plan, Function<PlannedCourse, Optional<Integer>> grade, Predicate<PlannedCourse> include) {
+        List<PlannedCourse> graded = plan.getCourses()
+                                             .stream()
+                                             .filter(c -> !c.isCrNcr() && grade.apply(c).isPresent())
+                                             .collect(Collectors.toList());
         Set<UUID> extras = extraAttempts(graded, grade, weights);
         double points = 0;
         double credits = 0;
@@ -86,8 +87,8 @@ public final class GpaCalculator {
     /**
      * Returns the ids of attempts designated Extra under the retake rules. {@code grade} supplies each attempt's mark.
      */
-    static Set<UUID> extraAttempts(List<PlannedCourse> attempts, Function<PlannedCourse, Optional<Integer>> grade,
-                                   CreditWeights weights) {
+    static Set<UUID> extraAttempts(
+            List<PlannedCourse> attempts, Function<PlannedCourse, Optional<Integer>> grade, CreditWeights weights) {
         List<PlannedCourse> inOrder = new ArrayList<>(attempts);
         inOrder.sort(Comparator.comparing(c -> c.getPlacement().endTerm()));
         Set<UUID> extras = new HashSet<>();

@@ -23,8 +23,7 @@ public final class InMemoryCatalogRepository implements CatalogReader {
      *
      * @throws IllegalArgumentException if two courses or two programs share a code
      */
-    public InMemoryCatalogRepository(Collection<Course> courses, Collection<Program> programs,
-                                     CatalogVersion version) {
+    public InMemoryCatalogRepository(Collection<Course> courses, Collection<Program> programs, CatalogVersion version) {
         for (Course course : courses) {
             if (this.courses.put(course.getCode(), course) != null) {
                 throw new IllegalArgumentException("duplicate course code " + course.getCode());

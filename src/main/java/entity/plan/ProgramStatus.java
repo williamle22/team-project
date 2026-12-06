@@ -7,6 +7,4 @@ package entity.plan;
  *   <li>{@code INTENDED}: the student plans to apply to the program.
  * </ul>
  */
-public enum ProgramStatus {
-    ENROLLED, INTENDED
-}
+public enum ProgramStatus { ENROLLED, INTENDED }

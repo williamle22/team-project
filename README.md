@@ -95,10 +95,11 @@ and the rest of the course details still work.
 **Actor:** Student
 
 **Main flow:**
-1. With a plan open, the student adds as many sessions as they need where they are able to choose which term and academic year to add
-2. The app picks the section (Y for full-year courses, F/S from the term, F for every summer course); the student only picks the term
-3. The app adds the course and re-checks eligibility for the whole plan (Use Case 8).
-4. The student can also move a course to another placement, remove it, or remove an empty session.
+1. With a plan open, the student adds as many sessions as they need where they are able to choose which term and academic year to add.
+2. With a plan open, the student is able to add as many programs as they need and indicate the status of the program.
+3. The app picks the section (Y for full-year courses, F/S from the term, F for every summer course); the student only picks the term.
+4. The app adds the course and re-checks eligibility for the whole plan (Use Case 8).
+5. The student can also move a course to another placement, remove it, or remove an empty session.
 
 **Alternative flows:**
 - The course code isn't in the catalog: the app shows an error and doesn't add it.
@@ -114,7 +115,9 @@ and the rest of the course details still work.
 2. The student creates, renames, duplicates, or deletes a plan, or opens one to edit.
 3. The app saves every change automatically.
 
-**Alternative flow:** The student deletes a plan: the app asks for confirmation first.
+**Alternative flow:** 
+- When there are no plans available, the duplicate button and the modify plan button is hidden.
+- The student deletes a plan: the app asks for confirmation first.
 
 ### Use Case 7: Import and Export Plans (User Story 5)
 **Actor:** Student
