@@ -22,7 +22,7 @@ public final class AverageReq extends Requirement {
      *     {@code amount} is negative or not finite
      */
     public AverageReq(int minGrade, Double amount, boolean best, CourseFilter filter, List<Requirement> items,
-                      boolean concurrent) {
+            boolean concurrent) {
         super(concurrent);
         if (minGrade < 0 || minGrade > 100) {
             throw new IllegalArgumentException("minGrade must be 0-100, was " + minGrade);

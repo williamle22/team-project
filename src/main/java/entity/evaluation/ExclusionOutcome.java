@@ -40,9 +40,7 @@ public final class ExclusionOutcome {
             return false;
         }
         ExclusionOutcome that = (ExclusionOutcome) o;
-        return result == that.result
-                && reasons.equals(that.reasons)
-                && blockingCourses.equals(that.blockingCourses);
+        return result == that.result && reasons.equals(that.reasons) && blockingCourses.equals(that.blockingCourses);
     }
 
     @Override

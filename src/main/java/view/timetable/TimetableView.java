@@ -152,7 +152,7 @@ public final class TimetableView extends JPanel implements PropertyChangeListene
     }
 
     private void choose(SectionDropdown dropdown, SectionItem item) {
-        controller.choose(planId, dropdown.getPlannedCourseId(), dropdown.getActivityType(),
-                item.getCode().orElse(null));
+        controller.choose(
+                planId, dropdown.getPlannedCourseId(), dropdown.getActivityType(), item.getCode().orElse(null));
     }
 }

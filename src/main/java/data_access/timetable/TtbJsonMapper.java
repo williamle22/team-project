@@ -45,17 +45,16 @@ public final class TtbJsonMapper {
         }
 
         return objects(body.getJSONObject("payload").getJSONObject("pageableCourse").getJSONArray("courses"))
-                .map(this::offering).collect(Collectors.toList());
+                .map(this::offering)
+                .collect(Collectors.toList());
     }
 
     private CourseOffering offering(JSONObject course) {
-        return new CourseOffering(
-                course.getString("code"),
-                placement(course),
+        return new CourseOffering(course.getString("code"), placement(course),
                 objects(course.getJSONArray("sections"))
                         .filter(s -> "N".equals(s.getString("cancelInd")))
-                        .map(this::activity).collect(Collectors.toList())
-        );
+                        .map(this::activity)
+                        .collect(Collectors.toList()));
     }
 
     private Placement placement(JSONObject course) {
@@ -72,22 +71,16 @@ public final class TtbJsonMapper {
     }
 
     private Activity activity(JSONObject section) {
-        return new Activity(
-                section.getString("name"),
-                ActivityType.fromString(section.getString("teachMethod")),
+        return new Activity(section.getString("name"), ActivityType.fromString(section.getString("teachMethod")),
                 objects(section.getJSONArray("meetingTimes")).map(this::meeting).collect(Collectors.toList()),
-                objects(section.getJSONArray("instructors")).map(this::instructor).collect(Collectors.toList())
-        );
+                objects(section.getJSONArray("instructors")).map(this::instructor).collect(Collectors.toList()));
     }
 
     private MeetingTime meeting(JSONObject meetingTime) {
-        return new MeetingTime(
-                term(meetingTime.getString("sessionCode")),
+        return new MeetingTime(term(meetingTime.getString("sessionCode")),
                 DayOfWeek.of(meetingTime.getJSONObject("start").getInt("day")),
-                time(meetingTime.getJSONObject("start")),
-                time(meetingTime.getJSONObject("end")),
-                location(meetingTime.getJSONObject("building"))
-        );
+                time(meetingTime.getJSONObject("start")), time(meetingTime.getJSONObject("end")),
+                location(meetingTime.getJSONObject("building")));
     }
 
     private Location location(JSONObject building) {
@@ -100,8 +93,7 @@ public final class TtbJsonMapper {
         return new Location(
                 (code + " " + building.optString("buildingRoomNumber") + building.optString("buildingRoomSuffix"))
                         .strip(),
-                building.optString("buildingUrl", null)
-        );
+                building.optString("buildingUrl", null));
     }
 
     private AcademicTerm term(String sessionCode) {

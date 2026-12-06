@@ -51,7 +51,7 @@ public final class CheckGraduationInteractor implements CheckGraduationInputBoun
 
     /** Creates the Use Case 10 interactor. */
     public CheckGraduationInteractor(PlanReader plans, CatalogReader catalog, DegreeReader degrees,
-                                     SnapshotFactory snapshots, CheckGraduationOutputBoundary presenter) {
+            SnapshotFactory snapshots, CheckGraduationOutputBoundary presenter) {
         this.plans = plans;
         this.catalog = catalog;
         this.degrees = degrees;
@@ -100,16 +100,16 @@ public final class CheckGraduationInteractor implements CheckGraduationInputBoun
 
         DegreeProgress d = degreeEvaluator.evaluate(degree, snapshot, progress);
         Completion rules = degree.getCompletion();
-        RowLine degreeLine = new RowLine("Degree", degree.getTitle(), d.getCompletion().getOverall(), null,
-                List.of(), lines(rules, d.getCompletion(), rules.topLevelRows()));
+        RowLine degreeLine = new RowLine("Degree", degree.getTitle(), d.getCompletion().getOverall(), null, List.of(),
+                lines(rules, d.getCompletion(), rules.topLevelRows()));
         RowLine combination = new RowLine("Programs", degree.getProgramCombinations().describe(),
                 d.getProgramCombination(), d.getProgramCombinationReason().orElse(null), List.of(), List.of());
 
         List<String> notes = new ArrayList<>(unplacedCredits(plan));
         notes.addAll(rules.getNotes());
 
-        presenter.prepareSuccessView(new CheckGraduationOutputData(plan.getId(), input.isProjected(),
-                d.getOverall(), degreeLine, combination, notes, summaries));
+        presenter.prepareSuccessView(new CheckGraduationOutputData(
+                plan.getId(), input.isProjected(), d.getOverall(), degreeLine, combination, notes, summaries));
     }
 
     private static ProgramSummary unknown(String code) {
@@ -123,8 +123,8 @@ public final class CheckGraduationInteractor implements CheckGraduationInputBoun
     private ProgramProgress progress(Program program, AcademicSnapshot snapshot) {
         EnrolmentResult e = enrolment.evaluate(program.getEnrolment().orElse(null), snapshot);
         CompletionResult c = program.getCompletion()
-                .map(rules -> completion.evaluate(rules, snapshot))
-                .orElse(new CompletionResult(List.of(), Status.REVIEW));
+                                     .map(rules -> completion.evaluate(rules, snapshot))
+                                     .orElse(new CompletionResult(List.of(), Status.REVIEW));
 
         return new ProgramProgress(program.getCode(), program.getType(), e, c);
     }
@@ -133,9 +133,9 @@ public final class CheckGraduationInteractor implements CheckGraduationInputBoun
         EnrolmentResult e = p.getEnrolment();
         CompletionResult c = p.getCompletion();
         Optional<Completion> rules = program.getCompletion();
-        RowLine enrolmentLine = new RowLine("Enrolment",
-                program.getEnrolment().map(Enrolment::getRaw).orElse("Enrolment requirements"), e.getStatus(),
-                e.getReason(), List.of(), List.of());
+        RowLine enrolmentLine =
+                new RowLine("Enrolment", program.getEnrolment().map(Enrolment::getRaw).orElse("Enrolment requirements"),
+                        e.getStatus(), e.getReason(), List.of(), List.of());
         RowLine completionLine = new RowLine("Completion", "Completion requirements", c.getOverall(),
                 rules.isPresent() ? null : "no completion information", List.of(),
                 rules.map(r -> lines(r, c, r.topLevelRows())).orElse(List.of()));

@@ -16,6 +16,7 @@ import java.awt.Font;
 import java.awt.GridLayout;
 import java.awt.datatransfer.StringSelection;
 import java.awt.datatransfer.Transferable;
+import java.awt.dnd.DragSource;
 import java.awt.event.ActionEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -72,10 +73,8 @@ public final class SearchPanel extends JPanel implements PropertyChangeListener 
     private final JPanel content = new JPanel(cards);
     private final Timer debounce = new Timer(DEBOUNCE_MS, e -> search());
 
-    private Consumer<String> onCourseSelected = code -> {
-    };
-    private Consumer<String> onCourseActivated = code -> {
-    };
+    private Consumer<String> onCourseSelected = code -> {};
+    private Consumer<String> onCourseActivated = code -> {};
 
     /**
      * Creates the search panel. Typing in the query or designator field searches through {@code controller} 200 ms
@@ -147,6 +146,7 @@ public final class SearchPanel extends JPanel implements PropertyChangeListener 
 
         JScrollPane scroll = new JScrollPane(list);
         scroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        scroll.getVerticalScrollBar().setUnitIncrement(ScrollSettings.UNIT_INCREMENT);
         content.add(scroll, LIST_CARD);
         content.add(message, MESSAGE_CARD);
 
@@ -317,7 +317,7 @@ public final class SearchPanel extends JPanel implements PropertyChangeListener 
 
         @Override
         public Component getListCellRendererComponent(JList<? extends SearchResultRow> list, SearchResultRow row,
-                                                      int index, boolean isSelected, boolean cellHasFocus) {
+                int index, boolean isSelected, boolean cellHasFocus) {
             code.setText(row.getCode());
             credits.setText(row.getCredits());
             title.setText(row.getTitle());

@@ -1,0 +1,122 @@
+package view.dgx;
+
+import interface_adapter.dgx.PlanController;
+import interface_adapter.dgx.PlannerTerm;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Cursor;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.Insets;
+import java.awt.datatransfer.DataFlavor;
+import java.awt.datatransfer.Transferable;
+import java.awt.datatransfer.UnsupportedFlavorException;
+import java.io.IOException;
+import java.util.UUID;
+import java.util.function.Consumer;
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.TransferHandler;
+import javax.swing.UIManager;
+import javax.swing.border.EmptyBorder;
+
+/** A single academic-term drop target with its planned courses. */
+public final class TermRowPanel extends JPanel {
+    /** Creates a term row panel. */
+    public TermRowPanel(UUID planId, PlannerTerm term, PlanController controller, Consumer<Boolean> dragStateChanged) {
+        super(new BorderLayout(0, 0));
+        setOpaque(false);
+        setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(0xE5E5E5)), new EmptyBorder(6, 8, 6, 8)));
+
+        JPanel row = new JPanel(new BorderLayout(8, 0));
+        row.setOpaque(false);
+        JPanel header = new JPanel(new BorderLayout());
+        header.setOpaque(false);
+        header.setPreferredSize(new Dimension(250, 34));
+        JPanel titleRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        titleRow.setOpaque(false);
+        JLabel title = new JLabel(term.getLabel());
+        title.setForeground(UIManager.getColor("Label.foreground"));
+        title.setFont(title.getFont().deriveFont(Font.PLAIN, 17f));
+        titleRow.add(title);
+        header.add(titleRow, BorderLayout.CENTER);
+
+        JButton removeButton = new JButton("×");
+        removeButton.setToolTipText("Remove " + term.getLabel());
+        removeButton.getAccessibleContext().setAccessibleName("Remove " + term.getLabel());
+        removeButton.setFocusable(false);
+        removeButton.setBorderPainted(false);
+        removeButton.setContentAreaFilled(false);
+        removeButton.setMargin(new Insets(0, 3, 0, 3));
+        removeButton.setForeground(UIManager.getColor("Label.disabledForeground"));
+        removeButton.setFont(removeButton.getFont().deriveFont(20f));
+        removeButton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        removeButton.addActionListener(e -> controller.removeTerm(planId, term.getSeason(), term.getYear()));
+        row.add(header, BorderLayout.WEST);
+        row.add(removeButton, BorderLayout.EAST);
+
+        TransferHandler dropHandler = createDropHandler(planId, term, controller);
+        setTransferHandler(dropHandler);
+        JPanel courses = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 2));
+        courses.setOpaque(false);
+        courses.setTransferHandler(dropHandler);
+        if (term.getCourses().isEmpty()) {
+            Dimension courseBoxSize = new CourseBox("", term.getSeason(), term.getYear(), dropHandler, dragStateChanged)
+                                              .getPreferredSize();
+            courses.add(Box.createRigidArea(new Dimension(1, courseBoxSize.height)));
+        }
+        for (String course : term.getCourses()) {
+            courses.add(new CourseBox(course, term.getSeason(), term.getYear(), dropHandler, dragStateChanged));
+        }
+        row.add(courses, BorderLayout.CENTER);
+        add(row, BorderLayout.CENTER);
+        setPreferredSize(new Dimension(700, 54));
+        setMaximumSize(new Dimension(Integer.MAX_VALUE, 54));
+    }
+
+    private TransferHandler createDropHandler(UUID planId, PlannerTerm term, PlanController controller) {
+        return new TransferHandler() {
+            @Override
+            public boolean canImport(TransferSupport support) {
+                boolean accepts = support.isDataFlavorSupported(DataFlavor.stringFlavor);
+                if (accepts && support.isDrop()) {
+                    support.setDropAction(COPY);
+                }
+                return accepts;
+            }
+
+            @Override
+            public boolean importData(TransferSupport support) {
+                if (!canImport(support)) {
+                    return false;
+                }
+                try {
+                    Transferable transferable = support.getTransferable();
+                    String payload = ((String) transferable.getTransferData(DataFlavor.stringFlavor)).trim();
+                    if (payload.startsWith("MOVE|")) {
+                        String[] parts = payload.split("\\|", 4);
+                        if (parts.length != 4 || parts[3].isBlank()) {
+                            return false;
+                        }
+                        controller.moveCourse(planId, parts[3], Integer.parseInt(parts[1]), parts[2], term.getYear(),
+                                term.getSeason());
+                        return true;
+                    }
+                    String courseCode = payload;
+                    if (courseCode.isEmpty()) {
+                        return false;
+                    }
+                    controller.addCourse(planId, courseCode, term.getYear(), term.getSeason());
+                    return true;
+                } catch (IllegalArgumentException | UnsupportedFlavorException | IOException e) {
+                    return false;
+                }
+            }
+        };
+    }
+}

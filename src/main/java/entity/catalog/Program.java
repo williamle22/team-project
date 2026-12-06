@@ -21,8 +21,8 @@ public final class Program {
      * Creates a program from the columns of the {@code programs} table, in column order. {@code enrolment} and
      * {@code completion} are {@code null} when their column is {@code NULL}.
      */
-    public Program(String code, ProgramType type, String number, String title,
-                   Enrolment enrolment, Completion completion, List<String> areas) {
+    public Program(String code, ProgramType type, String number, String title, Enrolment enrolment,
+            Completion completion, List<String> areas) {
         this.code = Objects.requireNonNull(code, "code");
         this.type = Objects.requireNonNull(type, "type");
         this.number = Objects.requireNonNull(number, "number");

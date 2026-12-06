@@ -95,8 +95,10 @@ public final class CourseGrade {
     }
 
     private double earned() {
-        return assessments.stream().filter(Assessment::isGraded)
-                .mapToDouble(a -> a.getScore().get() * a.getWeight()).sum();
+        return assessments.stream()
+                .filter(Assessment::isGraded)
+                .mapToDouble(a -> a.getScore().get() * a.getWeight())
+                .sum();
     }
 
     /** Returns the weighted average of graded assessments as a percent, or empty if nothing is graded. */

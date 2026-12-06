@@ -13,6 +13,7 @@ public final class Main {
             AppBuilder builder = new AppBuilder()
                 .addCatalogSync()
                 .addSearch()
+                .addCourseDetails()
                 .addDgxPane();
             JFrame frame = builder.build();
             frame.setVisible(true);

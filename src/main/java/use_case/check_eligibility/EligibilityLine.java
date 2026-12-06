@@ -48,9 +48,7 @@ public final class EligibilityLine {
             return false;
         }
         EligibilityLine that = (EligibilityLine) o;
-        return text.equals(that.text)
-                && status == that.status
-                && Objects.equals(reason, that.reason)
+        return text.equals(that.text) && status == that.status && Objects.equals(reason, that.reason)
                 && children.equals(that.children);
     }
 

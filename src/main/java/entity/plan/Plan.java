@@ -61,9 +61,8 @@ public final class Plan {
      * @throws IllegalArgumentException if the saved data breaks a rule, such as a course in a term the plan doesn't
      *     have
      */
-    public static Plan restore(UUID id, String name, DegreeType degree,
-                               List<ProgramSelection> programs, List<AcademicTerm> terms,
-                               List<PlannedCourse> courses, List<TransferCredit> transferCredits) {
+    public static Plan restore(UUID id, String name, DegreeType degree, List<ProgramSelection> programs,
+            List<AcademicTerm> terms, List<PlannedCourse> courses, List<TransferCredit> transferCredits) {
         Plan plan = new Plan(id, name);
         plan.setDegree(degree);
         for (ProgramSelection p : programs) {
@@ -135,7 +134,8 @@ public final class Plan {
 
     /** Returns the courses whose last term is before {@code term}. */
     public List<PlannedCourse> coursesEndedBefore(AcademicTerm term) {
-        return courses.stream().filter(c -> c.getPlacement().endTerm().isBefore(term))
+        return courses.stream()
+                .filter(c -> c.getPlacement().endTerm().isBefore(term))
                 .collect(Collectors.toUnmodifiableList());
     }
 
@@ -144,7 +144,8 @@ public final class Plan {
      * the preceding academic year, so Summer 2027 counts toward 2026.
      */
     public List<PlannedCourse> coursesInAcademicYear(int academicYear) {
-        return courses.stream().filter(c -> c.getPlacement().academicYear() == academicYear)
+        return courses.stream()
+                .filter(c -> c.getPlacement().academicYear() == academicYear)
                 .collect(Collectors.toUnmodifiableList());
     }
 
@@ -159,7 +160,9 @@ public final class Plan {
     }
 
     private List<String> programCodesWith(ProgramStatus status) {
-        return programs.stream().filter(p -> p.getStatus() == status).map(ProgramSelection::getCode)
+        return programs.stream()
+                .filter(p -> p.getStatus() == status)
+                .map(ProgramSelection::getCode)
                 .collect(Collectors.toUnmodifiableList());
     }
 
@@ -359,8 +362,8 @@ public final class Plan {
             return false;
         }
         Plan that = (Plan) o;
-        return id.equals(that.id) && name.equals(that.name) && degree == that.degree
-                && programs.equals(that.programs) && terms.equals(that.terms) && courses.equals(that.courses)
+        return id.equals(that.id) && name.equals(that.name) && degree == that.degree && programs.equals(that.programs)
+                && terms.equals(that.terms) && courses.equals(that.courses)
                 && transferCredits.equals(that.transferCredits);
     }
 

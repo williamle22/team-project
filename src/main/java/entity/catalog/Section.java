@@ -8,7 +8,9 @@ package entity.catalog;
  * {@code Y} is both terms (full year). In {@code SUMMER}, {@code F} and {@code S} are the two summer sub-sessions.
  */
 public enum Section {
-    F("F", "first term"), S("S", "second term"), Y("Y", "both terms");
+    F("F", "first term"),
+    S("S", "second term"),
+    Y("Y", "both terms");
 
     private final String value;
     private final String description;

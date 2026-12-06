@@ -32,8 +32,8 @@ public final class CheckGraduationPresenter implements CheckGraduationOutputBoun
         state.setDegree(lineView(data.getDegree()));
         state.setCombination(lineView(data.getCombination()));
         state.setNotes(data.getNotes());
-        state.setPrograms(data.getPrograms().stream().map(CheckGraduationPresenter::programView)
-                .collect(Collectors.toList()));
+        state.setPrograms(
+                data.getPrograms().stream().map(CheckGraduationPresenter::programView).collect(Collectors.toList()));
 
         update(state);
     }
