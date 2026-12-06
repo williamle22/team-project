@@ -14,8 +14,8 @@ public final class Main {
                 .addCatalogSync()
                 .addSearch()
                 .addCourseDetails()
+                    .addCourseEvals()
                 .addDgxPane();
-                .addCatalogSync().addSearch().addCourseDetails().addCourseEvals().addDgxPane();
             JFrame frame = builder.build();
             frame.setVisible(true);
             builder.startCatalogSync();
