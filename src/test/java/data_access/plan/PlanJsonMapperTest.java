@@ -94,7 +94,7 @@ class PlanJsonMapperTest {
         JSONObject placement = new JSONObject()
                 .put("period", "FALL_WINTER")
                 .put("year", 2026)
-                .put("section", "Y");
+                .put("section", "F");
 
         JSONObject course = new JSONObject()
                 .put("id", courseId.toString())
@@ -102,11 +102,16 @@ class PlanJsonMapperTest {
                 .put("placement", placement)
                 .put("grade", JSONObject.NULL);
 
+        JSONObject fallTerm = new JSONObject()
+                .put("season", "FALL")
+                .put("year", 2026);
+
         JSONObject root = new JSONObject()
                 .put("format_version", PlanJsonMapper.FORMAT_VERSION)
                 .put("id", id.toString())
                 .put("name", "Minimal Plan")
                 .put("degree", JSONObject.NULL)
+                .put("terms", new JSONArray().put(fallTerm))
                 .put("courses", new JSONArray().put(course));
 
         Plan plan = mapper.fromJson(root);
@@ -114,7 +119,7 @@ class PlanJsonMapperTest {
         assertNotNull(plan);
         assertTrue(plan.getDegree().isEmpty());
         assertTrue(plan.getPrograms().isEmpty());
-        assertTrue(plan.getTerms().isEmpty());
+        assertEquals(1, plan.getTerms().size());
         assertTrue(plan.getTransferCredits().isEmpty());
         assertEquals(1, plan.getCourses().size());
         assertEquals(CourseGrade.empty(), plan.getCourses().get(0).getGrade());

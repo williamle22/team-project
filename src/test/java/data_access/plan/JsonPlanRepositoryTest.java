@@ -31,6 +31,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -275,7 +276,8 @@ class JsonPlanRepositoryTest {
         repository.writePlanFile(samplePlan(UUID.randomUUID(), "Plan"), file);
 
         try (Stream<Path> files = Files.list(exportDir)) {
-            assertEquals(List.of("plan.json"), files.map(p -> p.getFileName().toString()).toList());
+            assertEquals(List.of("plan.json"),
+                    files.map(p -> p.getFileName().toString()).collect(Collectors.toList()));
         }
     }
 
