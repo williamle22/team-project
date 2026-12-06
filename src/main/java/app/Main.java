@@ -15,6 +15,7 @@ public final class Main {
                 .addSearch()
                 .addCourseDetails()
                 .addGrades()
+                .addTimetable()
                 .addDgxPane()
                 .addImportExport();
             JFrame frame = builder.build();

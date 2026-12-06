@@ -6,10 +6,15 @@ import data_access.catalog.LiveCatalogRepository;
 import data_access.catalog.SqliteCatalogLoader;
 import data_access.degree.ResourceDegreeRepository;
 import data_access.plan.JsonPlanRepository;
+import data_access.timetable.EasiTimetableClient;
+import data_access.timetable.TtbJsonMapper;
 import entity.evaluation.EligibilityEvaluator;
 import entity.plan.CreditWeights;
 import entity.plan.GpaCalculator;
 import entity.plan.Plan;
+import interface_adapter.build_timetable.BuildTimetableController;
+import interface_adapter.build_timetable.BuildTimetablePresenter;
+import interface_adapter.build_timetable.TimetableViewModel;
 import interface_adapter.check_eligibility.CheckEligibilityController;
 import interface_adapter.check_eligibility.CheckEligibilityPresenter;
 import interface_adapter.check_eligibility.EligibilityViewModel;
@@ -35,6 +40,7 @@ import interface_adapter.sync_catalog.SyncCatalogViewModel;
 import interface_adapter.view_course_details.ViewCourseDetailsController;
 import interface_adapter.view_course_details.ViewCourseDetailsPresenter;
 import interface_adapter.view_course_details.ViewCourseDetailsViewModel;
+import use_case.build_timetable.BuildTimetableInteractor;
 import use_case.view_course_details.ViewCourseDetailsInteractor;
 import java.awt.BorderLayout;
 import java.time.Clock;
@@ -96,6 +102,7 @@ import view.GradesPanel;
 import view.plan.ImportExportButtons;
 import data_access.plan.JsonPlanFiles;
 import data_access.plan.PlanJsonMapper;
+import view.timetable.TimetableView;
 
 /**
  * Builds the main window. Each {@code add} method connects one use case and its view. Pass {@code catalog} to every use
@@ -123,6 +130,7 @@ public final class AppBuilder {
     private UUID currentPlanId;
     private RecordGradesController gradesController;
     private GradesPanel gradesPanel;
+    private TimetableView timetableView;
 
     /**
      * Adds Use Case 1 (Sync Catalog), with its status bar at the bottom of the window. After the window shows, call
@@ -199,6 +207,17 @@ public final class AppBuilder {
             }
         });
         gradesPanel = new GradesPanel(viewModel, gradesController);
+        return this;
+    }
+
+    public AppBuilder addTimetable() {
+        TimetableViewModel viewModel = new TimetableViewModel();
+        BuildTimetablePresenter presenter = new BuildTimetablePresenter(viewModel);
+        BuildTimetableController controller = new BuildTimetableController(
+                new BuildTimetableInteractor(plans, new EasiTimetableClient(config.ttbUrl(), new TtbJsonMapper()),
+                        new CurrentAcademicYear(Clock.systemDefaultZone()), presenter),
+                presenter);
+        timetableView = new TimetableView(viewModel, controller);
         return this;
     }
 
@@ -306,7 +325,8 @@ public final class AppBuilder {
                 plan.getDegree().orElseThrow(() -> new IllegalStateException("The temporary plan has no degree.")),
                 academicPlannerViewModel, planController, searchProgramsViewModel, searchProgramsController,
                 graduationViewModel);
-        return new DgxPane(plan.getId(), searchPanel, academicPlannerPanel, graduationPanel, gradesPanel);
+        return new DgxPane(plan.getId(), searchPanel, academicPlannerPanel, graduationPanel, gradesPanel,
+                timetableView);
     }
 
     /** Returns the main window. The caller makes it visible. */
