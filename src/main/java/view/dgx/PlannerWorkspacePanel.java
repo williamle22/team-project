@@ -23,6 +23,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
+import javax.swing.JComponent;
 
 /** Owns the plan selector and the active academic planner workspace. */
 public final class PlannerWorkspacePanel extends JPanel implements PropertyChangeListener {
@@ -36,6 +37,7 @@ public final class PlannerWorkspacePanel extends JPanel implements PropertyChang
     private final JPanel content = new JPanel(new BorderLayout());
     private Consumer<UUID> planSelected = ignored -> {};
     private boolean updatingChoices;
+    private final JPanel selector = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 6));
 
     /** Creates a planner workspace panel. */
     public PlannerWorkspacePanel(PlanSelectionViewModel viewModel, PlanSelectionController controller) {
@@ -43,7 +45,6 @@ public final class PlannerWorkspacePanel extends JPanel implements PropertyChang
         this.viewModel = viewModel;
         this.controller = controller;
 
-        JPanel selector = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 6));
         selector.setBorder(BorderFactory.createEmptyBorder(0, 8, 0, 8));
         selector.add(new JLabel("Plan:"));
         selector.add(planChoices);
@@ -62,6 +63,13 @@ public final class PlannerWorkspacePanel extends JPanel implements PropertyChang
 
     public void setPlanSelectedAction(Consumer<UUID> action) {
         planSelected = action;
+    }
+
+    /** Adds a component to the plan selector row, after the edit button. */
+    public void addToToolbar(JComponent component) {
+        selector.add(component);
+        selector.revalidate();
+        selector.repaint();
     }
 
     /** Sets the planner workspace component. */
