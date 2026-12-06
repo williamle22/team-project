@@ -3,16 +3,17 @@ package use_case.add_term_to_plan;
 import entity.plan.Plan;
 import entity.term.AcademicTerm;
 import entity.term.Season;
-import use_case.PlanRepository;
-import use_case.TermRow;
-
 import java.util.Objects;
 import java.util.Optional;
+import use_case.PlanRepository;
+import use_case.TermRow;
 
 /** Adds and saves the next academic term in a plan. */
 public final class AddTermToPlanInteractor implements AddTermToPlanInputBoundary {
     private final PlanRepository plans;
     private final AddTermToPlanOutputBoundary presenter;
+
+    /** Creates a add term to plan interactor. */
     public AddTermToPlanInteractor(PlanRepository plans, AddTermToPlanOutputBoundary presenter) {
         this.plans = Objects.requireNonNull(plans, "plans");
         this.presenter = Objects.requireNonNull(presenter, "presenter");
@@ -43,8 +44,7 @@ public final class AddTermToPlanInteractor implements AddTermToPlanInputBoundary
         plan.addTerm(term);
 
         plans.save(plan);
-        presenter.prepareSuccessView(new AddTermToPlanOutputData(TermRow.fromPlan(plan),
-                "Added " + term + " to your plan."));
+        presenter.prepareSuccessView(
+                new AddTermToPlanOutputData(TermRow.fromPlan(plan), "Added " + term + " to your plan."));
     }
-
 }

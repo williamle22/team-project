@@ -21,8 +21,8 @@ public final class SectionDropdown {
      *
      * @throws IllegalArgumentException if {@code selected} isn't an index of {@code items}
      */
-    public SectionDropdown(UUID plannedCourseId, String courseCode, String activityType, List<SectionItem> items,
-                           int selected) {
+    public SectionDropdown(
+            UUID plannedCourseId, String courseCode, String activityType, List<SectionItem> items, int selected) {
         this.plannedCourseId = Objects.requireNonNull(plannedCourseId, "plannedCourseId");
         this.courseCode = Objects.requireNonNull(courseCode, "courseCode");
         this.activityType = Objects.requireNonNull(activityType, "activityType");

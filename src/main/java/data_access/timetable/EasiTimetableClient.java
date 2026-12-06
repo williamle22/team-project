@@ -71,9 +71,9 @@ public final class EasiTimetableClient implements TimetableSource {
 
     private CompletableFuture<HttpResponse<String>> request(String code) {
         HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(baseUrl + ENDPOINT + code))
-                .header("Accept", "application/json")
-                .timeout(Duration.ofSeconds(15))
-                .GET();
+                                              .header("Accept", "application/json")
+                                              .timeout(Duration.ofSeconds(15))
+                                              .GET();
 
         return client.sendAsync(builder.build(), HttpResponse.BodyHandlers.ofString());
     }

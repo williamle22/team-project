@@ -17,8 +17,7 @@ public final class TimetableState {
     private String message = "";
 
     /** Creates a state with no plan, empty lists, and an empty message. */
-    public TimetableState() {
-    }
+    public TimetableState() {}
 
     /** Creates a copy of {@code other}. */
     public TimetableState(TimetableState other) {

@@ -81,8 +81,8 @@ public final class DegreeEvaluator {
         return s;
     }
 
-    private static Optional<String> missing(Degree degree, List<ProgramProgress> programs, AcademicSnapshot snapshot,
-                                            boolean certain) {
+    private static Optional<String> missing(
+            Degree degree, List<ProgramProgress> programs, AcademicSnapshot snapshot, boolean certain) {
         ProgramCombinationRule rule = degree.getProgramCombinations();
         List<ProgramType> types = programs.stream().map(ProgramProgress::getType).collect(Collectors.toList());
 
@@ -105,8 +105,8 @@ public final class DegreeEvaluator {
         return differentCredits(programs, snapshot, certain);
     }
 
-    private static Optional<String> differentCredits(List<ProgramProgress> programs, AcademicSnapshot snapshot,
-                                                     boolean certain) {
+    private static Optional<String> differentCredits(
+            List<ProgramProgress> programs, AcademicSnapshot snapshot, boolean certain) {
         Set<String> claimed = new HashSet<>();
         Set<String> usable = new HashSet<>();
 
@@ -121,8 +121,8 @@ public final class DegreeEvaluator {
         double most = credits(usable, snapshot);
 
         if (most < DIFFERENT_CREDITS - 1e-9) {
-            return Optional.of("your programs include only " + most + " different credits; they need "
-                    + DIFFERENT_CREDITS);
+            return Optional.of(
+                    "your programs include only " + most + " different credits; they need " + DIFFERENT_CREDITS);
         }
 
         if (certain && credits(claimed, snapshot) < DIFFERENT_CREDITS - 1e-9) {

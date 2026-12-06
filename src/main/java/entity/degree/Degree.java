@@ -17,7 +17,7 @@ public final class Degree {
 
     /** Creates a degree. An empty {@code eligiblePrograms} means every program counts toward a combination. */
     public Degree(DegreeType type, Completion completion, ProgramCombinationRule programCombinations,
-                  List<String> eligiblePrograms) {
+            List<String> eligiblePrograms) {
         this.type = Objects.requireNonNull(type, "type");
         this.completion = Objects.requireNonNull(completion, "completion");
         this.programCombinations = Objects.requireNonNull(programCombinations, "programCombinations");

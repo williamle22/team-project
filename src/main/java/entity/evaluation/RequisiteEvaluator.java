@@ -57,7 +57,7 @@ public final class RequisiteEvaluator implements RequirementVisitor<EvaluationNo
      * {@code not} fail.
      */
     public RequisiteEvaluator(AcademicSnapshot snapshot, AcademicSnapshot transcript, boolean concurrentAllowed,
-                              MembershipResolver lists) {
+            MembershipResolver lists) {
         this.snapshot = Objects.requireNonNull(snapshot, "snapshot");
         this.transcript = Objects.requireNonNull(transcript, "transcript");
         this.concurrentAllowed = concurrentAllowed;
@@ -93,19 +93,19 @@ public final class RequisiteEvaluator implements RequirementVisitor<EvaluationNo
         List<Status> s = statuses(children);
         int met = Collections.frequency(s, Status.MET);
 
-        return new EvaluationNode(node, Status.atLeast(node.getCount(), s),
-                met + " of " + node.getCount() + " met", children, List.of());
+        return new EvaluationNode(
+                node, Status.atLeast(node.getCount(), s), met + " of " + node.getCount() + " met", children, List.of());
     }
 
     @Override
     public EvaluationNode visitNot(NotReq node) {
-        EvaluationNode child = new RequisiteEvaluator(transcript, transcript, concurrentAllowed, lists)
-                .evaluate(node.getItem());
+        EvaluationNode child =
+                new RequisiteEvaluator(transcript, transcript, concurrentAllowed, lists).evaluate(node.getItem());
         Status s = child.getStatus().negate();
 
         if (s == Status.NOT_MET) {
-            return new EvaluationNode(node, s,
-                    "can't have " + new RequirementPrinter().print(node.getItem()), List.of(child), List.of());
+            return new EvaluationNode(
+                    node, s, "can't have " + new RequirementPrinter().print(node.getItem()), List.of(child), List.of());
         }
 
         return new EvaluationNode(node, s, null, List.of(child), List.of());
@@ -139,8 +139,8 @@ public final class RequisiteEvaluator implements RequirementVisitor<EvaluationNo
         Optional<Integer> grade = r.get().getGrade();
 
         if (grade.isEmpty()) {
-            return EvaluationNode.leaf(node, Status.REVIEW,
-                    "needs at least " + min + "% in " + code + "; no final grade yet", counted);
+            return EvaluationNode.leaf(
+                    node, Status.REVIEW, "needs at least " + min + "% in " + code + "; no final grade yet", counted);
         }
 
         if (grade.get() < min) {
@@ -189,8 +189,8 @@ public final class RequisiteEvaluator implements RequirementVisitor<EvaluationNo
             s = Status.NOT_MET;
         }
 
-        return EvaluationNode.leaf(node, s,
-                s == Status.MET ? null : yes + " of " + node.getAmount() + " credits", counted);
+        return EvaluationNode.leaf(
+                node, s, s == Status.MET ? null : yes + " of " + node.getAmount() + " credits", counted);
     }
 
     /**
@@ -222,30 +222,30 @@ public final class RequisiteEvaluator implements RequirementVisitor<EvaluationNo
 
         Status s = Status.anyOf(statuses(results));
 
-        return results.stream().filter(n -> n.getStatus() == s).findFirst()
+        return results.stream()
+                .filter(n -> n.getStatus() == s)
+                .findFirst()
                 .orElse(EvaluationNode.leaf(node, Status.NOT_MET, "no matching courses"));
     }
 
     @Override
     public EvaluationNode visitGpa(GpaReq node) {
         if (node.getScope().isPresent()) {
-            return EvaluationNode.leaf(node, Status.REVIEW,
-                    "GPA in " + node.getScope().get() + "; check manually");
+            return EvaluationNode.leaf(node, Status.REVIEW, "GPA in " + node.getScope().get() + "; check manually");
         }
 
         OptionalDouble cgpa = snapshot.getCgpa();
 
         if (cgpa.isEmpty()) {
-            return EvaluationNode.leaf(node, Status.REVIEW,
-                    "needs a CGPA of " + node.getMinGpa() + "; CGPA unknown");
+            return EvaluationNode.leaf(node, Status.REVIEW, "needs a CGPA of " + node.getMinGpa() + "; CGPA unknown");
         }
 
         if (cgpa.getAsDouble() >= node.getMinGpa()) {
             return EvaluationNode.leaf(node, Status.MET, null);
         }
 
-        return EvaluationNode.leaf(node, Status.NOT_MET,
-                "needs a CGPA of " + node.getMinGpa() + "; you have " + cgpa.getAsDouble());
+        return EvaluationNode.leaf(
+                node, Status.NOT_MET, "needs a CGPA of " + node.getMinGpa() + "; you have " + cgpa.getAsDouble());
     }
 
     @Override
@@ -309,7 +309,7 @@ public final class RequisiteEvaluator implements RequirementVisitor<EvaluationNo
         }
 
         return ok ? EvaluationNode.leaf(node, Status.MET, null)
-                : EvaluationNode.leaf(node, Status.NOT_MET, node.getText());
+                  : EvaluationNode.leaf(node, Status.NOT_MET, node.getText());
     }
 
     @Override
@@ -348,7 +348,7 @@ public final class RequisiteEvaluator implements RequirementVisitor<EvaluationNo
                     graded.add(r);
                 } else if (unknown == null) {
                     unknown = m == Match.MAYBE ? "can't tell if " + r.getCode() + " counts"
-                            : "no final grade yet for " + r.getCode();
+                                               : "no final grade yet for " + r.getCode();
                 }
             }
 

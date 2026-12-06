@@ -4,5 +4,5 @@ package view;
 public final class ScrollSettings {
     public static final int UNIT_INCREMENT = 60;
 
-    private ScrollSettings() { }
+    private ScrollSettings() {}
 }

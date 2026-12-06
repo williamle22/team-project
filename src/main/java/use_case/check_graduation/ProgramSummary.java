@@ -52,11 +52,8 @@ public final class ProgramSummary {
             return false;
         }
         ProgramSummary that = (ProgramSummary) o;
-        return code.equals(that.code)
-                && title.equals(that.title)
-                && enrolment.equals(that.enrolment)
-                && completion.equals(that.completion)
-                && notes.equals(that.notes);
+        return code.equals(that.code) && title.equals(that.title) && enrolment.equals(that.enrolment)
+                && completion.equals(that.completion) && notes.equals(that.notes);
     }
 
     @Override
@@ -66,7 +63,7 @@ public final class ProgramSummary {
 
     @Override
     public String toString() {
-        return "ProgramSummary{" + code + " \"" + title + "\", enrolment=" + enrolment.getStatus() + ", completion="
-                + completion.getStatus() + ", notes=" + notes + "}";
+        return "ProgramSummary{" + code + " \"" + title + "\", enrolment=" + enrolment.getStatus()
+                + ", completion=" + completion.getStatus() + ", notes=" + notes + "}";
     }
 }

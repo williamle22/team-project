@@ -35,8 +35,8 @@ public final class SearchCoursesInteractor implements SearchCoursesInputBoundary
 
         int totalMatches = matches.size();
         List<Course> results = matches.subList(0, Math.min(MAX_RESULTS, matches.size()));
-        List<SearchResultItem> items = results.stream().map(SearchCoursesInteractor::toItem)
-                .collect(Collectors.toList());
+        List<SearchResultItem> items =
+                results.stream().map(SearchCoursesInteractor::toItem).collect(Collectors.toList());
 
         presenter.prepareSuccessView(new SearchCoursesOutputData(items, totalMatches));
     }

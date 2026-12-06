@@ -25,8 +25,8 @@ public final class SearchCoursesController {
      * holds campus values as the backend writes them, such as {@code "utsg"}. {@code breadth} holds breadth category
      * numbers (1-5).
      */
-    public void execute(String query, String designator, Set<Integer> levels, Set<String> campuses,
-                        Set<Integer> breadth) {
+    public void execute(
+            String query, String designator, Set<Integer> levels, Set<String> campuses, Set<Integer> breadth) {
         SearchFilters filters = new SearchFilters(designator, levels,
                 campuses.stream().map(Campus::fromString).collect(Collectors.toSet()),
                 breadth.stream().map(BreadthCategory::fromInt).collect(Collectors.toSet()));

@@ -66,8 +66,9 @@ public final class CheckEligibilityPresenter implements CheckEligibilityOutputBo
 
     private static List<EligibilityLineView> toViews(List<EligibilityLine> lines) {
         return lines.stream()
-                .map(l -> new EligibilityLineView(l.getText(), status(l.getStatus()), reason(l),
-                        toViews(l.getChildren())))
+                .map(l
+                        -> new EligibilityLineView(
+                                l.getText(), status(l.getStatus()), reason(l), toViews(l.getChildren())))
                 .collect(Collectors.toList());
     }
 

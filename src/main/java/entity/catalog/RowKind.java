@@ -12,7 +12,10 @@ package entity.catalog;
  * </ul>
  */
 public enum RowKind {
-    ALLOCATION("allocation"), CONSTRAINT("constraint"), LIMIT("limit"), CHOICE("choice");
+    ALLOCATION("allocation"),
+    CONSTRAINT("constraint"),
+    LIMIT("limit"),
+    CHOICE("choice");
 
     private final String value;
 
