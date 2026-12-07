@@ -1,0 +1,80 @@
+@startuml
+title UC6 — Rename a plan · Class diagram
+skinparam dpi 150
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam classBackgroundColor white
+hide empty members
+
+package "Frameworks & Drivers" as UI #D4E4F6 {
+  class PlannerWorkspacePanel
+  class AppBuilder {
+    + showPlan(planId)
+  }
+}
+
+package "Interface Adapters" as IA #D3EDD4 {
+  class PlanSelectionController {
+    + rename(planId, name)
+  }
+  class PlanSelectionPresenter
+  class PlanSelectionViewModel
+  class PlanSelectionState
+}
+
+package "Application Business Rules" as ABR #F9D3CF {
+  interface RenamePlanInputBoundary {
+    + execute(input)
+  }
+  class RenamePlanInteractor {
+    + execute(input)
+  }
+  interface RenamePlanOutputBoundary {
+    + present(plans, selectedPlanId)
+    + prepareFailView(message)
+  }
+  interface PlanRepository {
+    + listPlans()
+    + save(plan)
+  }
+  interface PlanReader {
+    + findPlan(planId)
+  }
+  class RenamePlanInputData
+  class PlanSummary
+}
+
+package "Enterprise Business Rules" as EBR #FFF1BF {
+  class Plan {
+    + rename(name)
+  }
+}
+
+package "Frameworks & Drivers" as DATA #D4E4F6 {
+  class JsonPlanRepository
+}
+
+PlannerWorkspacePanel --> PlanSelectionController
+PlanSelectionController --> RenamePlanInputBoundary
+RenamePlanInputBoundary <|.. RenamePlanInteractor
+RenamePlanInteractor --> RenamePlanOutputBoundary
+RenamePlanOutputBoundary <|.. PlanSelectionPresenter
+PlanSelectionPresenter --> PlanSelectionViewModel
+PlanSelectionViewModel --> PlanSelectionState
+RenamePlanInteractor --> PlanRepository
+PlanReader <|-- PlanRepository
+PlanRepository <|.. JsonPlanRepository
+PlanReader ..> Plan
+PlanSelectionController ..> RenamePlanInputData
+RenamePlanInputBoundary ..> RenamePlanInputData
+PlanRepository ..> PlanSummary
+RenamePlanOutputBoundary ..> PlanSummary
+PlannerWorkspacePanel ..> AppBuilder : selection callback
+AppBuilder --> PlanRepository
+RenamePlanInteractor ..> Plan
+
+legend bottom
+PlannerWorkspacePanel listens for plan selection state changes.
+endlegend
+@enduml

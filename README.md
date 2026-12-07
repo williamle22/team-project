@@ -430,22 +430,112 @@ _Not added yet._
 #### Use Case 5: Edit a Plan
 
 <details>
-<summary>Show diagram</summary>
+<summary>See details</summary>
 
-_Not added yet._
-
-<!-- ![Use Case 5 class diagram](docs/diagrams/images/uc5-edit-plan-class.png) -->
+> <details>
+> <summary>Add a term</summary>
+>
+> ![Add a term — class diagram](docs/diagrams/images/uc5-add-term-class.png)
+>
+> </details>
+>
+> <details>
+> <summary>Remove a term</summary>
+>
+> ![Remove a term — class diagram](docs/diagrams/images/uc5-remove-term-class.png)
+>
+> </details>
+>
+> <details>
+> <summary>Add a course</summary>
+>
+> ![Add a course — class diagram](docs/diagrams/images/uc5-add-course-class.png)
+>
+> </details>
+>
+> <details>
+> <summary>Move a course</summary>
+>
+> ![Move a course — class diagram](docs/diagrams/images/uc5-move-course-class.png)
+>
+> </details>
+>
+> <details>
+> <summary>Remove a course</summary>
+>
+> ![Remove a course — class diagram](docs/diagrams/images/uc5-remove-course-class.png)
+>
+> </details>
+>
+> <details>
+> <summary>Add a program</summary>
+>
+> ![Add a program — class diagram](docs/diagrams/images/uc5-add-program-class.png)
+>
+> </details>
+>
+> <details>
+> <summary>Change a program status</summary>
+>
+> ![Change a program status — class diagram](docs/diagrams/images/uc5-change-program-status-class.png)
+>
+> </details>
+>
+> <details>
+> <summary>Remove a program</summary>
+>
+> ![Remove a program — class diagram](docs/diagrams/images/uc5-remove-program-class.png)
+>
+> </details>
 
 </details>
 
 #### Use Case 6: Manage Plans
 
 <details>
-<summary>Show diagram</summary>
+<summary>See details</summary>
 
-_Not added yet._
-
-<!-- ![Use Case 6 class diagram](docs/diagrams/images/uc6-manage-plans-class.png) -->
+> <details>
+> <summary>List saved plans</summary>
+>
+> ![List saved plans — class diagram](docs/diagrams/images/uc6-list-plans-class.png)
+>
+> </details>
+>
+> <details>
+> <summary>Open a plan</summary>
+>
+> ![Open a plan — class diagram](docs/diagrams/images/uc6-open-plan-class.png)
+>
+> </details>
+>
+> <details>
+> <summary>Create a plan</summary>
+>
+> ![Create a plan — class diagram](docs/diagrams/images/uc6-create-plan-class.png)
+>
+> </details>
+>
+> <details>
+> <summary>Duplicate a plan</summary>
+>
+> ![Duplicate a plan — class diagram](docs/diagrams/images/uc6-duplicate-plan-class.png)
+>
+> </details>
+>
+> <details>
+> <summary>Rename a plan</summary>
+>
+> ![Rename a plan — class diagram](docs/diagrams/images/uc6-rename-plan-class.png)
+>
+> </details>
+>
+> <details>
+> <summary>Delete a plan</summary>
+>
+> ![Delete a plan — class diagram](docs/diagrams/images/uc6-delete-plan-class.png)
+>
+> </details>
 
 </details>
 
@@ -539,22 +629,112 @@ _Not added yet._
 #### Use Case 5: Edit a Plan
 
 <details>
-<summary>Show diagram</summary>
+<summary>See details</summary>
 
-_Not added yet._
-
-<!-- ![Use Case 5 sequence diagram](docs/diagrams/images/uc5-edit-plan-sequence.png) -->
+> <details>
+> <summary>Add a term</summary>
+>
+> ![Add a term — sequence diagram](docs/diagrams/images/uc5-add-term-sequence.png)
+>
+> </details>
+>
+> <details>
+> <summary>Remove a term</summary>
+>
+> ![Remove a term — sequence diagram](docs/diagrams/images/uc5-remove-term-sequence.png)
+>
+> </details>
+>
+> <details>
+> <summary>Add a course</summary>
+>
+> ![Add a course — sequence diagram](docs/diagrams/images/uc5-add-course-sequence.png)
+>
+> </details>
+>
+> <details>
+> <summary>Move a course</summary>
+>
+> ![Move a course — sequence diagram](docs/diagrams/images/uc5-move-course-sequence.png)
+>
+> </details>
+>
+> <details>
+> <summary>Remove a course</summary>
+>
+> ![Remove a course — sequence diagram](docs/diagrams/images/uc5-remove-course-sequence.png)
+>
+> </details>
+>
+> <details>
+> <summary>Add a program</summary>
+>
+> ![Add a program — sequence diagram](docs/diagrams/images/uc5-add-program-sequence.png)
+>
+> </details>
+>
+> <details>
+> <summary>Change a program status</summary>
+>
+> ![Change a program status — sequence diagram](docs/diagrams/images/uc5-change-program-status-sequence.png)
+>
+> </details>
+>
+> <details>
+> <summary>Remove a program</summary>
+>
+> ![Remove a program — sequence diagram](docs/diagrams/images/uc5-remove-program-sequence.png)
+>
+> </details>
 
 </details>
 
 #### Use Case 6: Manage Plans
 
 <details>
-<summary>Show diagram</summary>
+<summary>See details</summary>
 
-_Not added yet._
-
-<!-- ![Use Case 6 sequence diagram](docs/diagrams/images/uc6-manage-plans-sequence.png) -->
+> <details>
+> <summary>List saved plans</summary>
+>
+> ![List saved plans — sequence diagram](docs/diagrams/images/uc6-list-plans-sequence.png)
+>
+> </details>
+>
+> <details>
+> <summary>Open a plan</summary>
+>
+> ![Open a plan — sequence diagram](docs/diagrams/images/uc6-open-plan-sequence.png)
+>
+> </details>
+>
+> <details>
+> <summary>Create a plan</summary>
+>
+> ![Create a plan — sequence diagram](docs/diagrams/images/uc6-create-plan-sequence.png)
+>
+> </details>
+>
+> <details>
+> <summary>Duplicate a plan</summary>
+>
+> ![Duplicate a plan — sequence diagram](docs/diagrams/images/uc6-duplicate-plan-sequence.png)
+>
+> </details>
+>
+> <details>
+> <summary>Rename a plan</summary>
+>
+> ![Rename a plan — sequence diagram](docs/diagrams/images/uc6-rename-plan-sequence.png)
+>
+> </details>
+>
+> <details>
+> <summary>Delete a plan</summary>
+>
+> ![Delete a plan — sequence diagram](docs/diagrams/images/uc6-delete-plan-sequence.png)
+>
+> </details>
 
 </details>
 

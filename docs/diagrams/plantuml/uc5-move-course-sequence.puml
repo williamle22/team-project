@@ -1,0 +1,89 @@
+@startuml
+title UC5 — Move a course · Sequence diagram
+skinparam ParticipantBackgroundColor white
+skinparam ParticipantBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam maxMessageSize 210
+hide footbox
+
+actor Student
+box "Frameworks & Drivers" #D4E4F6
+  participant TermRowPanel as View
+  participant AcademicPlannerPanel as Planner
+  participant ProgramSectionPanel as Programs
+end box
+box "Interface Adapters" #D3EDD4
+  participant PlanController as Controller
+  participant AcademicPlannerPresenter as Presenter
+  participant AcademicPlannerViewModel as ViewModel
+end box
+box "Application Business Rules" #F9D3CF
+  participant AddCourseToPlanInteractor as Interactor
+end box
+box "Enterprise Business Rules" #FFF1BF
+  participant Plan
+end box
+box "Frameworks & Drivers" #D4E4F6
+  participant JsonPlanRepository as Repo
+  participant LiveCatalogRepository as Catalog
+end box
+
+Student -> View : Drag a planned course to a different term row
+View -> Controller : moveCourse(planId, courseCode, sourceYear, sourceSeason, targetYear, targetSeason)
+Controller -> Interactor : execute(AddCourseToPlanInputData)
+Interactor -> Repo : findPlan(planId)
+Repo --> Interactor : Optional<Plan>
+break Plan missing
+  Interactor -> Presenter : prepareFailView(plan missing message)
+  Presenter -> ViewModel : setState(AcademicPlannerState with error message)
+  Presenter -> ViewModel : firePropertyChanged()
+  ViewModel -> Planner : propertyChange(event)
+  Planner -> Planner : Display error and keep current rows
+end
+Interactor -> Catalog : findCourse(code)
+Catalog --> Interactor : Optional catalog entry
+break Catalog entry missing
+  Interactor -> Presenter : prepareFailView(catalog entry missing message)
+  Presenter -> ViewModel : setState(AcademicPlannerState with error message)
+  Presenter -> ViewModel : firePropertyChanged()
+  ViewModel -> Planner : propertyChange(event)
+  Planner -> Planner : Display error and keep current rows
+end
+Interactor -> Plan : coursesIn(sourceTerm)
+Plan --> Interactor : Planned courses in source term
+Interactor -> Interactor : Find the matching course ID
+break Course missing from source term
+  Interactor -> Presenter : prepareFailView(missing course message)
+  Presenter -> ViewModel : setState(AcademicPlannerState with error message)
+  Presenter -> ViewModel : firePropertyChanged()
+  ViewModel -> Planner : propertyChange(event)
+  Planner -> Planner : Display error and keep current rows
+end
+Interactor -> Interactor : Derive placement from course and target term
+note over Interactor, Plan
+  Summer uses F. Full-year fall/winter uses Y.
+  Fall and winter half courses use F and S, respectively.
+end note
+Interactor -> Plan : moveCourse(courseId, placement)
+break Required term missing or identical placement exists
+  Interactor -> Presenter : prepareFailView(placement error)
+  Presenter -> ViewModel : setState(AcademicPlannerState with error message)
+  Presenter -> ViewModel : firePropertyChanged()
+  ViewModel -> Planner : propertyChange(event)
+  Planner -> Planner : Display error and keep current rows
+end
+Interactor -> Repo : save(plan)
+Interactor -> Interactor : Build updated rows with TermRow.fromPlan(plan)
+Interactor -> Presenter : prepareSuccessView(AddCourseToPlanOutputData)
+Presenter -> ViewModel : setState(AcademicPlannerState)
+Presenter -> ViewModel : firePropertyChanged()
+ViewModel -> Programs : propertyChange(event)
+Programs -> Programs : Redraw program cards and message
+ViewModel -> Planner : propertyChange(event)
+Planner -> Planner : Redraw term rows and message
+note over Planner, ViewModel
+  The state event also refreshes grades (UC9)
+  and graduation progress (UC10).
+end note
+@enduml

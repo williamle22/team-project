@@ -1,0 +1,76 @@
+@startuml
+title UC5 — Add a term · Class diagram
+skinparam dpi 150
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam classBackgroundColor white
+hide empty members
+
+package "Frameworks & Drivers" as UI #D4E4F6 {
+  class AcademicPlannerPanel
+}
+
+package "Interface Adapters" as IA #D3EDD4 {
+  class PlanController {
+    + addTerm(planId, season, year)
+  }
+  class AcademicPlannerPresenter
+  class AcademicPlannerViewModel
+  class AcademicPlannerState
+}
+
+package "Application Business Rules" as ABR #F9D3CF {
+  interface AddTermToPlanInputBoundary {
+    + execute(input)
+  }
+  class AddTermToPlanInteractor {
+    + execute(input)
+  }
+  interface AddTermToPlanOutputBoundary {
+    + prepareSuccessView(data)
+    + prepareFailView(message)
+  }
+  interface PlanRepository {
+    + save(plan)
+  }
+  interface PlanReader {
+    + findPlan(planId)
+  }
+  class AddTermToPlanInputData
+  class AddTermToPlanOutputData
+  class TermRow
+}
+
+package "Enterprise Business Rules" as EBR #FFF1BF {
+  class Plan {
+    + addTerm(term)
+  }
+}
+
+package "Frameworks & Drivers" as DATA #D4E4F6 {
+  class JsonPlanRepository
+}
+
+AcademicPlannerPanel --> PlanController
+PlanController --> AddTermToPlanInputBoundary
+AddTermToPlanInputBoundary <|.. AddTermToPlanInteractor
+AddTermToPlanInteractor --> AddTermToPlanOutputBoundary
+AddTermToPlanOutputBoundary <|.. AcademicPlannerPresenter
+AcademicPlannerPresenter --> AcademicPlannerViewModel
+AcademicPlannerViewModel --> AcademicPlannerState
+AddTermToPlanInteractor --> PlanRepository
+PlanReader <|-- PlanRepository
+PlanRepository <|.. JsonPlanRepository
+PlanReader ..> Plan
+PlanController ..> AddTermToPlanInputData
+AddTermToPlanInputBoundary ..> AddTermToPlanInputData
+AddTermToPlanOutputBoundary ..> AddTermToPlanOutputData
+AddTermToPlanInteractor ..> AddTermToPlanOutputData
+AddTermToPlanOutputData --> TermRow
+AddTermToPlanInteractor ..> Plan
+
+legend bottom
+AcademicPlannerPanel and ProgramSectionPanel listen for planner state changes.
+endlegend
+@enduml
