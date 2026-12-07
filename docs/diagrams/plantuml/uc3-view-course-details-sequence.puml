@@ -1,0 +1,55 @@
+@startuml uc3-view-course-details-sequence
+title Use Case 3: View Course Details (sequence diagram)
+skinparam dpi 150
+skinparam shadowing false
+skinparam sequence {
+  ParticipantBackgroundColor white
+  ParticipantBorderColor black
+  ActorBackgroundColor white
+  ActorBorderColor black
+  DatabaseBackgroundColor white
+  DatabaseBorderColor black
+  ArrowColor black
+  LifeLineBorderColor black
+  BoxBorderColor black
+}
+skinparam database {
+  BackgroundColor white
+  BorderColor black
+}
+skinparam sequenceMessageAlign left
+autonumber
+
+actor Student
+participant "SearchPanel" as Search <<view>>
+participant "ViewCourseDetailsController" as Controller
+participant "ViewCourseDetailsInteractor" as Interactor
+participant "CatalogReader" as Catalog <<interface>>
+participant "ViewCourseDetailsPresenter" as Presenter
+participant "ViewCourseDetailsViewModel" as ViewModel
+participant "CourseDetailsPanel" as Panel <<view>>
+
+Student -> Search : selects a course
+Search -> Controller : execute(courseCode)
+Controller -> Interactor : execute(inputData)
+Interactor -> Catalog : isLoaded()
+
+alt catalog is still loading
+  Interactor -> Presenter : prepareFailView("Course data is still loading.")
+else catalog is loaded
+  Interactor -> Catalog : look up the course
+  alt course is not in the calendar
+    Interactor -> Presenter : prepareFailView(code + " isn't in the current calendar.")
+  else course found
+    Interactor -> Interactor : build readable and calendar text\nfor prerequisites, corequisites, exclusions
+    Interactor -> Presenter : prepareSuccessView(outputData)
+  end
+end
+
+Presenter -> ViewModel : setState(state)
+Presenter -> ViewModel : firePropertyChanged()
+ViewModel -> Panel : propertyChange(evt)
+Panel -> Panel : redraw: show details or the error message
+Panel --> Student : course details shown
+
+@enduml

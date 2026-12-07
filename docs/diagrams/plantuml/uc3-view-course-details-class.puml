@@ -1,0 +1,120 @@
+@startuml uc3-view-course-details-class
+skinparam nodesep 60
+skinparam ranksep 130
+
+skinparam dpi 150
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+title Use Case 3: View Course Details
+
+skinparam linetype ortho
+
+skinparam packageStyle rectangle
+
+skinparam package {
+  BackgroundColor #D4E4F6
+  FontColor black
+  BorderColor white
+  TitleAlignment right
+}
+
+skinparam class {
+  BackgroundColor white
+  BorderColor black
+  ArrowColor black
+}
+
+hide empty members
+
+package "Frameworks & Drivers" #DAE8FC {
+  class CourseDetailsPanel {
+    -viewModel : ViewCourseDetailsViewModel
+    +propertyChange(evt : PropertyChangeEvent) : void
+  }
+  class InMemoryCatalogRepository
+}
+
+package "Interface Adapters" #D5E8D4 {
+  class ViewCourseDetailsController {
+    -interactor : ViewCourseDetailsInputBoundary
+    +execute(courseCode : String) : void
+  }
+  class ViewCourseDetailsPresenter {
+    -viewModel : ViewCourseDetailsViewModel
+    +prepareSuccessView(data : ViewCourseDetailsOutputData) : void
+    +prepareFailView(message : String) : void
+  }
+  class ViewCourseDetailsViewModel
+  class ViewCourseDetailsState {
+    -heading : String
+    -facts : String
+    -sessions : String
+    -description : String
+    -courseCode : String
+    -error : String
+  }
+  class ViewCourseDetailsRequirementBlock {
+    -title : String
+    -readable : String
+    -calendarText : String
+  }
+  abstract class "ViewModel<S>" as ViewModel {
+    +getState() : S
+    +setState(state : S) : void
+    +firePropertyChanged() : void
+    +addPropertyChangeListener(l : PropertyChangeListener) : void
+  }
+}
+
+package "Application Business Rules" #F8CECC {
+  interface ViewCourseDetailsInputBoundary {
+    +execute(input : ViewCourseDetailsInputData) : void
+  }
+  interface ViewCourseDetailsOutputBoundary {
+    +prepareSuccessView(data : ViewCourseDetailsOutputData) : void
+    +prepareFailView(message : String) : void
+  }
+  class ViewCourseDetailsInteractor {
+    -catalog : CatalogReader
+    -presenter : ViewCourseDetailsOutputBoundary
+    +execute(input : ViewCourseDetailsInputData) : void
+  }
+  class ViewCourseDetailsInputData {
+    -courseCode : String
+  }
+  class ViewCourseDetailsOutputData
+  class RequirementText {
+    -readable : String
+    -calendarText : String
+    -notes : List<String>
+  }
+  interface CatalogReader {
+    +isLoaded() : boolean
+  }
+}
+
+package "Enterprise Business Rules" #FFF2CC {
+  class Course
+  class RequirementPrinter
+}
+
+CourseDetailsPanel ..> ViewCourseDetailsViewModel
+ViewCourseDetailsController --> ViewCourseDetailsInputBoundary
+ViewCourseDetailsController ..> ViewCourseDetailsInputData
+ViewCourseDetailsInteractor ..|> ViewCourseDetailsInputBoundary
+ViewCourseDetailsInteractor --> ViewCourseDetailsOutputBoundary
+ViewCourseDetailsInteractor --> CatalogReader
+ViewCourseDetailsInteractor ..> ViewCourseDetailsOutputData
+ViewCourseDetailsInteractor ..> RequirementText
+ViewCourseDetailsInteractor ..> RequirementPrinter
+ViewCourseDetailsInteractor ..> Course
+ViewCourseDetailsOutputData o-- RequirementText
+ViewCourseDetailsPresenter ..|> ViewCourseDetailsOutputBoundary
+ViewCourseDetailsPresenter --> ViewCourseDetailsViewModel
+ViewCourseDetailsViewModel --|> ViewModel
+ViewCourseDetailsViewModel o-- ViewCourseDetailsState
+ViewCourseDetailsState o-- ViewCourseDetailsRequirementBlock
+InMemoryCatalogRepository ..|> CatalogReader
+
+@enduml
