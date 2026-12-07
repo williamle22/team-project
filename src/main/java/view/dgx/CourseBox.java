@@ -6,6 +6,7 @@ import java.awt.Component;
 import java.awt.FlowLayout;
 import java.awt.Point;
 import java.awt.datatransfer.StringSelection;
+import java.awt.datatransfer.Transferable;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.List;
@@ -68,7 +69,7 @@ public final class CourseBox extends JPanel {
                 }
 
                 @Override
-                protected java.awt.datatransfer.Transferable createTransferable(JComponent component) {
+                protected Transferable createTransferable(JComponent component) {
                     return new StringSelection("MOVE|" + sourceYear + "|" + sourceSeason + "|" + courseCode);
                 }
 
@@ -78,7 +79,7 @@ public final class CourseBox extends JPanel {
                 }
 
                 @Override
-                protected void exportDone(JComponent source, java.awt.datatransfer.Transferable data, int action) {
+                protected void exportDone(JComponent source, Transferable data, int action) {
                     dragStateChanged.accept(false);
                 }
             });
