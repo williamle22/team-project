@@ -3,10 +3,29 @@ package view;
 import interface_adapter.view_course_details.ViewCourseDetailsRequirementBlock;
 import interface_adapter.view_course_details.ViewCourseDetailsState;
 import interface_adapter.view_course_details.ViewCourseDetailsViewModel;
-import java.awt.*;
+import java.awt.BorderLayout;
+import java.awt.CardLayout;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.Point;
+import java.awt.Rectangle;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
-import javax.swing.*;
+import java.util.function.Consumer;
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
+import javax.swing.Scrollable;
+import javax.swing.ScrollPaneConstants;
+import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
 
 /**
  * The course details panel for Use Case 3: heading, facts, sessions, description, and the prerequisites,
@@ -28,7 +47,14 @@ public final class CourseDetailsPanel extends JPanel implements PropertyChangeLi
     private final CardLayout cards = new CardLayout();
     private final JPanel content = new JPanel(cards);
     private final JScrollPane scroll;
+    private final JButton evaluationsButton = new JButton("Evaluations");
+    private Consumer<String> onShowEvaluations = code -> { };
 
+    /**
+     * Creates the panel and listens to the view model.
+     *
+     * @param viewModel the course details view model
+     */
     public CourseDetailsPanel(ViewCourseDetailsViewModel viewModel) {
         super(new BorderLayout());
         this.viewModel = viewModel;
@@ -38,12 +64,17 @@ public final class CourseDetailsPanel extends JPanel implements PropertyChangeLi
         requirements.setLayout(new BoxLayout(requirements, BoxLayout.Y_AXIS));
         requirements.setAlignmentX(Component.LEFT_ALIGNMENT);
 
+        evaluationsButton.setAlignmentX(Component.LEFT_ALIGNMENT);
+        evaluationsButton.addActionListener(
+                e -> onShowEvaluations.accept(viewModel.getState().getCourseCode()));
+
         WidthTrackingPanel details = new WidthTrackingPanel();
         details.setLayout(new BoxLayout(details, BoxLayout.Y_AXIS));
         details.add(heading);
         details.add(Box.createVerticalStrut(4));
         details.add(facts);
         details.add(sessions);
+        details.add(evaluationsButton);
         details.add(Box.createVerticalStrut(8));
         details.add(description);
         details.add(Box.createVerticalStrut(8));
@@ -67,6 +98,15 @@ public final class CourseDetailsPanel extends JPanel implements PropertyChangeLi
     public void clear() {
         message.setText("Select a course to see its details.");
         cards.show(content, MESSAGE_CARD);
+    }
+
+    /**
+     * Sets what happens when the Evaluations button is clicked.
+     *
+     * @param onShowEvaluations receives the code of the course being shown
+     */
+    public void setOnShowEvaluations(Consumer<String> onShowEvaluations) {
+        this.onShowEvaluations = onShowEvaluations;
     }
 
     @Override

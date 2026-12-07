@@ -17,6 +17,7 @@ public final class Main {
                 .addCatalogSync()
                 .addSearch()
                 .addCourseDetails()
+                .addCourseEvals()
                 .addGrades()
                 .addTimetable()
                 .addEligibility()
