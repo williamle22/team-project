@@ -11,31 +11,31 @@ class AddTermToPlanInputDataTest {
 
     @Test
     void storesPlanSeasonAndYear() {
-        AddTermToPlanInputData input = new AddTermToPlanInputData(PLAN_ID, Season.SUMMER, 2027);
+        AddTermToPlanInputData input = new AddTermToPlanInputData(PLAN_ID, Season.SUMMER.name(), 2027);
         assertEquals(PLAN_ID, input.getPlanId());
-        assertEquals(Season.SUMMER, input.getSeason());
+        assertEquals(Season.SUMMER.name(), input.getSeason());
         assertEquals(2027, input.getYear());
     }
 
     @Test
     void validatesRequiredValues() {
-        assertThrows(NullPointerException.class, () -> new AddTermToPlanInputData(null, Season.FALL, 2027));
+        assertThrows(NullPointerException.class, () -> new AddTermToPlanInputData(null, Season.FALL.name(), 2027));
         assertThrows(NullPointerException.class, () -> new AddTermToPlanInputData(PLAN_ID, null, 2027));
-        assertThrows(IllegalArgumentException.class, () -> new AddTermToPlanInputData(PLAN_ID, Season.FALL, 0));
+        assertThrows(IllegalArgumentException.class, () -> new AddTermToPlanInputData(PLAN_ID, Season.FALL.name(), 0));
     }
 
     @Test
     void equalityAndStringIncludeTerm() {
-        AddTermToPlanInputData input = new AddTermToPlanInputData(PLAN_ID, Season.SUMMER, 2027);
-        AddTermToPlanInputData same = new AddTermToPlanInputData(PLAN_ID, Season.SUMMER, 2027);
+        AddTermToPlanInputData input = new AddTermToPlanInputData(PLAN_ID, Season.SUMMER.name(), 2027);
+        AddTermToPlanInputData same = new AddTermToPlanInputData(PLAN_ID, Season.SUMMER.name(), 2027);
         assertEquals(input, input);
         assertEquals(input, same);
         assertEquals(input.hashCode(), same.hashCode());
         assertNotEquals(input, null);
         assertNotEquals(input, "not an input");
-        assertNotEquals(input, new AddTermToPlanInputData(UUID.randomUUID(), Season.SUMMER, 2027));
-        assertNotEquals(input, new AddTermToPlanInputData(PLAN_ID, Season.FALL, 2027));
-        assertNotEquals(input, new AddTermToPlanInputData(PLAN_ID, Season.SUMMER, 2028));
+        assertNotEquals(input, new AddTermToPlanInputData(UUID.randomUUID(), Season.SUMMER.name(), 2027));
+        assertNotEquals(input, new AddTermToPlanInputData(PLAN_ID, Season.FALL.name(), 2027));
+        assertNotEquals(input, new AddTermToPlanInputData(PLAN_ID, Season.SUMMER.name(), 2028));
         assertTrue(input.toString().contains("SUMMER 2027"));
     }
 }

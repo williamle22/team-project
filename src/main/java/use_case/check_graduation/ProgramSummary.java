@@ -14,6 +14,7 @@ public final class ProgramSummary {
     private final RowLine completion;
     private final List<String> notes;
 
+    /** Creates one program's result. */
     public ProgramSummary(String code, String title, RowLine enrolment, RowLine completion, List<String> notes) {
         this.code = Objects.requireNonNull(code, "code");
         this.title = Objects.requireNonNull(title, "title");
@@ -51,11 +52,8 @@ public final class ProgramSummary {
             return false;
         }
         ProgramSummary that = (ProgramSummary) o;
-        return code.equals(that.code)
-                && title.equals(that.title)
-                && enrolment.equals(that.enrolment)
-                && completion.equals(that.completion)
-                && notes.equals(that.notes);
+        return code.equals(that.code) && title.equals(that.title) && enrolment.equals(that.enrolment)
+                && completion.equals(that.completion) && notes.equals(that.notes);
     }
 
     @Override
@@ -65,7 +63,7 @@ public final class ProgramSummary {
 
     @Override
     public String toString() {
-        return "ProgramSummary{" + code + " \"" + title + "\", enrolment=" + enrolment.getStatus() + ", completion="
-                + completion.getStatus() + ", notes=" + notes + "}";
+        return "ProgramSummary{" + code + " \"" + title + "\", enrolment=" + enrolment.getStatus()
+                + ", completion=" + completion.getStatus() + ", notes=" + notes + "}";
     }
 }

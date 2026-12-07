@@ -8,6 +8,7 @@ public final class CatalogVersion {
     private final String schoolYear;
     private final Instant lastUpdated;
 
+    /** Creates a catalog version. */
     public CatalogVersion(String schoolYear, Instant lastUpdated) {
         this.schoolYear = Objects.requireNonNull(schoolYear, "schoolYear");
         this.lastUpdated = Objects.requireNonNull(lastUpdated, "lastUpdated");

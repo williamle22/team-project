@@ -1,10 +1,10 @@
 package data_access.catalog;
 
-import entity.catalog.*;
-import org.sqlite.SQLiteConfig;
-import use_case.CatalogLoadException;
-import use_case.CatalogOutdatedException;
-
+import entity.catalog.Campus;
+import entity.catalog.CatalogVersion;
+import entity.catalog.Course;
+import entity.catalog.Program;
+import entity.catalog.ProgramType;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -13,6 +13,9 @@ import java.sql.Statement;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import org.sqlite.SQLiteConfig;
+import use_case.CatalogLoadException;
+import use_case.CatalogOutdatedException;
 
 /** Loads a catalog from the SQLite file that dgx-backend serves. */
 public final class SqliteCatalogLoader {
@@ -40,7 +43,8 @@ public final class SqliteCatalogLoader {
             List<Program> programs = loadPrograms(conn);
 
             long ms = (System.nanoTime() - start) / 1_000_000;
-            System.err.println("loaded " + courses.size() + " courses and " + programs.size() + " programs in " + ms + " ms");
+            System.err.println(
+                    "loaded " + courses.size() + " courses and " + programs.size() + " programs in " + ms + " ms");
 
             return new InMemoryCatalogRepository(courses, programs, version);
         } catch (SQLException e) {
@@ -53,16 +57,19 @@ public final class SqliteCatalogLoader {
             int v = rs.getInt(1);
 
             if (v > SUPPORTED_SCHEMA_VERSION) {
-                throw new CatalogLoadException("catalog schema " + v + " is newer than this app supports; update the app");
+                throw new CatalogLoadException(
+                        "catalog schema " + v + " is newer than this app supports; update the app");
             }
             if (v < SUPPORTED_SCHEMA_VERSION) {
-                throw new CatalogOutdatedException("catalog schema " + v + " is older than " + SUPPORTED_SCHEMA_VERSION + "; download it again");
+                throw new CatalogOutdatedException(
+                        "catalog schema " + v + " is older than " + SUPPORTED_SCHEMA_VERSION + "; download it again");
             }
         }
     }
 
     private CatalogVersion loadVersion(Connection conn) throws SQLException {
-        try (Statement st = conn.createStatement(); ResultSet rs = st.executeQuery("SELECT school_year, last_updated FROM version ORDER BY school_year DESC LIMIT 1")) {
+        String sql = "SELECT school_year, last_updated FROM version ORDER BY school_year DESC LIMIT 1";
+        try (Statement st = conn.createStatement(); ResultSet rs = st.executeQuery(sql)) {
             if (!rs.next()) {
                 throw new CatalogLoadException("catalog has no version row");
             }
@@ -73,17 +80,19 @@ public final class SqliteCatalogLoader {
     private List<Course> loadCourses(Connection conn) throws SQLException {
         List<Course> courses = new ArrayList<>();
 
-        try (Statement st = conn.createStatement(); ResultSet rs = st.executeQuery("SELECT code, designator, number, level, weight, campus, title, description, prerequisites, corequisites, exclusions, breadth, sessions FROM courses")) {
+        String sql = "SELECT code, designator, number, level, weight, campus, title, description, prerequisites, "
+                + "corequisites, exclusions, breadth, sessions FROM courses";
+        try (Statement st = conn.createStatement(); ResultSet rs = st.executeQuery(sql)) {
             while (rs.next()) {
                 String code = rs.getString("code");
                 try {
-                    courses.add(new Course(
-                            code, rs.getString("designator"), rs.getString("number"), rs.getInt("level"), rs.getDouble("weight"),
-                            Campus.fromString(rs.getString("campus")), rs.getString("title"), rs.getString("description"),
-                            mapper.parseRequisite(rs.getString("prerequisites")), mapper.parseRequisite(rs.getString("corequisites")),
-                            mapper.parseExclusions(rs.getString("exclusions")), mapper.parseBreadth(rs.getString("breadth")),
-                            mapper.parseSessions(rs.getString("sessions"))
-                    ));
+                    courses.add(new Course(code, rs.getString("designator"), rs.getString("number"), rs.getInt("level"),
+                            rs.getDouble("weight"), Campus.fromString(rs.getString("campus")), rs.getString("title"),
+                            rs.getString("description"), mapper.parseRequisite(rs.getString("prerequisites")),
+                            mapper.parseRequisite(rs.getString("corequisites")),
+                            mapper.parseExclusions(rs.getString("exclusions")),
+                            mapper.parseBreadth(rs.getString("breadth")),
+                            mapper.parseSessions(rs.getString("sessions"))));
                 } catch (RuntimeException e) {
                     throw new CatalogLoadException("bad row for course " + code, e);
                 }
@@ -96,15 +105,15 @@ public final class SqliteCatalogLoader {
     private List<Program> loadPrograms(Connection conn) throws SQLException {
         List<Program> programs = new ArrayList<>();
 
-        try (Statement st = conn.createStatement(); ResultSet rs = st.executeQuery("SELECT code, type, number, title, enrolment, completion, areas FROM programs")) {
+        String sql = "SELECT code, type, number, title, enrolment, completion, areas FROM programs";
+        try (Statement st = conn.createStatement(); ResultSet rs = st.executeQuery(sql)) {
             while (rs.next()) {
                 String code = rs.getString("code");
                 try {
-                    programs.add(new Program(
-                            code, ProgramType.fromString(rs.getString("type")), rs.getString("number"), rs.getString("title"),
-                            mapper.parseEnrolment(rs.getString("enrolment")), mapper.parseCompletion(rs.getString("completion")),
-                            mapper.parseAreas(rs.getString("areas"))
-                    ));
+                    programs.add(new Program(code, ProgramType.fromString(rs.getString("type")), rs.getString("number"),
+                            rs.getString("title"), mapper.parseEnrolment(rs.getString("enrolment")),
+                            mapper.parseCompletion(rs.getString("completion")),
+                            mapper.parseAreas(rs.getString("areas"))));
                 } catch (RuntimeException e) {
                     throw new CatalogLoadException("bad row for program " + code, e);
                 }

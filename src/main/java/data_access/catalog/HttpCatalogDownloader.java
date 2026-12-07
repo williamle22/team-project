@@ -1,10 +1,5 @@
 package data_access.catalog;
 
-import use_case.sync_catalog.CatalogSource;
-import use_case.sync_catalog.CatalogUnavailableException;
-import use_case.sync_catalog.DownloadedCatalog;
-import use_case.sync_catalog.FetchResult;
-
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -19,6 +14,10 @@ import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.Optional;
+import use_case.sync_catalog.CatalogSource;
+import use_case.sync_catalog.CatalogUnavailableException;
+import use_case.sync_catalog.DownloadedCatalog;
+import use_case.sync_catalog.FetchResult;
 
 /**
  * A {@link CatalogSource} that sends {@code GET /db} to dgx-backend. It writes each download to a temporary
@@ -33,10 +32,14 @@ public final class HttpCatalogDownloader implements CatalogSource {
     private final String baseUrl;
     private final Path downloadDirectory;
     private final HttpClient client = HttpClient.newBuilder()
-            .connectTimeout(Duration.ofSeconds(10))
-            .followRedirects(HttpClient.Redirect.NORMAL)
-            .build();
+                                              .connectTimeout(Duration.ofSeconds(10))
+                                              .followRedirects(HttpClient.Redirect.NORMAL)
+                                              .build();
 
+    /**
+     * Creates a downloader. {@code baseUrl} is dgx-backend's URL, without a trailing slash. {@code downloadDirectory}
+     * must exist.
+     */
     public HttpCatalogDownloader(String baseUrl, Path downloadDirectory) {
         this.baseUrl = baseUrl;
         this.downloadDirectory = downloadDirectory;
@@ -44,9 +47,8 @@ public final class HttpCatalogDownloader implements CatalogSource {
 
     @Override
     public FetchResult fetchIfNewer(Optional<Instant> cachedTime) throws CatalogUnavailableException {
-        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(baseUrl + "/db"))
-                .timeout(Duration.ofSeconds(60))
-                .GET();
+        HttpRequest.Builder builder =
+                HttpRequest.newBuilder(URI.create(baseUrl + "/db")).timeout(Duration.ofSeconds(60)).GET();
 
         cachedTime.ifPresent(instant -> builder.header("If-Modified-Since", HTTP_DATE.format(instant)));
 
@@ -99,7 +101,8 @@ public final class HttpCatalogDownloader implements CatalogSource {
     }
 
     private static Instant lastModified(HttpResponse<Path> resp) {
-        return resp.headers().firstValue("Last-Modified")
+        return resp.headers()
+                .firstValue("Last-Modified")
                 .map(v -> ZonedDateTime.parse(v, DateTimeFormatter.RFC_1123_DATE_TIME).toInstant())
                 .orElse(null);
     }

@@ -7,6 +7,7 @@ import use_case.TermRow;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -14,7 +15,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AddCourseToPlanOutputDataTest {
-    private static final TermRow FALL = new TermRow(2026, Season.FALL, List.of(new CourseRow("CSC148H1")));
+    private static final TermRow FALL =
+            new TermRow(2026, Season.FALL, List.of(new CourseRow(UUID.randomUUID(), "CSC148H1")));
 
     @Test
     void storesImmutableTermRowsAndMessage() {

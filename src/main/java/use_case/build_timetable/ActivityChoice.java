@@ -13,6 +13,7 @@ public final class ActivityChoice {
     private final List<SectionOption> options;
     private final String chosen;
 
+    /** Creates a choice. {@code chosen} is {@code null} if the plan has no choice. */
     public ActivityChoice(String activityType, List<SectionOption> options, String chosen) {
         this.activityType = Objects.requireNonNull(activityType, "activityType");
         this.options = List.copyOf(Objects.requireNonNull(options, "options"));

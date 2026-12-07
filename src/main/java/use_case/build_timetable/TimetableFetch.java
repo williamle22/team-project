@@ -1,7 +1,6 @@
 package use_case.build_timetable;
 
 import entity.timetable.CourseOffering;
-
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,6 +15,7 @@ public final class TimetableFetch {
     private final Map<String, List<CourseOffering>> offerings;
     private final Set<String> failedCodes;
 
+    /** Creates a fetch result. {@code offerings} maps each course code to its offerings. */
     public TimetableFetch(Map<String, List<CourseOffering>> offerings, Set<String> failedCodes) {
         Map<String, List<CourseOffering>> copy = new HashMap<>();
         Objects.requireNonNull(offerings, "offerings").forEach((code, list) -> copy.put(code, List.copyOf(list)));
@@ -23,6 +23,7 @@ public final class TimetableFetch {
         this.failedCodes = Set.copyOf(Objects.requireNonNull(failedCodes, "failedCodes"));
     }
 
+    /** Returns the offerings for {@code code}, or an empty list if the course isn't offered or couldn't load. */
     public List<CourseOffering> offeringsFor(String code) {
         return offerings.getOrDefault(code, List.of());
     }

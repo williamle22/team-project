@@ -20,8 +20,12 @@ public final class MeetingBlock {
     private final String mapUrl;
     private final boolean conflicting;
 
+    /**
+     * Creates a meeting. {@code location} is {@code null} if the meeting has no location, and {@code mapUrl} is
+     * {@code null} if it has no map link.
+     */
     public MeetingBlock(String courseCode, String activityCode, String activityType, DayOfWeek day, LocalTime start,
-                        LocalTime end, String location, String mapUrl, boolean conflicting) {
+            LocalTime end, String location, String mapUrl, boolean conflicting) {
         this.courseCode = Objects.requireNonNull(courseCode, "courseCode");
         this.activityCode = Objects.requireNonNull(activityCode, "activityCode");
         this.activityType = Objects.requireNonNull(activityType, "activityType");
@@ -91,7 +95,7 @@ public final class MeetingBlock {
 
     @Override
     public String toString() {
-        return "MeetingBlock{" + courseCode + " " + activityCode + " (" + activityType + "), " + day + " " + start
-                + "-" + end + ", location=" + location + ", mapUrl=" + mapUrl + ", conflicting=" + conflicting + "}";
+        return "MeetingBlock{" + courseCode + " " + activityCode + " (" + activityType + "), " + day + " " + start + "-"
+                + end + ", location=" + location + ", mapUrl=" + mapUrl + ", conflicting=" + conflicting + "}";
     }
 }

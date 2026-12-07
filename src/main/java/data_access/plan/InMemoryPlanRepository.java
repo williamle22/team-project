@@ -1,9 +1,6 @@
 package data_access.plan;
 
 import entity.plan.Plan;
-import use_case.PlanRepository;
-import use_case.PlanSummary;
-
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -13,6 +10,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import use_case.PlanRepository;
+import use_case.PlanSummary;
 
 /**
  * A {@link PlanRepository} that keeps plans in memory while the app runs. It stores and returns copies, because a

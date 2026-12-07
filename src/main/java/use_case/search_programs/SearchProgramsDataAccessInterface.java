@@ -2,7 +2,6 @@ package use_case.search_programs;
 
 import entity.catalog.Program;
 import entity.catalog.ProgramType;
-
 import java.util.List;
 import java.util.Set;
 
@@ -10,6 +9,7 @@ import java.util.Set;
 public interface SearchProgramsDataAccessInterface {
     /** Returns whether a catalog has loaded. */
     boolean isLoaded();
+
     /**
      * Returns every program that matches {@code query} and has one of {@code types}, in no particular order. An empty
      * {@code types} accepts every type, and a blank query matches every program.

@@ -1,8 +1,11 @@
 package entity.evaluation;
 
 import entity.requirement.Requirement;
-
-import java.util.*;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
 
 /**
  * The result of evaluating one requirement node. The nodes form a tree with the same shape as the requirement tree.
@@ -15,8 +18,12 @@ public final class EvaluationNode {
     private final List<EvaluationNode> children;
     private final List<String> counted;
 
-    public EvaluationNode(Requirement requirement, Status status, String reason,
-                          List<EvaluationNode> children, List<String> counted) {
+    /**
+     * Creates a node. {@code requirement} is {@code null} for a node with no requirement, such as one from
+     * {@link #none(String)}.
+     */
+    public EvaluationNode(Requirement requirement, Status status, String reason, List<EvaluationNode> children,
+            List<String> counted) {
         this.requirement = requirement;
         this.status = Objects.requireNonNull(status, "status");
         this.reason = reason;
@@ -24,10 +31,12 @@ public final class EvaluationNode {
         this.counted = List.copyOf(Objects.requireNonNull(counted, "counted"));
     }
 
+    /** Returns a node with no children that counts no courses. */
     public static EvaluationNode leaf(Requirement r, Status s, String reason) {
         return new EvaluationNode(r, s, reason, List.of(), List.of());
     }
 
+    /** Returns a node with no children that counts the course codes in {@code counted}. */
     public static EvaluationNode leaf(Requirement r, Status s, String reason, List<String> counted) {
         return new EvaluationNode(r, s, reason, List.of(), counted);
     }
@@ -81,10 +90,8 @@ public final class EvaluationNode {
             return false;
         }
         EvaluationNode that = (EvaluationNode) o;
-        return Objects.equals(requirement, that.requirement)
-                && status == that.status
-                && Objects.equals(reason, that.reason)
-                && children.equals(that.children)
+        return Objects.equals(requirement, that.requirement) && status == that.status
+                && Objects.equals(reason, that.reason) && children.equals(that.children)
                 && counted.equals(that.counted);
     }
 
@@ -95,7 +102,7 @@ public final class EvaluationNode {
 
     @Override
     public String toString() {
-        return "EvaluationNode{" + status + ", reason=" + reason + ", requirement=" + requirement + ", counted="
-                + counted + ", children=" + children + "}";
+        return "EvaluationNode{" + status + ", reason=" + reason + ", requirement=" + requirement
+                + ", counted=" + counted + ", children=" + children + "}";
     }
 }

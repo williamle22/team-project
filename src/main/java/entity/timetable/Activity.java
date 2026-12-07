@@ -15,6 +15,7 @@ public final class Activity {
     private final List<MeetingTime> meetings;
     private final List<String> instructors;
 
+    /** Creates an activity. {@code meetings} is empty for an asynchronous section. */
     public Activity(String code, ActivityType type, List<MeetingTime> meetings, List<String> instructors) {
         this.code = Objects.requireNonNull(code, "code");
         this.type = Objects.requireNonNull(type, "type");

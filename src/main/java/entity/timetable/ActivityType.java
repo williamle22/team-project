@@ -5,7 +5,9 @@ package entity.timetable;
  * through {@link #getValue()} and {@link #fromString(String)}.
  */
 public enum ActivityType {
-    LEC("LEC"), TUT("TUT"), PRA("PRA");
+    LEC("LEC"),
+    TUT("TUT"),
+    PRA("PRA");
 
     private final String value;
 
@@ -17,6 +19,11 @@ public enum ActivityType {
         return value;
     }
 
+    /**
+     * Returns the type whose EASI string is {@code value}, such as {@code "LEC"}.
+     *
+     * @throws IllegalArgumentException if no type matches {@code value}
+     */
     public static ActivityType fromString(String value) {
         for (ActivityType t : values()) {
             if (t.value.equals(value)) {

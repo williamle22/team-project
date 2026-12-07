@@ -14,6 +14,7 @@ public final class EnrolmentResult {
     private final EvaluationNode detail;
     private final List<String> notes;
 
+    /** Creates an enrolment result. {@code detail} is {@code null} if there's no enrolment requirement to evaluate. */
     public EnrolmentResult(Status status, String reason, EvaluationNode detail, List<String> notes) {
         this.status = Objects.requireNonNull(status, "status");
         this.reason = Objects.requireNonNull(reason, "reason");
@@ -46,9 +47,7 @@ public final class EnrolmentResult {
             return false;
         }
         EnrolmentResult that = (EnrolmentResult) o;
-        return status == that.status
-                && reason.equals(that.reason)
-                && Objects.equals(detail, that.detail)
+        return status == that.status && reason.equals(that.reason) && Objects.equals(detail, that.detail)
                 && notes.equals(that.notes);
     }
 

@@ -1,7 +1,6 @@
 package entity.catalog;
 
 import entity.requirement.TextKind;
-
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -25,8 +24,12 @@ public final class ExclusionItem {
     private final TextKind kind;
     private final String text;
 
-    public ExclusionItem(List<String> courses, List<String> designators, List<Integer> levels,
-                         List<String> exclude, boolean concurrent, String note, TextKind kind, String text) {
+    /**
+     * Creates an exclusion item. {@code note}, {@code kind}, and {@code text} can be {@code null}. A non-null
+     * {@code text} makes the item a text item.
+     */
+    public ExclusionItem(List<String> courses, List<String> designators, List<Integer> levels, List<String> exclude,
+            boolean concurrent, String note, TextKind kind, String text) {
         this.courses = List.copyOf(Objects.requireNonNull(courses, "courses"));
         this.designators = List.copyOf(Objects.requireNonNull(designators, "designators"));
         this.levels = List.copyOf(Objects.requireNonNull(levels, "levels"));
@@ -83,6 +86,7 @@ public final class ExclusionItem {
         return !isText() && !isCourseSet();
     }
 
+    /** Returns whether the calendar gives a qualifier for this exclusion. */
     public boolean hasNote() {
         return note != null;
     }
@@ -96,14 +100,9 @@ public final class ExclusionItem {
             return false;
         }
         ExclusionItem that = (ExclusionItem) o;
-        return concurrent == that.concurrent
-                && courses.equals(that.courses)
-                && designators.equals(that.designators)
-                && levels.equals(that.levels)
-                && exclude.equals(that.exclude)
-                && Objects.equals(note, that.note)
-                && kind == that.kind
-                && Objects.equals(text, that.text);
+        return concurrent == that.concurrent && courses.equals(that.courses) && designators.equals(that.designators)
+                && levels.equals(that.levels) && exclude.equals(that.exclude) && Objects.equals(note, that.note)
+                && kind == that.kind && Objects.equals(text, that.text);
     }
 
     @Override
@@ -113,8 +112,7 @@ public final class ExclusionItem {
 
     @Override
     public String toString() {
-        return "ExclusionItem{courses=" + courses + ", designators=" + designators + ", levels=" + levels
-                + ", exclude=" + exclude + ", concurrent=" + concurrent + ", note=" + note
-                + ", kind=" + kind + ", text=" + text + "}";
+        return "ExclusionItem{courses=" + courses + ", designators=" + designators + ", levels=" + levels + ", exclude="
+                + exclude + ", concurrent=" + concurrent + ", note=" + note + ", kind=" + kind + ", text=" + text + "}";
     }
 }

@@ -1,7 +1,6 @@
 package entity.catalog;
 
 import entity.requirement.Requirement;
-
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -12,6 +11,7 @@ public final class Requisite {
     private final List<String> notes;
     private final String raw;
 
+    /** Creates a requisite. {@code req} is {@code null} when the course requires nothing. */
     public Requisite(Requirement req, List<String> notes, String raw) {
         this.req = req;
         this.notes = List.copyOf(Objects.requireNonNull(notes, "notes"));
@@ -23,6 +23,7 @@ public final class Requisite {
         return Optional.ofNullable(req);
     }
 
+    /** Returns whether the requisite has no requirement. */
     public boolean requiresNothing() {
         return req == null;
     }

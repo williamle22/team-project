@@ -1,7 +1,6 @@
 package entity.timetable;
 
 import entity.term.AcademicTerm;
-
 import java.util.Objects;
 
 /** Two chosen meetings in the same term whose times overlap. */
@@ -9,6 +8,7 @@ public final class Conflict {
     private final ScheduledMeeting first;
     private final ScheduledMeeting second;
 
+    /** Creates a conflict between two meetings. */
     public Conflict(ScheduledMeeting first, ScheduledMeeting second) {
         this.first = Objects.requireNonNull(first, "first");
         this.second = Objects.requireNonNull(second, "second");

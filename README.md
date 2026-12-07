@@ -45,28 +45,29 @@ Our version improves on the original in a number of ways:
 ## Use Cases
 
 ### Use Case 1: Sync Catalog
-**Actor:** System (on app launch)
+**Actor:** System (runs when the app starts)
+
+No user story covers this use case. It keeps the course and program data that every other use case reads up to date.
 
 **Main flow:**
-1. The app checks for a cached catalog at `data/dgx.db` in the app's folder.
-2. It requests `GET /db` from dgx-backend, sending `If-Modified-Since` with the cached file's timestamp.
-3. If the server returns `304 Not Modified`, the app keeps the cached catalog.
-4. If the server returns `200 OK`, the app downloads to a temporary file, checks that it loads and has the expected schema version, and then replaces the cache.
-5. The app loads the catalog into memory.
+1. When the app starts, it checks the server for a newer copy of the course and program catalog than the one it saved last time.
+2. If there's a newer copy, the app downloads it, checks that it's complete, and replaces the saved copy.
+3. The app loads the catalog, so searches and requirement checks don't need the network. The status bar shows whether the app updated the data or the data was already up to date.
 
 **Alternative flows:**
-- The network is unavailable: the app uses the cached catalog.
-- The network is unavailable and there's no cache: the app explains that it needs an internet connection the first time it runs.
-- The server rate-limits the request (`429`): the app waits for `Retry-After` and retries once.
-- The cached catalog has an older schema version: the app downloads a fresh copy.
+- The app can't reach the server: it uses the saved catalog, and the status bar offers **Retry**.
+- The app can't reach the server and has no saved catalog: it explains that it needs an internet connection the first time it runs.
+- The download fails, or the new copy is incomplete: the app keeps using the saved catalog.
+- The server is busy: the app waits as long as the server asks, and tries once more.
+- The saved catalog uses an older data format: the app downloads a fresh copy.
 
 ### Use Case 2: Search Courses and Programs (User Story 1)
 **Actor:** Student
 
 **Main flow:**
 1. The student types a query: a course or program code, like `CSC207` or `ASMAJ1689`, or words from a title.
-2. The app searches the in-memory catalog and shows matching courses with their code, title, and credit weight, or matching programs with their code, title, and type.
-3. The student can narrow course results by designator, level, campus, or breadth category, and program results by type: Specialist, Major, Minor, Focus, or Certificate.
+2. The app shows matching courses with their code, title, and credit weight, or matching programs with their code, title, and type. If more than 100 courses match, it shows the first 100 and the total number of matches.
+3. The student can narrow course results by designator, level, campus, or breadth category, and program results by type: Specialist, Major, Minor, Focus, or Certificate. When the search box is empty, the list starts with every course, and the filters narrow it.
 
 **Alternative flow:** Nothing matches: the app shows an empty state suggesting a broader search.
 
@@ -74,7 +75,7 @@ Our version improves on the original in a number of ways:
 **Actor:** Student
 
 **Main flow:**
-1. The student selects a course from search results or from a plan.
+1. The student selects a course from search results, the plan, the grades table, or the timetable. While no course is selected, pointing to a course in the plan, or to a course code in the graduation results, shows that course's details.
 2. The app shows its title, description, credit weight, breadth categories, the sessions it's offered in this year, and its prerequisites, corequisites, and exclusions as readable requirement trees alongside the original calendar text.
 3. If a plan is open, each requirement is marked Met, Not Met, or Review against that plan.
 
@@ -83,22 +84,23 @@ Our version improves on the original in a number of ways:
 
 **Main flow:**
 1. From a course's detail view, the student opens its evaluations.
-2. The app fetches and shows past course evaluation results for that course.
+2. The app shows the course's past evaluation results: the average for each question, and a table with one row for each 
+evaluated section and instructor, giving the term, section, instructor, number of responses, and the "recommend" score.
 
 **Alternative flows:**
 - No evaluation data exists for the course: the app says so.
-- The evaluation source can't be reached: the app shows an error, and the rest of the course details still work.
-
-_The data source is still to be decided; see [API Usage](#api-usage)._
+- The evaluation data can't be read (for example, data/dgx.db is missing or damaged): the app shows an error, 
+and the rest of the course details still work.
 
 ### Use Case 5: Edit a Plan (User Story 3)
 **Actor:** Student
 
 **Main flow:**
-1. With a plan open, the student adds as many sessions as they need where they are able to choose which term and academic year to add
-2. The app picks the section (Y for full-year courses, F/S from the term, F for every summer course); the student only picks the term
-3. The app adds the course and re-checks eligibility for the whole plan (Use Case 8).
-4. The student can also move a course to another placement, remove it, or remove an empty session.
+1. With a plan open, the student adds as many sessions as they need where they are able to choose which term and academic year to add.
+2. With a plan open, the student is able to add as many programs as they need and indicate the status of the program.
+3. The app picks the section (Y for full-year courses, F/S from the term, F for every summer course); the student only picks the term.
+4. The app adds the course and re-checks eligibility for the whole plan (Use Case 8).
+5. The student can also move a course to another placement, remove it, or remove an empty session.
 
 **Alternative flows:**
 - The course code isn't in the catalog: the app shows an error and doesn't add it.
@@ -114,7 +116,9 @@ _The data source is still to be decided; see [API Usage](#api-usage)._
 2. The student creates, renames, duplicates, or deletes a plan, or opens one to edit.
 3. The app saves every change automatically.
 
-**Alternative flow:** The student deletes a plan: the app asks for confirmation first.
+**Alternative flow:** 
+- When there are no plans available, the duplicate button and the modify plan button is hidden.
+- The student deletes a plan: the app asks for confirmation first.
 
 ### Use Case 7: Import and Export Plans (User Story 5)
 **Actor:** Student
@@ -132,15 +136,15 @@ _The data source is still to be decided; see [API Usage](#api-usage)._
 **Actor:** Student (runs automatically whenever the plan changes)
 
 **Main flow:**
-1. For each course in the plan, the app builds a snapshot of the student's record as of that course's term. Courses that ended before it count as taken, and courses running at the same time count as concurrent. A Summer F course counts as taken for a Summer S course in the same year. Failed courses don't count, a retaken course counts once with its best grade, and transfer credits count as taken.
+1. For each course in the plan, the app determines which courses the student has taken by that course's term. Courses that ended before it count as taken, and courses running at the same time count as concurrent. A Summer F course counts as taken for a Summer S course in the same year. Failed courses don't count, a retaken course counts once with its best grade, and transfer credits count as taken.
 2. The app checks the course's prerequisites against taken courses, and its corequisites against taken and concurrent courses. It checks exclusions against taken courses, and against concurrent courses for exclusions that say "not concurrently with".
 3. For courses in the current academic year, the app checks that the course is offered in the chosen term and section.
-4. Each course shows Met, Not Met, or Review, with a reason for every requirement that isn't met.
-5. The app also warns about problems across the plan: retakes, codes that aren't in the current calendar, and two courses in the same term that exclude each other.
+4. Each course shows Met, Not Met, or Review, with a reason for every requirement that isn't met. Pointing to a course shows how many of its requirements aren't met, with their calendar text.
+5. The app also warns about problems across the plan: retakes, codes that aren't in the current calendar, and two courses in the same term that exclude each other. A warning about a term marks that term's row, and other warnings mark the heading of the term list. Pointing to the mark shows the warnings.
 
 **Alternative flows:**
 - A requirement needs a minimum grade in a course with no recorded grade yet: Review.
-- A requirement needs human judgement (for example, instructor permission): Review.
+- A requirement needs human judgment (for example, instructor permission): Review.
 - A course the student has taken excludes this one: Not Met.
 - An exclusion is free text, or has a qualifying note: Review.
 - The course isn't offered in the chosen term and section: Not Met.
@@ -164,19 +168,22 @@ _The data source is still to be decided; see [API Usage](#api-usage)._
 **Actor:** Student
 
 **Main flow:**
-1. The student opens the graduation check for a plan, and chooses whether to count every course in the plan or only completed courses, which are courses with a passing final grade.
+1. The app checks the plan whenever it changes, and shows the results in the planner, after the plan's terms. The student chooses whether to count every course in the plan or only completed courses, which are courses with a passing final grade.
 2. The app checks the degree's requirements: total credits, credits by level, CGPA, and breadth.
 3. The app checks each program in the plan: whether the student can enrol in it, and each of its completion requirements.
 4. The app checks that the student's completed programs form a valid combination, such as one Specialist, two Majors, or one Major and two Minors. A combination of more than one program must include 12.0 different credits.
-5. The app shows each requirement as Met, Not Met, or Review, with a reason and the courses it counts, and an overall result. The overall result is Met when the degree requirements and the program combination are met.
+5. The app shows an overall result, and a progress bar for the degree and each program. The overall result is Met when the degree requirements and the program combination are met. The student opens the degree or a program to see each requirement as Met, Not Met, or Review. Each requirement shows a reason and its progress, such as 15.0/20.0 credits. It also lists the completed and planned courses that meet it, each with its term. The app also shows the degree's and each program's calendar notes, and lists warnings about the whole plan in a **Warnings** section.
+6. Pointing to a course code in the results shows that course's details. Clicking it selects the course in search, so the student can drag it into the plan.
 
 **Alternative flows:**
 - The plan has no degree: the app asks the student to choose one.
+- The student is enrolled in a program: its enrolment requirements are Met.
+- The plan has no transfer credits: a free-text requirement about transfer credits is Met.
 - A program in the plan isn't in the current calendar: Review, and it doesn't count toward the combination.
 - The student has completed a program they intend to enter but aren't enrolled in: Review, because they still need to be admitted.
 - The plan's degree is a BCom: only the Specialists in Accounting, Finance and Economics, and Management count toward the combination.
 - A limited-enrolment program whose requirements the student meets: Met, with a reason saying that admission isn't guaranteed.
-- A requirement needs human judgement: Review, with a note.
+- A requirement needs human judgment: Review, with a note.
 - Two requirements could use the same course: the app counts the course toward only one of them, unless the calendar lets them share it. If a different choice of courses might meet a requirement, Review.
 - The plan has more than 10.0 transfer credits, or more than 15.0 credits with one designator: the extra credits don't count toward the degree's 20.0 credits.
 - The plan has transfer credits from a University of Toronto exchange program: the app treats them like other transfer credits, and shows the calendar's note that they count toward the 10.0 Faculty of Arts & Science credits.
@@ -189,9 +196,9 @@ _The data source is still to be decided; see [API Usage](#api-usage)._
 **Actor:** Student
 
 **Main flow:**
-1. With a plan open, the student opens the timetable.
+1. With a plan open, the student opens the **Timetable** tab.
 2. The app finds the plan's courses in the current academic year, and fetches their sections and meeting times from the Timetable Builder.
-3. The app shows a weekly grid for each term with the sections the student chose. It flags overlapping meetings, and any lecture, tutorial, or practical that still needs a section. The student can click a meeting to open its building on the campus map.
+3. The app shows a weekly grid for each term with the sections the student chose. It flags overlapping meetings, and any lecture, tutorial, or practical that still needs a section. The student can click a meeting to see its course's details, or click its location to open the building on the campus map.
 4. The student picks a section for one of a course's activities, for example `TUT0201` for the CSC148H1 tutorial.
 5. The app saves the choice to the plan and redraws the timetable.
 
@@ -222,7 +229,7 @@ _The data source is still to be decided; see [API Usage](#api-usage)._
 ### Catalog
 
 **`Course`**: one course from the FAS calendar.
-- Variables: `code` (`CSC207H1`), `designator` (`CSC`), `number` (`207`), `level` (100–400), `weight` (0.5 or 1.0), `campus`, `title`, `description`, `prerequisites`, `corequisites`, `exclusions`, `breadth` (a list of `BreadthCategory`), `sessions`
+- Variables: `code` (`CSC207H1`), `designator` (`CSC`), `number` (`207`), `level` (100-400), `weight` (0.5 or 1.0), `campus`, `title`, `description`, `prerequisites`, `corequisites`, `exclusions`, `breadth` (a list of `BreadthCategory`), `sessions`
 - Methods: getters, and `isOfferedThisYear()`. Course data is read-only.
 
 **`Sessions`**: the sections the Timetable Builder offers a course in this year.
@@ -288,7 +295,7 @@ _The data source is still to be decided; see [API Usage](#api-usage)._
 - Variables: `code`, `weight`
 
 **`Placement`**: where a course sits in the plan.
-- Variables: `period` (Fall–Winter or Summer), `year`, `section` (`F`, `S`, or `Y`)
+- Variables: `period` (Fall-Winter or Summer), `year`, `section` (`F`, `S`, or `Y`)
 - Methods: `startTerm()`, `endTerm()`, `terms()`, `occupies(AcademicTerm term)`, `academicYear()`
 
 **`AcademicTerm`**: a season and a year, like Winter 2027.
@@ -341,7 +348,8 @@ _The data source is still to be decided; see [API Usage](#api-usage)._
 
 **How it's used:**
 - Our own backend, which scrapes every course and program in the FAS academic calendar, parses their requirements into JSON requirement trees, and stores them in SQLite. It refreshes daily.
-- On launch, the app downloads the whole database with `GET /db`. On future runs, the app checks `If-Modified-Since` and only re-downloads if there is a newer version.
+- In Use Case 1, the app downloads the whole database with `GET /db` and saves it as `data/dgx.db`. On later launches, it sends `If-Modified-Since` with the saved file's timestamp. On `304 Not Modified`, it keeps its copy. On `200 OK`, it downloads to a temporary file, and replaces the saved copy only if the new file loads and has the expected schema version. On `429 Too Many Requests`, it waits for `Retry-After` and retries once.
+- **Called successfully:** yes. The app calls it on every launch.
 
 ### UofT Timetable Builder (EASI)
 
@@ -350,12 +358,15 @@ _The data source is still to be decided; see [API Usage](#api-usage)._
 **How it's used:**
 - dgx-backend calls it daily to record which sections (`F`, `S`, `Y`) each course is offered in this year. The app uses those to mark a course Not Met when it's placed in a term it isn't offered in (Use Case 8).
 - The app calls it directly to get each course's lecture, tutorial, and practical sections and meeting times for the timetable (Use Case 11).
+- **Called successfully:** yes. The app calls it directly in Use Case 11, and dgx-backend calls it daily.
 
 ### Course evaluations
 
-**Documentation:** To be decided.
+**Documentation:** [github.com/kam-eeel/dgx-backend](https://github.com/kam-eeel/dgx-backend)
 
-**How it's used:** Shows past evaluation results for a course (Use Case 4). dgx-backend doesn't provide this data, so we still need to choose a source, and decide whether the app calls it directly or the backend adds an endpoint for it.
+**How it's used:** Shows past evaluation results for a course (Use Case 4). The data comes from course-evals.utoronto.ca through dgx-backend's `GET /db`, in the `course_evals` and `eval_items` tables, which Use Case 1 downloads to `data/dgx.db`. The app reads those tables locally, so it makes no extra network call.
+
+**Called successfully:** yes, through dgx-backend's `GET /db` in Use Case 1.
 
 ---
 
@@ -426,22 +437,112 @@ _Not added yet._
 #### Use Case 5: Edit a Plan
 
 <details>
-<summary>Show diagram</summary>
+<summary>See details</summary>
 
-_Not added yet._
-
-<!-- ![Use Case 5 class diagram](docs/diagrams/images/uc5-edit-plan-class.png) -->
+> <details>
+> <summary>Add a term</summary>
+>
+> ![Add a term — class diagram](docs/diagrams/images/uc5-add-term-class.png)
+>
+> </details>
+>
+> <details>
+> <summary>Remove a term</summary>
+>
+> ![Remove a term — class diagram](docs/diagrams/images/uc5-remove-term-class.png)
+>
+> </details>
+>
+> <details>
+> <summary>Add a course</summary>
+>
+> ![Add a course — class diagram](docs/diagrams/images/uc5-add-course-class.png)
+>
+> </details>
+>
+> <details>
+> <summary>Move a course</summary>
+>
+> ![Move a course — class diagram](docs/diagrams/images/uc5-move-course-class.png)
+>
+> </details>
+>
+> <details>
+> <summary>Remove a course</summary>
+>
+> ![Remove a course — class diagram](docs/diagrams/images/uc5-remove-course-class.png)
+>
+> </details>
+>
+> <details>
+> <summary>Add a program</summary>
+>
+> ![Add a program — class diagram](docs/diagrams/images/uc5-add-program-class.png)
+>
+> </details>
+>
+> <details>
+> <summary>Change a program status</summary>
+>
+> ![Change a program status — class diagram](docs/diagrams/images/uc5-change-program-status-class.png)
+>
+> </details>
+>
+> <details>
+> <summary>Remove a program</summary>
+>
+> ![Remove a program — class diagram](docs/diagrams/images/uc5-remove-program-class.png)
+>
+> </details>
 
 </details>
 
 #### Use Case 6: Manage Plans
 
 <details>
-<summary>Show diagram</summary>
+<summary>See details</summary>
 
-_Not added yet._
-
-<!-- ![Use Case 6 class diagram](docs/diagrams/images/uc6-manage-plans-class.png) -->
+> <details>
+> <summary>List saved plans</summary>
+>
+> ![List saved plans — class diagram](docs/diagrams/images/uc6-list-plans-class.png)
+>
+> </details>
+>
+> <details>
+> <summary>Open a plan</summary>
+>
+> ![Open a plan — class diagram](docs/diagrams/images/uc6-open-plan-class.png)
+>
+> </details>
+>
+> <details>
+> <summary>Create a plan</summary>
+>
+> ![Create a plan — class diagram](docs/diagrams/images/uc6-create-plan-class.png)
+>
+> </details>
+>
+> <details>
+> <summary>Duplicate a plan</summary>
+>
+> ![Duplicate a plan — class diagram](docs/diagrams/images/uc6-duplicate-plan-class.png)
+>
+> </details>
+>
+> <details>
+> <summary>Rename a plan</summary>
+>
+> ![Rename a plan — class diagram](docs/diagrams/images/uc6-rename-plan-class.png)
+>
+> </details>
+>
+> <details>
+> <summary>Delete a plan</summary>
+>
+> ![Delete a plan — class diagram](docs/diagrams/images/uc6-delete-plan-class.png)
+>
+> </details>
 
 </details>
 
@@ -450,9 +551,7 @@ _Not added yet._
 <details>
 <summary>Show diagram</summary>
 
-_Not added yet._
-
-<!-- ![Use Case 7 class diagram](docs/diagrams/images/uc7-import-export-plans-class.png) -->
+![Use Case 7 class diagram](docs/diagrams/images/uc7-import-export-plans-class.png)
 
 </details>
 
@@ -470,9 +569,7 @@ _Not added yet._
 <details>
 <summary>Show diagram</summary>
 
-_Not added yet._
-
-<!-- ![Use Case 9 class diagram](docs/diagrams/images/uc9-record-grades-class.png) -->
+![Use Case 9 class diagram](docs/diagrams/images/uc9-record-grades-class.png)
 
 </details>
 
@@ -539,22 +636,112 @@ _Not added yet._
 #### Use Case 5: Edit a Plan
 
 <details>
-<summary>Show diagram</summary>
+<summary>See details</summary>
 
-_Not added yet._
-
-<!-- ![Use Case 5 sequence diagram](docs/diagrams/images/uc5-edit-plan-sequence.png) -->
+> <details>
+> <summary>Add a term</summary>
+>
+> ![Add a term — sequence diagram](docs/diagrams/images/uc5-add-term-sequence.png)
+>
+> </details>
+>
+> <details>
+> <summary>Remove a term</summary>
+>
+> ![Remove a term — sequence diagram](docs/diagrams/images/uc5-remove-term-sequence.png)
+>
+> </details>
+>
+> <details>
+> <summary>Add a course</summary>
+>
+> ![Add a course — sequence diagram](docs/diagrams/images/uc5-add-course-sequence.png)
+>
+> </details>
+>
+> <details>
+> <summary>Move a course</summary>
+>
+> ![Move a course — sequence diagram](docs/diagrams/images/uc5-move-course-sequence.png)
+>
+> </details>
+>
+> <details>
+> <summary>Remove a course</summary>
+>
+> ![Remove a course — sequence diagram](docs/diagrams/images/uc5-remove-course-sequence.png)
+>
+> </details>
+>
+> <details>
+> <summary>Add a program</summary>
+>
+> ![Add a program — sequence diagram](docs/diagrams/images/uc5-add-program-sequence.png)
+>
+> </details>
+>
+> <details>
+> <summary>Change a program status</summary>
+>
+> ![Change a program status — sequence diagram](docs/diagrams/images/uc5-change-program-status-sequence.png)
+>
+> </details>
+>
+> <details>
+> <summary>Remove a program</summary>
+>
+> ![Remove a program — sequence diagram](docs/diagrams/images/uc5-remove-program-sequence.png)
+>
+> </details>
 
 </details>
 
 #### Use Case 6: Manage Plans
 
 <details>
-<summary>Show diagram</summary>
+<summary>See details</summary>
 
-_Not added yet._
-
-<!-- ![Use Case 6 sequence diagram](docs/diagrams/images/uc6-manage-plans-sequence.png) -->
+> <details>
+> <summary>List saved plans</summary>
+>
+> ![List saved plans — sequence diagram](docs/diagrams/images/uc6-list-plans-sequence.png)
+>
+> </details>
+>
+> <details>
+> <summary>Open a plan</summary>
+>
+> ![Open a plan — sequence diagram](docs/diagrams/images/uc6-open-plan-sequence.png)
+>
+> </details>
+>
+> <details>
+> <summary>Create a plan</summary>
+>
+> ![Create a plan — sequence diagram](docs/diagrams/images/uc6-create-plan-sequence.png)
+>
+> </details>
+>
+> <details>
+> <summary>Duplicate a plan</summary>
+>
+> ![Duplicate a plan — sequence diagram](docs/diagrams/images/uc6-duplicate-plan-sequence.png)
+>
+> </details>
+>
+> <details>
+> <summary>Rename a plan</summary>
+>
+> ![Rename a plan — sequence diagram](docs/diagrams/images/uc6-rename-plan-sequence.png)
+>
+> </details>
+>
+> <details>
+> <summary>Delete a plan</summary>
+>
+> ![Delete a plan — sequence diagram](docs/diagrams/images/uc6-delete-plan-sequence.png)
+>
+> </details>
 
 </details>
 
@@ -563,9 +750,7 @@ _Not added yet._
 <details>
 <summary>Show diagram</summary>
 
-_Not added yet._
-
-<!-- ![Use Case 7 sequence diagram](docs/diagrams/images/uc7-import-export-plans-sequence.png) -->
+![Use Case 7 sequence diagram](docs/diagrams/images/uc7-import-export-plans-sequence.png)
 
 </details>
 
@@ -583,9 +768,7 @@ _Not added yet._
 <details>
 <summary>Show diagram</summary>
 
-_Not added yet._
-
-<!-- ![Use Case 9 sequence diagram](docs/diagrams/images/uc9-record-grades-sequence.png) -->
+![Use Case 9 sequence diagram](docs/diagrams/images/uc9-record-grades-sequence.png)
 
 </details>
 
@@ -627,22 +810,21 @@ _Not added yet._
    If you save a copy of the catalog at `data/dgx.db`, `SqliteCatalogLoaderTest` also checks that every row of the real catalog loads. Otherwise, JUnit skips that test.
 3. Run `app.Main` from IntelliJ.
 
-To see eligibility checking without the planner, run the demo from the repo root. It needs the catalog at `data/dgx.db`, and it shows two sample plans with each course's status and requirement tree:
-```sh
-mvn -q test-compile exec:java -Dexec.mainClass=demo.EligibilityDemo -Dexec.classpathScope=test
-```
-
-To see graduation checking without the planner, run its demo the same way. It shows four sample plans, including one that's ready to graduate:
-```sh
-mvn -q test-compile exec:java -Dexec.mainClass=demo.GraduationDemo -Dexec.classpathScope=test
-```
-
-The first launch needs an internet connection to download the catalog, which is saved to `data/dgx.db` in the folder the app runs from (the repo root when run from IntelliJ). The `data/` folder is in `.gitignore`. After that, the app works offline, except for course evaluations.
+The first launch needs an internet connection to download the catalog, which is saved to `data/dgx.db` in the folder the app runs from (the repo root when run from IntelliJ). The `data/` folder is in `.gitignore`. After that, the app works offline.
 
 To use a different server or data folder, pass system properties to the JVM. In IntelliJ, add them in the run configuration's **VM options** field. `-Ddgx.url=http://localhost:8080` points the app at another dgx-backend server, and `-Ddgx.data=/some/folder` stores the catalog cache and plans there instead of in `data/`.
+
+### Checkstyle
+
+Every Maven build checks `src/main/java` against Google Java Style, using `checkstyle/google_checks.xml`. It's the course's copy of Checkstyle 10.26.1's `google_checks.xml`, with three changes to match this project: 4-space indents, 120-character lines, and underscores in package names, such as `use_case`. The build lists each violation as a warning, but doesn't fail.
+
+- To check without building, run `mvn validate`. The full report is in `target/checkstyle-result.xml`.
+- To see violations as you type in IntelliJ, install the **CheckStyle-IDEA** plugin. In **Settings > Tools > Checkstyle**, set the Checkstyle version to 10.26.1, add `checkstyle/google_checks.xml` as a configuration file, and make it active.
 
 ---
 
 ## Notes
 
-[Any additional project information.]
+- The app covers the Faculty of Arts & Science calendar for one academic year. dgx-backend rebuilds the course and program data daily.
+- The app can't check requirements that need human judgment, such as instructor permission. It marks them Review, so the student knows to confirm them with the department.
+- The app doesn't model a transfer credit granted with an exclusion, such as `ECO1**` excluding ECO101H1. Use Case 8 can mark a course Met even though one of the student's transfer credits excludes it.

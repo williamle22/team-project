@@ -1,7 +1,6 @@
 package entity.timetable;
 
 import entity.term.AcademicTerm;
-
 import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.util.Objects;
@@ -60,8 +59,7 @@ public final class MeetingTime {
      * times. Back-to-back meetings, such as one that ends at 11:00 and one that starts at 11:00, don't overlap.
      */
     public boolean overlaps(MeetingTime other) {
-        return term.equals(other.term) && day == other.day
-                && start.isBefore(other.end) && other.start.isBefore(end);
+        return term.equals(other.term) && day == other.day && start.isBefore(other.end) && other.start.isBefore(end);
     }
 
     @Override
@@ -84,7 +82,7 @@ public final class MeetingTime {
 
     @Override
     public String toString() {
-        return "MeetingTime{" + term + ", " + day + " " + start + "-" + end
-                + (location == null ? "" : ", " + location) + "}";
+        return "MeetingTime{" + term + ", " + day + " " + start + "-" + end + (location == null ? "" : ", " + location)
+                + "}";
     }
 }

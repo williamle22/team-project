@@ -3,7 +3,6 @@ package use_case.search_courses;
 import entity.catalog.BreadthCategory;
 import entity.catalog.Campus;
 import entity.catalog.Course;
-
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
@@ -86,7 +85,7 @@ public final class SearchFilters {
 
     @Override
     public String toString() {
-        return "SearchFilters{" + designator + ", levels " + levels + ", campuses " + campuses + ", breadth "
-                + breadth + "}";
+        return "SearchFilters{" + designator + ", levels " + levels + ", campuses " + campuses + ", breadth " + breadth
+                + "}";
     }
 }

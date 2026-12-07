@@ -12,6 +12,7 @@ public final class ExclusionOutcome {
     private final List<ExclusionReason> reasons;
     private final List<String> blockingCourses;
 
+    /** Creates an exclusion outcome. */
     public ExclusionOutcome(ExclusionResult result, List<ExclusionReason> reasons, List<String> blockingCourses) {
         this.result = Objects.requireNonNull(result, "result");
         this.reasons = List.copyOf(Objects.requireNonNull(reasons, "reasons"));
@@ -39,9 +40,7 @@ public final class ExclusionOutcome {
             return false;
         }
         ExclusionOutcome that = (ExclusionOutcome) o;
-        return result == that.result
-                && reasons.equals(that.reasons)
-                && blockingCourses.equals(that.blockingCourses);
+        return result == that.result && reasons.equals(that.reasons) && blockingCourses.equals(that.blockingCourses);
     }
 
     @Override

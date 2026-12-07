@@ -8,6 +8,7 @@ import java.util.Objects;
  * catalog's {@code version} table.
  */
 public final class SyncCatalogOutputData {
+    /** How the app got the catalog. */
     public enum Outcome {
         /** The app downloaded and installed a new catalog. */
         UPDATED,
@@ -25,8 +26,11 @@ public final class SyncCatalogOutputData {
     private final int courseCount;
     private final int programCount;
 
-    public SyncCatalogOutputData(Outcome outcome, String schoolYear, Instant lastUpdated,
-                                 int courseCount, int programCount) {
+    /**
+     * Creates the output for a loaded catalog. {@code courseCount} and {@code programCount} are the catalog's totals.
+     */
+    public SyncCatalogOutputData(
+            Outcome outcome, String schoolYear, Instant lastUpdated, int courseCount, int programCount) {
         this.outcome = Objects.requireNonNull(outcome, "outcome");
         this.schoolYear = Objects.requireNonNull(schoolYear, "schoolYear");
         this.lastUpdated = Objects.requireNonNull(lastUpdated, "lastUpdated");
@@ -74,7 +78,7 @@ public final class SyncCatalogOutputData {
 
     @Override
     public String toString() {
-        return "SyncCatalogOutputData{" + outcome + ", " + schoolYear + ", " + lastUpdated + ", "
-                + courseCount + " courses, " + programCount + " programs}";
+        return "SyncCatalogOutputData{" + outcome + ", " + schoolYear + ", " + lastUpdated + ", " + courseCount
+                + " courses, " + programCount + " programs}";
     }
 }

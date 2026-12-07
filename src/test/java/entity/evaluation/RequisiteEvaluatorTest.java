@@ -9,6 +9,8 @@ import entity.requirement.OrReq;
 import entity.requirement.ProfileReq;
 import entity.requirement.Requirement;
 import entity.requirement.RowRefReq;
+import entity.requirement.TextKind;
+import entity.requirement.TextReq;
 import entity.term.AcademicTerm;
 import org.junit.jupiter.api.Test;
 
@@ -26,6 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static testutil.CatalogFixtures.and;
 import static testutil.CatalogFixtures.choose;
 import static testutil.CatalogFixtures.concurrentReq;
+import static testutil.CatalogFixtures.course;
 import static testutil.CatalogFixtures.credits;
 import static testutil.CatalogFixtures.creditsIn;
 import static testutil.CatalogFixtures.not;
@@ -239,6 +242,18 @@ class RequisiteEvaluatorTest {
     }
 
     @Test
+    void limitsShowCreditsAgainstTheirMaximum() {
+        AcademicSnapshot s = taken(record("CSC148H1"), record("CSC207H1"), record("CSC209H1"));
+        CreditsReq atMostOne =
+                new CreditsReq(0, 1.0, null, CourseFilter.builder().designators(List.of("CSC")).build(), false);
+
+        EvaluationNode n = prereq(s, atMostOne);
+
+        assertEquals(MET, n.getStatus());
+        assertEquals("1.5/1.0 max", reason(n));
+    }
+
+    @Test
     void creditsMet() {
         AcademicSnapshot s = taken(record("CSC148H1"), record("MAT137Y1"), record("CSC207H1"));
 
@@ -246,7 +261,7 @@ class RequisiteEvaluatorTest {
 
         assertEquals(MET, n.getStatus());
         assertEquals(List.of("CSC148H1", "CSC207H1"), n.getCounted());
-        assertTrue(n.getReason().isEmpty());
+        assertEquals("1.0/1.0", reason(n));
     }
 
     @Test
@@ -254,7 +269,7 @@ class RequisiteEvaluatorTest {
         EvaluationNode n = prereq(taken(record("CSC148H1")), creditsIn(1.0, "CSC"));
 
         assertEquals(NOT_MET, n.getStatus());
-        assertEquals("0.5 of 1.0 credits", reason(n));
+        assertEquals("0.5/1.0", reason(n));
     }
 
     @Test
@@ -264,7 +279,7 @@ class RequisiteEvaluatorTest {
         EvaluationNode n = prereq(s, new CreditsReq(1.0, null, null, GROUP_1, false));
 
         assertEquals(REVIEW, n.getStatus());
-        assertEquals("0.0 of 1.0 credits", reason(n));
+        assertEquals("0.0/1.0", reason(n));
         assertEquals(List.of("CSC148H1", "CSC207H1"), n.getCounted());
     }
 
@@ -275,7 +290,7 @@ class RequisiteEvaluatorTest {
         EvaluationNode n = prereq(s, new CreditsReq(1.0, 0.5, null, CSC, false));
 
         assertEquals(NOT_MET, n.getStatus());
-        assertEquals("0.5 of 1.0 credits", reason(n));
+        assertEquals("0.5/1.0", reason(n));
     }
 
     @Test
@@ -310,7 +325,7 @@ class RequisiteEvaluatorTest {
         EvaluationNode n = prereq(taken(ANT100), breadth(1.0, 3));
 
         assertEquals(REVIEW, n.getStatus());
-        assertEquals("0.5 of 1.0 credits", reason(n));
+        assertEquals("0.5/1.0", reason(n));
         assertEquals(List.of("ANT100Y1"), n.getCounted());
     }
 
@@ -559,7 +574,10 @@ class RequisiteEvaluatorTest {
     void gpaMet() {
         AcademicSnapshot s = AcademicSnapshot.builder().cgpa(3.0).build();
 
-        assertEquals(MET, prereq(s, new GpaReq(2.0, null, false)).getStatus());
+        EvaluationNode n = prereq(s, new GpaReq(2.0, null, false));
+
+        assertEquals(MET, n.getStatus());
+        assertEquals("CGPA: 3.00", reason(n));
     }
 
     @Test
@@ -569,7 +587,7 @@ class RequisiteEvaluatorTest {
         EvaluationNode n = prereq(s, new GpaReq(2.0, null, false));
 
         assertEquals(NOT_MET, n.getStatus());
-        assertEquals("needs a CGPA of 2.0; you have 1.5", reason(n));
+        assertEquals("CGPA: 1.50; needs 2.0", reason(n));
     }
 
     @Test
@@ -694,5 +712,21 @@ class RequisiteEvaluatorTest {
 
         assertEquals(REVIEW, n.getStatus());
         assertEquals("Permission of the instructor", reason(n));
+    }
+
+    @Test
+    void transferCreditRulesAreMetWithoutTransferCredits() {
+        Requirement rule = text("Transfer credits cannot comprise more than 1.0 credit at the 300-/400-level");
+        CourseRecord transfer = new CourseRecord(course("PSY100H1"), null, true, false);
+
+        assertEquals(MET, prereq(taken(record("CSC148H1")), rule).getStatus());
+        assertEquals(REVIEW, prereq(taken(transfer), rule).getStatus());
+    }
+
+    @Test
+    void transferCreditAlternativesStayReview() {
+        Requirement alternative = new TextReq(TextKind.CONTENT, "Transfer credit equivalents of these courses", false);
+
+        assertEquals(REVIEW, prereq(taken(), alternative).getStatus());
     }
 }

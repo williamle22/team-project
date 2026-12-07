@@ -6,21 +6,47 @@ import interface_adapter.search_courses.SearchCoursesController;
 import interface_adapter.search_courses.SearchCoursesState;
 import interface_adapter.search_courses.SearchCoursesViewModel;
 import interface_adapter.search_courses.SearchResultRow;
-
-import javax.swing.*;
-import javax.swing.event.DocumentEvent;
-import javax.swing.event.DocumentListener;
-import java.awt.*;
+import java.awt.BorderLayout;
+import java.awt.CardLayout;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.GridLayout;
+import java.awt.datatransfer.StringSelection;
 import java.awt.datatransfer.Transferable;
+import java.awt.dnd.DragSource;
 import java.awt.event.ActionEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.awt.datatransfer.StringSelection;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.function.Consumer;
+import javax.swing.AbstractAction;
+import javax.swing.BorderFactory;
+import javax.swing.JCheckBox;
+import javax.swing.JComboBox;
+import javax.swing.JComponent;
+import javax.swing.JLabel;
+import javax.swing.JList;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextField;
+import javax.swing.JToggleButton;
+import javax.swing.KeyStroke;
+import javax.swing.ListCellRenderer;
+import javax.swing.ListSelectionModel;
+import javax.swing.ScrollPaneConstants;
+import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
+import javax.swing.Timer;
+import javax.swing.TransferHandler;
+import javax.swing.UIManager;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 
 /**
  * The search sidebar for Use Case 2: a search box, optional filters, and the list of matching courses. It searches
@@ -47,11 +73,18 @@ public final class SearchPanel extends JPanel implements PropertyChangeListener 
     private final JPanel content = new JPanel(cards);
     private final Timer debounce = new Timer(DEBOUNCE_MS, e -> search());
 
-    private Consumer<String> onCourseSelected = code -> {
-    };
-    private Consumer<String> onCourseActivated = code -> {
-    };
+    private Consumer<String> onCourseSelected = code -> {};
+    private String filled;
+    private String queryBefore = "";
+    private Runnable onUnfill = () -> {};
+    private boolean filling;
+    private Consumer<String> onCourseActivated = code -> {};
 
+    /**
+     * Creates the search panel. Typing in the query or designator field searches through {@code controller} 200 ms
+     * after the last keystroke. Changing any other filter searches right away. When {@code viewModel} changes, the
+     * panel redraws.
+     */
     public SearchPanel(SearchCoursesViewModel viewModel, SearchCoursesController controller) {
         super(new BorderLayout());
         this.controller = controller;
@@ -60,6 +93,11 @@ public final class SearchPanel extends JPanel implements PropertyChangeListener 
         query.putClientProperty("JTextField.placeholderText", "Search courses");
         query.putClientProperty("JTextField.showClearButton", true);
         query.getDocument().addDocumentListener(onEdit(debounce::restart));
+        query.getDocument().addDocumentListener(onEdit(() -> {
+            if (!filling && filled != null) {
+                forget();
+            }
+        }));
         designator.getDocument().addDocumentListener(onEdit(debounce::restart));
 
         JPanel filters = filtersPanel();
@@ -96,6 +134,9 @@ public final class SearchPanel extends JPanel implements PropertyChangeListener 
         list.setPrototypeCellValue(new SearchResultRow("CSC148H1", "A title", "0.5", "UTSG"));
         list.addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting() && list.getSelectedValue() != null) {
+                if (filled != null && !list.getSelectedValue().getCode().equals(filled)) {
+                    forget();
+                }
                 onCourseSelected.accept(list.getSelectedValue().getCode());
             }
         });
@@ -117,6 +158,7 @@ public final class SearchPanel extends JPanel implements PropertyChangeListener 
 
         JScrollPane scroll = new JScrollPane(list);
         scroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        scroll.getVerticalScrollBar().setUnitIncrement(ScrollSettings.UNIT_INCREMENT);
         content.add(scroll, LIST_CARD);
         content.add(message, MESSAGE_CARD);
 
@@ -147,6 +189,52 @@ public final class SearchPanel extends JPanel implements PropertyChangeListener 
         onCourseActivated = listener;
     }
 
+    /**
+     * Clears the selected course. If {@link #showCourse} filled the search box, it restores the query that the user
+     * typed.
+     */
+    public void clearSelection() {
+        list.clearSelection();
+        if (filled != null) {
+            forget();
+            fill(queryBefore);
+        }
+    }
+
+    JTextField getQuery() {
+        return query;
+    }
+
+    JList<SearchResultRow> getList() {
+        return list;
+    }
+
+    /**
+     * Searches for course {@code code} and selects it, so its details stay shown and the user can drag it into a plan.
+     * When the user types, selects another course, or clears the selection, the search box goes back to the user's
+     * query and {@code onUnfill} runs. If the results don't include {@code code}, the search box goes back and
+     * {@code onUnfill} runs right away.
+     */
+    public void showCourse(String code, Runnable onUnfill) {
+        if (filled == null) {
+            queryBefore = query.getText();
+        } else {
+            forget();
+        }
+        fill(code);
+        for (int i = 0; i < list.getModel().getSize(); i++) {
+            if (list.getModel().getElementAt(i).getCode().equals(code)) {
+                filled = code;
+                this.onUnfill = onUnfill;
+                list.setSelectedIndex(i);
+                list.ensureIndexIsVisible(i);
+                return;
+            }
+        }
+        fill(queryBefore);
+        onUnfill.run();
+    }
+
     /** Runs the current search again on the event dispatch thread. Call it when the catalog changes. */
     public void refresh() {
         SwingUtilities.invokeLater(this::search);
@@ -172,12 +260,12 @@ public final class SearchPanel extends JPanel implements PropertyChangeListener 
             levelRow.add(levels[i]);
         }
 
-        JPanel campusRow = row("Campus");
         campus.addItem("Any");
         for (Campus c : Campus.values()) {
             campus.addItem(c.name());
         }
         campus.addActionListener(e -> search());
+        JPanel campusRow = row("Campus");
         campusRow.add(campus);
 
         JPanel breadthRow = row("Breadth");
@@ -228,6 +316,21 @@ public final class SearchPanel extends JPanel implements PropertyChangeListener 
         }
 
         controller.execute(query.getText(), designator.getText(), selectedLevels, selectedCampuses, selectedBreadth);
+    }
+
+    private void fill(String text) {
+        filling = true;
+        query.setText(text);
+        filling = false;
+        debounce.stop();
+        search();
+    }
+
+    private void forget() {
+        filled = null;
+        Runnable callback = onUnfill;
+        onUnfill = () -> {};
+        callback.run();
     }
 
     private void redraw(SearchCoursesState state) {
@@ -287,7 +390,7 @@ public final class SearchPanel extends JPanel implements PropertyChangeListener 
 
         @Override
         public Component getListCellRendererComponent(JList<? extends SearchResultRow> list, SearchResultRow row,
-                                                      int index, boolean isSelected, boolean cellHasFocus) {
+                int index, boolean isSelected, boolean cellHasFocus) {
             code.setText(row.getCode());
             credits.setText(row.getCredits());
             title.setText(row.getTitle());

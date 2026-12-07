@@ -1,7 +1,6 @@
 package entity.catalog;
 
 import entity.requirement.Requirement;
-
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -20,9 +19,13 @@ public final class Completion {
     private final List<String> notes;
     private final String raw;
 
-    /** @throws IllegalArgumentException if two rows share a number or two lists share a name */
-    public Completion(List<CompletionRow> requirements, List<CourseList> lists,
-                      List<Requirement> exclusions, List<String> notes, String raw) {
+    /**
+     * Creates a program's completion requirements.
+     *
+     * @throws IllegalArgumentException if two rows share a number or two lists share a name
+     */
+    public Completion(List<CompletionRow> requirements, List<CourseList> lists, List<Requirement> exclusions,
+            List<String> notes, String raw) {
         this.requirements = List.copyOf(Objects.requireNonNull(requirements, "requirements"));
         this.lists = List.copyOf(Objects.requireNonNull(lists, "lists"));
         this.exclusions = List.copyOf(Objects.requireNonNull(exclusions, "exclusions"));
@@ -65,6 +68,7 @@ public final class Completion {
         return raw;
     }
 
+    /** Returns the row numbered {@code number}, or empty if there's none. */
     public Optional<CompletionRow> row(int number) {
         return requirements.stream().filter(r -> r.getNumber() == number).findFirst();
     }
@@ -81,6 +85,7 @@ public final class Completion {
         return requirements.stream().filter(CompletionRow::isTopLevel).collect(Collectors.toUnmodifiableList());
     }
 
+    /** Returns the course list named {@code name}, or empty if there's none. */
     public Optional<CourseList> list(String name) {
         return lists.stream().filter(l -> l.getName().equals(name)).findFirst();
     }
@@ -94,11 +99,8 @@ public final class Completion {
             return false;
         }
         Completion that = (Completion) o;
-        return requirements.equals(that.requirements)
-                && lists.equals(that.lists)
-                && exclusions.equals(that.exclusions)
-                && notes.equals(that.notes)
-                && raw.equals(that.raw);
+        return requirements.equals(that.requirements) && lists.equals(that.lists) && exclusions.equals(that.exclusions)
+                && notes.equals(that.notes) && raw.equals(that.raw);
     }
 
     @Override

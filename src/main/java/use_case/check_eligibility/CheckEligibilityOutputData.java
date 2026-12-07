@@ -14,9 +14,11 @@ import java.util.UUID;
 public final class CheckEligibilityOutputData {
     private final UUID planId;
     private final Map<UUID, CourseEligibility> courses;
-    private final List<String> planWarnings;
+    private final List<PlanWarning> planWarnings;
 
-    public CheckEligibilityOutputData(UUID planId, Map<UUID, CourseEligibility> courses, List<String> planWarnings) {
+    /** Creates the results for one plan. It keeps the iteration order of {@code courses}. */
+    public CheckEligibilityOutputData(UUID planId, Map<UUID, CourseEligibility> courses,
+            List<PlanWarning> planWarnings) {
         this.planId = Objects.requireNonNull(planId, "planId");
         this.courses = Collections.unmodifiableMap(new LinkedHashMap<>(Objects.requireNonNull(courses, "courses")));
         this.planWarnings = List.copyOf(Objects.requireNonNull(planWarnings, "planWarnings"));
@@ -30,7 +32,7 @@ public final class CheckEligibilityOutputData {
         return courses;
     }
 
-    public List<String> getPlanWarnings() {
+    public List<PlanWarning> getPlanWarnings() {
         return planWarnings;
     }
 
@@ -53,7 +55,7 @@ public final class CheckEligibilityOutputData {
 
     @Override
     public String toString() {
-        return "CheckEligibilityOutputData{" + planId + ", courses=" + courses.values() + ", planWarnings="
-                + planWarnings + "}";
+        return "CheckEligibilityOutputData{" + planId + ", courses=" + courses.values()
+                + ", planWarnings=" + planWarnings + "}";
     }
 }

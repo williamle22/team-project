@@ -12,8 +12,15 @@ import entity.plan.PlannedCourse;
 import entity.plan.TransferCredit;
 import entity.term.AcademicTerm;
 import entity.term.Placement;
-
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.OptionalDouble;
 import java.util.stream.Collectors;
 
 /**
@@ -25,6 +32,7 @@ public final class SnapshotFactory {
     private final CatalogReader catalog;
     private final GpaCalculator gpa;
 
+    /** Creates a factory that looks up courses in {@code catalog} and calculates the CGPA with {@code gpa}. */
     public SnapshotFactory(CatalogReader catalog, GpaCalculator gpa) {
         this.catalog = Objects.requireNonNull(catalog, "catalog");
         this.gpa = Objects.requireNonNull(gpa, "gpa");
@@ -85,8 +93,8 @@ public final class SnapshotFactory {
      * with a passing final grade.
      */
     public AcademicSnapshot completedOnly(Plan plan) {
-        List<PlannedCourse> passed = plan.getCourses().stream().filter(SnapshotFactory::passed)
-                .collect(Collectors.toList());
+        List<PlannedCourse> passed =
+                plan.getCourses().stream().filter(SnapshotFactory::passed).collect(Collectors.toList());
 
         return builder(plan, taken(plan, passed), passed, gpa.cgpa(plan)).build();
     }
@@ -130,12 +138,12 @@ public final class SnapshotFactory {
         }
     }
 
-    private static AcademicSnapshot.Builder builder(Plan plan, Map<String, CourseRecord> taken,
-                                                    List<PlannedCourse> completed, OptionalDouble cgpa) {
+    private static AcademicSnapshot.Builder builder(
+            Plan plan, Map<String, CourseRecord> taken, List<PlannedCourse> completed, OptionalDouble cgpa) {
         AcademicSnapshot.Builder b = AcademicSnapshot.builder()
-                .taken(taken.values())
-                .profileFact("min_year_of_study", yearOfStudy(credits(plan, completed)))
-                .profileFact("has_transfer_credits", !plan.getTransferCredits().isEmpty());
+                                             .taken(taken.values())
+                                             .profileFact("min_year_of_study", yearOfStudy(credits(plan, completed)))
+                                             .profileFact("has_transfer_credits", !plan.getTransferCredits().isEmpty());
 
         cgpa.ifPresent(b::cgpa);
 
@@ -190,7 +198,8 @@ public final class SnapshotFactory {
         return first.equals(Placement.summer(year, Section.F)) && second.equals(Placement.summer(year, Section.S));
     }
 
-    private static boolean passed(PlannedCourse c) {
+    /** Returns true if {@code c} has a passing final grade. */
+    public static boolean passed(PlannedCourse c) {
         Optional<Integer> grade = c.getGrade().getFinalGrade();
         return grade.isPresent() && LetterGrade.fromPercent(grade.get()).isPassing();
     }

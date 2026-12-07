@@ -7,8 +7,18 @@ import java.util.Optional;
  * completion row's pool, and how a completion row evaluated.
  */
 public interface MembershipResolver {
+    /**
+     * Returns whether {@code record}'s course is on the course list named {@code listName}, or {@code MAYBE} if the
+     * resolver can't tell.
+     */
     Match onList(String listName, CourseRecord record);
+
+    /**
+     * Returns whether {@code record}'s course is among the courses that completion row {@code rowNumber} claims, or
+     * {@code MAYBE} if the resolver can't tell.
+     */
     Match inRowPool(int rowNumber, CourseRecord record);
+
     /** Returns the status of completion row {@code rowNumber}, or empty if this resolver doesn't evaluate rows. */
     Optional<Status> rowStatus(int rowNumber);
 

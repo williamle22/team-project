@@ -2,7 +2,7 @@
 skinparam dpi 150
 skinparam classAttributeIconSize 0
 skinparam packageStyle rectangle
-skinparam nodesep 45
+skinparam nodesep 25
 skinparam ranksep 130
 skinparam linetype ortho
 
@@ -23,10 +23,31 @@ hide empty members
 title Use Case 10: Check Graduation Eligibility
 
 package "Frameworks & Drivers" as FD2 #D4E4F6 {
-  class GraduationPanel {
-    - controller : CheckGraduationController
+  class AcademicPlannerPanel {
+    - degreeSection : DegreeSectionPanel
+    + refreshGraduationEvaluation() : void
+  }
+
+  class DegreeSectionPanel {
     - planId : UUID
-    + check(planId : UUID) : void
+    - controller : CheckGraduationController
+    - completedOnly : JRadioButton
+    - wholePlan : JRadioButton
+    ~ check() : void
+    + propertyChange(evt : PropertyChangeEvent) : void
+  }
+
+  class EvaluationDetails {
+    - programCode : String
+    + propertyChange(evt : PropertyChangeEvent) : void
+  }
+
+  class GraduationProgressBar {
+    - programCode : String
+    + propertyChange(evt : PropertyChangeEvent) : void
+  }
+
+  class WarningsSectionPanel {
     + propertyChange(evt : PropertyChangeEvent) : void
   }
 }
@@ -61,7 +82,8 @@ package "Interface Adapters" as IA #D3EDD4 {
     - summary : String
     - degree : GraduationLineView
     - combination : GraduationLineView
-    - notes : List<String>
+    - warnings : List<String>
+    - degreeNotes : List<String>
     - programs : List<ProgramView>
     - error : String
   }
@@ -86,7 +108,7 @@ package "Application Business Rules" as ABR #F9D3CF {
     - enrolment : EnrolmentEvaluator
     - completion : CompletionEvaluator
     - degreeEvaluator : DegreeEvaluator
-    - printer : RequirementPrinter
+    - printer : PlainRequirementPrinter
     + execute(input : CheckGraduationInputData) : void
   }
 
@@ -101,8 +123,11 @@ package "Application Business Rules" as ABR #F9D3CF {
     - overall : Status
     - degree : RowLine
     - combination : RowLine
-    - notes : List<String>
+    - warnings : List<String>
+    - degreeNotes : List<String>
     - programs : List<ProgramSummary>
+    - completed : List<String>
+    - placements : Map<String, String>
   }
 
   interface PlanReader {
@@ -126,6 +151,11 @@ package "Application Business Rules" as ABR #F9D3CF {
     + forCourse(plan : Plan, target : PlannedCourse) : AcademicSnapshot
     + wholePlan(plan : Plan) : AcademicSnapshot
     + completedOnly(plan : Plan) : AcademicSnapshot
+    + {static} passed(c : PlannedCourse) : boolean
+  }
+
+  class PlainRequirementPrinter {
+    + print(r : Requirement) : String
   }
 }
 
@@ -143,10 +173,6 @@ package "Enterprise Business Rules" as EBR #FFF1BF {
     + evaluate(degree : Degree, snapshot : AcademicSnapshot, programs : List<ProgramProgress>) : DegreeProgress
   }
 
-  class RequirementPrinter {
-    + print(r : Requirement) : String
-  }
-
   class Plan
 }
 
@@ -158,12 +184,26 @@ CheckGraduationPresenter -[hidden]down- GraduationViewModel
 CheckGraduationInputData -[hidden]down- CheckGraduationInputBoundary
 CheckGraduationInputBoundary -[hidden]down- CheckGraduationOutputBoundary
 CheckGraduationOutputBoundary -[hidden]down- CheckGraduationOutputData
+CheckGraduationOutputData -[hidden]down- EnrolmentEvaluator
 EnrolmentEvaluator -[hidden]down- CompletionEvaluator
 CompletionEvaluator -[hidden]down- DegreeEvaluator
 
-GraduationPanel -up-> CheckGraduationController
-GraduationPanel .up.> GraduationViewModel
-GraduationPanel .up.> GraduationState
+AcademicPlannerPanel -down-> DegreeSectionPanel
+DegreeSectionPanel -up-> CheckGraduationController
+DegreeSectionPanel .up.> GraduationViewModel
+DegreeSectionPanel .up.> GraduationState
+DegreeSectionPanel ..> EvaluationDetails
+DegreeSectionPanel ..> GraduationProgressBar
+EvaluationDetails .up.> GraduationViewModel
+EvaluationDetails .up.> GraduationState
+GraduationProgressBar .up.> GraduationViewModel
+GraduationProgressBar .up.> GraduationState
+WarningsSectionPanel .up.> GraduationViewModel
+WarningsSectionPanel .up.> GraduationState
+AcademicPlannerPanel -[hidden]down- DegreeSectionPanel
+DegreeSectionPanel -[hidden]down- WarningsSectionPanel
+WarningsSectionPanel -[hidden]down- GraduationProgressBar
+GraduationProgressBar -[hidden]down- EvaluationDetails
 
 CheckGraduationController -right-> CheckGraduationInputBoundary
 CheckGraduationController .right.> CheckGraduationInputData
@@ -190,8 +230,8 @@ CheckGraduationInteractor -down-> EnrolmentEvaluator
 CheckGraduationInteractor -down-> CompletionEvaluator
 CheckGraduationInteractor -down-> DegreeEvaluator
 DegreeEvaluator -up-> CompletionEvaluator
-CheckGraduationInteractor -down-> RequirementPrinter
-CheckGraduationInteractor ..> Plan
-SnapshotFactory ..> Plan
+CheckGraduationInteractor -----> PlainRequirementPrinter
+CheckGraduationInteractor ....> Plan
+SnapshotFactory ....> Plan
 
 @enduml

@@ -3,9 +3,22 @@ package entity.evaluation;
 import entity.catalog.Completion;
 import entity.catalog.CompletionRow;
 import entity.catalog.RowKind;
-import entity.requirement.*;
-
-import java.util.*;
+import entity.requirement.AndReq;
+import entity.requirement.ChooseReq;
+import entity.requirement.CreditsReq;
+import entity.requirement.OrReq;
+import entity.requirement.Requirement;
+import entity.requirement.RowRefReq;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.TreeMap;
 
 /**
  * Checks a program's or degree's completion requirements against a snapshot. Sibling allocation rows don't share a
@@ -21,6 +34,10 @@ import java.util.*;
  * requirement gives {@code REVIEW}. Options of a choice row count only through the choice row.
  */
 public final class CompletionEvaluator {
+    /**
+     * Evaluates {@code completion} against {@code snapshot}. The result has an entry for every row, in the order of
+     * {@code completion}'s rows.
+     */
     public CompletionResult evaluate(Completion completion, AcademicSnapshot snapshot) {
         Walk walk = new Walk(completion, snapshot, true);
         List<CompletionRow> top = completion.topLevelRows();
@@ -103,8 +120,7 @@ public final class CompletionEvaluator {
             }
 
             List<CompletionRow> order = new ArrayList<>(siblings);
-            order.sort(Comparator.comparing(this::goesLast)
-                    .thenComparingInt(row -> wants.get(row).size()));
+            order.sort(Comparator.comparing(this::goesLast).thenComparingInt(row -> wants.get(row).size()));
             int start = results.size();
             List<RowResult> done = greedy(order, available, demand);
 
@@ -147,8 +163,7 @@ public final class CompletionEvaluator {
             return assigned(order, available, demand, best);
         }
 
-        private List<RowResult> greedy(List<CompletionRow> order, Set<String> available,
-                                       Map<String, Integer> demand) {
+        private List<RowResult> greedy(List<CompletionRow> order, Set<String> available, Map<String, Integer> demand) {
             List<RowResult> done = new ArrayList<>();
 
             for (CompletionRow row : order) {
@@ -166,8 +181,8 @@ public final class CompletionEvaluator {
             return done;
         }
 
-        private List<RowResult> assigned(List<CompletionRow> order, Set<String> available,
-                                         Map<String, Integer> demand, Map<String, CompletionRow> owners) {
+        private List<RowResult> assigned(List<CompletionRow> order, Set<String> available, Map<String, Integer> demand,
+                Map<String, CompletionRow> owners) {
             List<RowResult> done = new ArrayList<>();
 
             for (CompletionRow row : order) {
@@ -240,8 +255,7 @@ public final class CompletionEvaluator {
         }
 
         private RowResult evaluate(CompletionRow row, Set<String> pool, Map<String, Integer> demand) {
-            Optional<EvaluationNode> audience = row.getAudience()
-                    .map(a -> check(snapshot, a));
+            Optional<EvaluationNode> audience = row.getAudience().map(a -> check(snapshot, a));
 
             if (audience.isPresent() && audience.get().getStatus() == Status.NOT_MET) {
                 EvaluationNode who = audience.get();
@@ -301,7 +315,7 @@ public final class CompletionEvaluator {
 
             if (row.getKind() == RowKind.ALLOCATION) {
                 claimed = status == Status.NOT_MET || reason != null ? new ArrayList<>(matched)
-                        : trim(row, matched, fromChildren, demand, pool);
+                                                                     : trim(row, matched, fromChildren, demand, pool);
             }
 
             return finish(new RowResult(row, true, status, reason, detail, claimed));
@@ -336,8 +350,8 @@ public final class CompletionEvaluator {
                     || options.containsAll(List.of(a.getNumber(), b.getNumber()));
         }
 
-        private List<String> trim(CompletionRow row, Set<String> matched, Set<String> keep,
-                                  Map<String, Integer> demand, Set<String> pool) {
+        private List<String> trim(CompletionRow row, Set<String> matched, Set<String> keep, Map<String, Integer> demand,
+                Set<String> pool) {
             Set<String> wanted = new HashSet<>();
 
             for (CompletionRow child : allocations(completion.childrenOf(row.getNumber()))) {
@@ -346,8 +360,8 @@ public final class CompletionEvaluator {
 
             List<String> order = new ArrayList<>(matched);
             order.removeAll(keep);
-            order.sort(Comparator.comparingInt((String code) -> -demand.getOrDefault(code, 0))
-                    .thenComparing(wanted::contains));
+            order.sort(Comparator.comparingInt((String code) -> - demand.getOrDefault(code, 0))
+                            .thenComparing(wanted::contains));
             List<Status> before = checks(row, matched);
             Set<String> dropped = new HashSet<>();
 
@@ -375,8 +389,9 @@ public final class CompletionEvaluator {
 
             for (CompletionRow child : completion.childrenOf(row.getNumber())) {
                 if (child.getKind() != RowKind.ALLOCATION && counts(finished.get(child.getNumber()))) {
-                    statuses.add(child.getKind() == RowKind.LIMIT ? limit(child, claim).getStatus()
-                            : check(scope(child, claim), child.getReq().orElseThrow()).getStatus());
+                    statuses.add(child.getKind() == RowKind.LIMIT
+                                    ? limit(child, claim).getStatus()
+                                    : check(scope(child, claim), child.getReq().orElseThrow()).getStatus());
                 }
             }
 
@@ -413,8 +428,8 @@ public final class CompletionEvaluator {
             double matched = 0;
 
             for (CourseRecord r : scope.allRecords()) {
-                boolean counted = parent.isEmpty()
-                        || CourseMatcher.matches(parent.get().getFilter(), r, resolver) != Match.NO;
+                boolean counted =
+                        parent.isEmpty() || CourseMatcher.matches(parent.get().getFilter(), r, resolver) != Match.NO;
 
                 if (counted && CourseMatcher.matches(cap.getFilter(), r, resolver) != Match.NO) {
                     matched += cap.getWeight().orElse(r.getWeight());
@@ -425,7 +440,9 @@ public final class CompletionEvaluator {
             double over = excess(under, cap, max);
 
             if (over <= 1e-9) {
-                return new RowResult(row, true, Status.MET, null, null, List.of());
+                String progress = String.format("%.1f/%.1f max", matched, max);
+                return new RowResult(row, true, Status.MET, cap.getFilter().isPerDesignator() ? null : progress, null,
+                        List.of());
             }
 
             String reason = cap.getFilter().isPerDesignator()
@@ -457,8 +474,7 @@ public final class CompletionEvaluator {
 
             Status status = check(snapshot.restrictedTo(kept), parentReq.get()).getStatus();
 
-            return new RowResult(row, true, status == Status.MET ? Status.MET : Status.REVIEW, reason, null,
-                    List.of());
+            return new RowResult(row, true, status == Status.MET ? Status.MET : Status.REVIEW, reason, null, List.of());
         }
 
         private static double excess(List<CourseRecord> under, CreditsReq cap, double max) {

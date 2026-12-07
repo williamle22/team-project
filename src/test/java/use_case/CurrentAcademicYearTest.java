@@ -1,6 +1,7 @@
 package use_case;
 
 import entity.catalog.Section;
+import entity.term.AcademicTerm;
 import entity.term.Placement;
 import org.junit.jupiter.api.Test;
 
@@ -8,6 +9,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -85,7 +87,18 @@ class CurrentAcademicYearTest {
     }
 
     @Test
+    void currentTermReturnsFallSummerAndWinterByMonth() {
+        assertEquals(AcademicTerm.fall(2026), at("2026-09-01T04:00:00Z").currentTerm());
+        assertEquals(AcademicTerm.fall(2026), at("2026-12-15T12:00:00Z").currentTerm());
+        assertEquals(AcademicTerm.summer(2027), at("2027-05-01T04:00:00Z").currentTerm());
+        assertEquals(AcademicTerm.summer(2027), at("2027-08-31T12:00:00Z").currentTerm());
+        assertEquals(AcademicTerm.winter(2027), at("2027-01-15T12:00:00Z").currentTerm());
+        assertEquals(AcademicTerm.winter(2027), at("2027-05-01T03:59:59Z").currentTerm());
+    }
+
+    @Test
     void rejectsNullClock() {
         assertThrows(NullPointerException.class, () -> new CurrentAcademicYear(null));
     }
 }
+

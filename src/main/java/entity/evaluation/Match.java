@@ -7,7 +7,9 @@ import java.util.List;
  * the course doesn't have yet.
  */
 public enum Match {
-    YES, NO, MAYBE;
+    YES,
+    NO,
+    MAYBE;
 
     /**
      * Returns {@code NO} if any match is {@code NO}, otherwise {@code MAYBE} if any is {@code MAYBE}, otherwise {@code

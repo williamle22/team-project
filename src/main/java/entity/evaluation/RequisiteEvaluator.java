@@ -1,16 +1,43 @@
 package entity.evaluation;
 
 import entity.catalog.Course;
-import entity.requirement.*;
-
-import java.util.*;
+import entity.requirement.AndReq;
+import entity.requirement.AverageReq;
+import entity.requirement.ChooseReq;
+import entity.requirement.CourseFilter;
+import entity.requirement.CourseReq;
+import entity.requirement.CreditsReq;
+import entity.requirement.GpaReq;
+import entity.requirement.NotReq;
+import entity.requirement.OrReq;
+import entity.requirement.ProfileComparison;
+import entity.requirement.ProfileReq;
+import entity.requirement.ProgramReq;
+import entity.requirement.Requirement;
+import entity.requirement.RequirementPrinter;
+import entity.requirement.RequirementVisitor;
+import entity.requirement.RowRefReq;
+import entity.requirement.TextKind;
+import entity.requirement.TextReq;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.OptionalDouble;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
  * Evaluates a requisite against an {@link AcademicSnapshot}. Each node that isn't {@code MET} says what's missing, such
  * as "needs at least 60% in CSC148H1; you have 55%". Requirements that the app can't check, such as free text or a GPA
  * in a named subject, give {@code REVIEW}. An unspecified transfer credit that could be a required course, such as
- * {@code MAT1**} for {@code MAT135H1}, gives {@code REVIEW}.
+ * {@code MAT1**} for {@code MAT135H1}, gives {@code REVIEW}. A free-text requirement about transfer credits gives
+ * {@code MET} if the transcript has no transfer credits.
  */
 public final class RequisiteEvaluator implements RequirementVisitor<EvaluationNode> {
     private final AcademicSnapshot snapshot;
@@ -32,7 +59,7 @@ public final class RequisiteEvaluator implements RequirementVisitor<EvaluationNo
      * {@code not} fail.
      */
     public RequisiteEvaluator(AcademicSnapshot snapshot, AcademicSnapshot transcript, boolean concurrentAllowed,
-                              MembershipResolver lists) {
+            MembershipResolver lists) {
         this.snapshot = Objects.requireNonNull(snapshot, "snapshot");
         this.transcript = Objects.requireNonNull(transcript, "transcript");
         this.concurrentAllowed = concurrentAllowed;
@@ -68,19 +95,19 @@ public final class RequisiteEvaluator implements RequirementVisitor<EvaluationNo
         List<Status> s = statuses(children);
         int met = Collections.frequency(s, Status.MET);
 
-        return new EvaluationNode(node, Status.atLeast(node.getCount(), s),
-                met + " of " + node.getCount() + " met", children, List.of());
+        return new EvaluationNode(
+                node, Status.atLeast(node.getCount(), s), met + " of " + node.getCount() + " met", children, List.of());
     }
 
     @Override
     public EvaluationNode visitNot(NotReq node) {
-        EvaluationNode child = new RequisiteEvaluator(transcript, transcript, concurrentAllowed, lists)
-                .evaluate(node.getItem());
+        EvaluationNode child =
+                new RequisiteEvaluator(transcript, transcript, concurrentAllowed, lists).evaluate(node.getItem());
         Status s = child.getStatus().negate();
 
         if (s == Status.NOT_MET) {
-            return new EvaluationNode(node, s,
-                    "can't have " + new RequirementPrinter().print(node.getItem()), List.of(child), List.of());
+            return new EvaluationNode(
+                    node, s, "can't have " + new RequirementPrinter().print(node.getItem()), List.of(child), List.of());
         }
 
         return new EvaluationNode(node, s, null, List.of(child), List.of());
@@ -114,8 +141,8 @@ public final class RequisiteEvaluator implements RequirementVisitor<EvaluationNo
         Optional<Integer> grade = r.get().getGrade();
 
         if (grade.isEmpty()) {
-            return EvaluationNode.leaf(node, Status.REVIEW,
-                    "needs at least " + min + "% in " + code + "; no final grade yet", counted);
+            return EvaluationNode.leaf(
+                    node, Status.REVIEW, "needs at least " + min + "% in " + code + "; no final grade yet", counted);
         }
 
         if (grade.get() < min) {
@@ -149,6 +176,8 @@ public final class RequisiteEvaluator implements RequirementVisitor<EvaluationNo
             counted.add(r.getCode());
         }
 
+        double found = yes;
+
         if (node.getMaxAmount().isPresent()) {
             yes = Math.min(yes, node.getMaxAmount().get());
             maybe = Math.min(maybe, node.getMaxAmount().get());
@@ -164,8 +193,10 @@ public final class RequisiteEvaluator implements RequirementVisitor<EvaluationNo
             s = Status.NOT_MET;
         }
 
-        return EvaluationNode.leaf(node, s,
-                s == Status.MET ? null : yes + " of " + node.getAmount() + " credits", counted);
+        boolean limit = node.getMaxAmount().isPresent() && node.getAmount() == 0;
+        String progress = limit ? String.format("%.1f/%.1f max", found, node.getMaxAmount().get())
+                                : String.format("%.1f/%.1f", yes, node.getAmount());
+        return EvaluationNode.leaf(node, s, progress, counted);
     }
 
     /**
@@ -197,30 +228,31 @@ public final class RequisiteEvaluator implements RequirementVisitor<EvaluationNo
 
         Status s = Status.anyOf(statuses(results));
 
-        return results.stream().filter(n -> n.getStatus() == s).findFirst()
+        return results.stream()
+                .filter(n -> n.getStatus() == s)
+                .findFirst()
                 .orElse(EvaluationNode.leaf(node, Status.NOT_MET, "no matching courses"));
     }
 
     @Override
     public EvaluationNode visitGpa(GpaReq node) {
         if (node.getScope().isPresent()) {
-            return EvaluationNode.leaf(node, Status.REVIEW,
-                    "GPA in " + node.getScope().get() + "; check manually");
+            return EvaluationNode.leaf(node, Status.REVIEW, "GPA in " + node.getScope().get() + "; check manually");
         }
 
         OptionalDouble cgpa = snapshot.getCgpa();
 
         if (cgpa.isEmpty()) {
-            return EvaluationNode.leaf(node, Status.REVIEW,
-                    "needs a CGPA of " + node.getMinGpa() + "; CGPA unknown");
+            return EvaluationNode.leaf(node, Status.REVIEW, "needs a CGPA of " + node.getMinGpa() + "; CGPA unknown");
         }
+
+        String yours = String.format("%.2f", cgpa.getAsDouble());
 
         if (cgpa.getAsDouble() >= node.getMinGpa()) {
-            return EvaluationNode.leaf(node, Status.MET, null);
+            return EvaluationNode.leaf(node, Status.MET, "CGPA: " + yours);
         }
 
-        return EvaluationNode.leaf(node, Status.NOT_MET,
-                "needs a CGPA of " + node.getMinGpa() + "; you have " + cgpa.getAsDouble());
+        return EvaluationNode.leaf(node, Status.NOT_MET, "CGPA: " + yours + "; needs " + node.getMinGpa());
     }
 
     @Override
@@ -284,11 +316,16 @@ public final class RequisiteEvaluator implements RequirementVisitor<EvaluationNo
         }
 
         return ok ? EvaluationNode.leaf(node, Status.MET, null)
-                : EvaluationNode.leaf(node, Status.NOT_MET, node.getText());
+                  : EvaluationNode.leaf(node, Status.NOT_MET, node.getText());
     }
 
     @Override
     public EvaluationNode visitText(TextReq node) {
+        boolean aboutTransfer = node.getKind() == TextKind.OTHER
+                && node.getText().toLowerCase(Locale.ROOT).contains("transfer credit");
+        if (aboutTransfer && transcript.allRecords().stream().noneMatch(CourseRecord::isTransfer)) {
+            return EvaluationNode.leaf(node, Status.MET, null);
+        }
         return EvaluationNode.leaf(node, Status.REVIEW, node.getText());
     }
 
@@ -323,7 +360,7 @@ public final class RequisiteEvaluator implements RequirementVisitor<EvaluationNo
                     graded.add(r);
                 } else if (unknown == null) {
                     unknown = m == Match.MAYBE ? "can't tell if " + r.getCode() + " counts"
-                            : "no final grade yet for " + r.getCode();
+                                               : "no final grade yet for " + r.getCode();
                 }
             }
 

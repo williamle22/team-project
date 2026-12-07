@@ -3,7 +3,6 @@ package entity.plan;
 import entity.degree.DegreeType;
 import entity.term.AcademicTerm;
 import entity.term.Placement;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -62,9 +61,8 @@ public final class Plan {
      * @throws IllegalArgumentException if the saved data breaks a rule, such as a course in a term the plan doesn't
      *     have
      */
-    public static Plan restore(UUID id, String name, DegreeType degree,
-                               List<ProgramSelection> programs, List<AcademicTerm> terms,
-                               List<PlannedCourse> courses, List<TransferCredit> transferCredits) {
+    public static Plan restore(UUID id, String name, DegreeType degree, List<ProgramSelection> programs,
+            List<AcademicTerm> terms, List<PlannedCourse> courses, List<TransferCredit> transferCredits) {
         Plan plan = new Plan(id, name);
         plan.setDegree(degree);
         for (ProgramSelection p : programs) {
@@ -136,7 +134,8 @@ public final class Plan {
 
     /** Returns the courses whose last term is before {@code term}. */
     public List<PlannedCourse> coursesEndedBefore(AcademicTerm term) {
-        return courses.stream().filter(c -> c.getPlacement().endTerm().isBefore(term))
+        return courses.stream()
+                .filter(c -> c.getPlacement().endTerm().isBefore(term))
                 .collect(Collectors.toUnmodifiableList());
     }
 
@@ -145,23 +144,33 @@ public final class Plan {
      * the preceding academic year, so Summer 2027 counts toward 2026.
      */
     public List<PlannedCourse> coursesInAcademicYear(int academicYear) {
-        return courses.stream().filter(c -> c.getPlacement().academicYear() == academicYear)
+        return courses.stream()
+                .filter(c -> c.getPlacement().academicYear() == academicYear)
                 .collect(Collectors.toUnmodifiableList());
     }
 
+    /** Returns the codes of programs with status {@code ENROLLED}, in plan order. */
     public List<String> enrolledPrograms() {
         return programCodesWith(ProgramStatus.ENROLLED);
     }
 
+    /** Returns the codes of programs with status {@code INTENDED}, in plan order. */
     public List<String> intendedPrograms() {
         return programCodesWith(ProgramStatus.INTENDED);
     }
 
     private List<String> programCodesWith(ProgramStatus status) {
-        return programs.stream().filter(p -> p.getStatus() == status).map(ProgramSelection::getCode)
+        return programs.stream()
+                .filter(p -> p.getStatus() == status)
+                .map(ProgramSelection::getCode)
                 .collect(Collectors.toUnmodifiableList());
     }
 
+    /**
+     * Sets the plan's name.
+     *
+     * @throws IllegalArgumentException if {@code name} is {@code null} or blank
+     */
     public void rename(String name) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("name must not be blank");
@@ -174,6 +183,11 @@ public final class Plan {
         this.degree = degree;
     }
 
+    /**
+     * Adds a program to the plan.
+     *
+     * @throws IllegalArgumentException if the plan already has a program with {@code code}
+     */
     public void addProgram(String code, ProgramStatus status) {
         if (programs.stream().anyMatch(p -> p.getCode().equals(code))) {
             throw new IllegalArgumentException(code + " is already in this plan");
@@ -181,11 +195,21 @@ public final class Plan {
         programs.add(new ProgramSelection(code, status));
     }
 
+    /**
+     * Changes the status of program {@code code}.
+     *
+     * @throws IllegalArgumentException if the plan doesn't have program {@code code}
+     */
     public void setProgramStatus(String code, ProgramStatus status) {
         int i = programIndex(code);
         programs.set(i, programs.get(i).withStatus(status));
     }
 
+    /**
+     * Removes program {@code code}.
+     *
+     * @throws IllegalArgumentException if the plan doesn't have program {@code code}
+     */
     public void removeProgram(String code) {
         if (!programs.removeIf(p -> p.getCode().equals(code))) {
             throw new IllegalArgumentException(code + " isn't in this plan");
@@ -201,6 +225,11 @@ public final class Plan {
         throw new IllegalArgumentException(code + " isn't in this plan");
     }
 
+    /**
+     * Adds {@code term} and keeps the terms sorted.
+     *
+     * @throws IllegalArgumentException if the plan already has {@code term}
+     */
     public void addTerm(AcademicTerm term) {
         Objects.requireNonNull(term, "term");
         if (terms.contains(term)) {
@@ -211,6 +240,8 @@ public final class Plan {
     }
 
     /**
+     * Removes {@code term} from the plan.
+     *
      * @throws IllegalArgumentException if {@code term} isn't in the plan
      * @throws IllegalStateException if a course occupies {@code term}
      */
@@ -258,6 +289,11 @@ public final class Plan {
         replaceCourse(courses.get(courseIndex(id)).withPlacement(to));
     }
 
+    /**
+     * Removes the entry with id {@code id}.
+     *
+     * @throws IllegalArgumentException if no entry has that id
+     */
     public void removeCourse(UUID id) {
         courses.remove(courseIndex(id));
     }
@@ -293,6 +329,11 @@ public final class Plan {
         throw new IllegalArgumentException("no course with id " + id);
     }
 
+    /**
+     * Adds a transfer credit.
+     *
+     * @throws IllegalArgumentException if the plan already has a transfer credit with the same code
+     */
     public void addTransferCredit(TransferCredit credit) {
         Objects.requireNonNull(credit, "credit");
         if (transferCredits.stream().anyMatch(t -> t.getCode().equals(credit.getCode()))) {
@@ -301,6 +342,11 @@ public final class Plan {
         transferCredits.add(credit);
     }
 
+    /**
+     * Removes the transfer credit with code {@code code}.
+     *
+     * @throws IllegalArgumentException if the plan has no transfer credit with that code
+     */
     public void removeTransferCredit(String code) {
         if (!transferCredits.removeIf(t -> t.getCode().equals(code))) {
             throw new IllegalArgumentException(code + " isn't a transfer credit in this plan");
@@ -316,8 +362,8 @@ public final class Plan {
             return false;
         }
         Plan that = (Plan) o;
-        return id.equals(that.id) && name.equals(that.name) && degree == that.degree
-                && programs.equals(that.programs) && terms.equals(that.terms) && courses.equals(that.courses)
+        return id.equals(that.id) && name.equals(that.name) && degree == that.degree && programs.equals(that.programs)
+                && terms.equals(that.terms) && courses.equals(that.courses)
                 && transferCredits.equals(that.transferCredits);
     }
 

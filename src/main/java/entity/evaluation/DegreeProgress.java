@@ -1,7 +1,6 @@
 package entity.evaluation;
 
 import entity.degree.DegreeType;
-
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -16,8 +15,9 @@ public final class DegreeProgress {
     private final Status programCombination;
     private final String programCombinationReason;
 
-    public DegreeProgress(DegreeType type, CompletionResult completion, Status programCombination,
-                          String programCombinationReason) {
+    /** Creates a degree's progress. {@code programCombinationReason} is {@code null} if the combination is met. */
+    public DegreeProgress(
+            DegreeType type, CompletionResult completion, Status programCombination, String programCombinationReason) {
         this.type = Objects.requireNonNull(type, "type");
         this.completion = Objects.requireNonNull(completion, "completion");
         this.programCombination = Objects.requireNonNull(programCombination, "programCombination");
@@ -57,9 +57,7 @@ public final class DegreeProgress {
             return false;
         }
         DegreeProgress that = (DegreeProgress) o;
-        return type == that.type
-                && completion.equals(that.completion)
-                && programCombination == that.programCombination
+        return type == that.type && completion.equals(that.completion) && programCombination == that.programCombination
                 && Objects.equals(programCombinationReason, that.programCombinationReason);
     }
 

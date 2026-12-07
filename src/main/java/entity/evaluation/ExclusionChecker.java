@@ -2,8 +2,13 @@ package entity.evaluation;
 
 import entity.catalog.Course;
 import entity.catalog.ExclusionItem;
-
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /** Checks a course's exclusions. */
@@ -42,13 +47,13 @@ public final class ExclusionChecker {
 
             if (item.hasNote()) {
                 review = true;
-                reasons.add(new ExclusionReason("may be excluded by " + joined + " " + item.getNote().get(),
-                        ExclusionResult.REVIEW));
+                reasons.add(new ExclusionReason(
+                        "may be excluded by " + joined + " " + item.getNote().get(), ExclusionResult.REVIEW));
             } else if (item.isConcurrent()) {
                 excluded = true;
                 blocking.addAll(codes);
-                reasons.add(new ExclusionReason("can't be taken at the same time as " + joined,
-                        ExclusionResult.EXCLUDED));
+                reasons.add(
+                        new ExclusionReason("can't be taken at the same time as " + joined, ExclusionResult.EXCLUDED));
             } else {
                 excluded = true;
                 blocking.addAll(codes);
@@ -57,7 +62,8 @@ public final class ExclusionChecker {
         }
 
         ExclusionResult result = excluded ? ExclusionResult.EXCLUDED
-                : review ? ExclusionResult.REVIEW : ExclusionResult.NOT_EXCLUDED;
+                : review                  ? ExclusionResult.REVIEW
+                                          : ExclusionResult.NOT_EXCLUDED;
 
         return new ExclusionOutcome(result, reasons, blocking);
     }
@@ -87,8 +93,8 @@ public final class ExclusionChecker {
                     }
 
                     if (item.isCourseSet()
-                            ? item.getCourses().contains(c2.getCode()) && codes.containsAll(item.getCourses())
-                            : filterMatches(item, c2)) {
+                                    ? item.getCourses().contains(c2.getCode()) && codes.containsAll(item.getCourses())
+                                    : filterMatches(item, c2)) {
                         conflicts.computeIfAbsent(c1.getCode(), k -> new LinkedHashSet<>()).add(c2.getCode());
                     }
                 }
@@ -112,7 +118,10 @@ public final class ExclusionChecker {
         }
 
         return (item.isConcurrent() ? snapshot.getConcurrent() : snapshot.getTaken())
-                .keySet().containsAll(item.getCourses()) ? item.getCourses() : List.of();
+                        .keySet()
+                        .containsAll(item.getCourses())
+                ? item.getCourses()
+                : List.of();
     }
 
     private static boolean filterMatches(ExclusionItem item, Course c) {

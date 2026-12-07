@@ -1,24 +1,42 @@
 package view.dgx;
 
-import javax.swing.JSplitPane;
+import java.util.UUID;
+import view.ProportionalSplitPane;
 import view.SearchPanel;
+import javax.swing.JTabbedPane;
+import view.GradesPanel;
+import view.timetable.TimetableView;
 
-// Split pane consisting of the main course search and academic planner.
-public class DgxPane extends JSplitPane {
+/** Represents data used by this part of the application. */
+public class DgxPane extends ProportionalSplitPane {
     private final SearchPanel searchPanel;
     private final AcademicPlannerPanel academicPlannerPanel;
+    private final UUID planId;
 
-    public DgxPane(SearchPanel searchPanel, AcademicPlannerPanel academicPlannerPanel) {
-        super(JSplitPane.HORIZONTAL_SPLIT);
+    /** Creates a dgx pane. */
+    public DgxPane(UUID planId, SearchPanel searchPanel, AcademicPlannerPanel academicPlannerPanel,
+            GradesPanel gradesPanel, TimetableView timetableView) {
+        super(0.22);
 
         this.searchPanel = searchPanel;
+        this.planId = planId;
         this.academicPlannerPanel = academicPlannerPanel;
+        academicPlannerPanel.refreshGraduationEvaluation();
+
+        JTabbedPane tabs = new JTabbedPane();
+        tabs.addTab("Planner", academicPlannerPanel);
+        tabs.addTab("Grades", gradesPanel);
+        tabs.addTab("Timetable", timetableView);
+
+        tabs.addChangeListener(e -> {
+            if (tabs.getSelectedComponent() == timetableView) {
+                timetableView.open(planId);
+            }
+        });
 
         setLeftComponent(searchPanel);
-        setRightComponent(academicPlannerPanel);
+        setRightComponent(tabs);
 
-        setResizeWeight(0.25);
-        setDividerLocation(250);
         setDividerSize(8);
     }
 }

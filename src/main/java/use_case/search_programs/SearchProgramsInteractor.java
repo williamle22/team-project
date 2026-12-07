@@ -1,11 +1,10 @@
 package use_case.search_programs;
 
 import entity.catalog.Program;
-import use_case.CodeRanking;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
+import use_case.CodeRanking;
 
 /**
  * Use Case 2: ranks the matching programs with {@link CodeRanking}. Unlike the course search, it keeps every match,
@@ -15,8 +14,8 @@ public final class SearchProgramsInteractor implements SearchProgramsInputBounda
     private final SearchProgramsDataAccessInterface catalog;
     private final SearchProgramsOutputBoundary presenter;
 
-    public SearchProgramsInteractor(SearchProgramsDataAccessInterface catalog,
-                                    SearchProgramsOutputBoundary presenter) {
+    /** Creates the Use Case 2 program search interactor. */
+    public SearchProgramsInteractor(SearchProgramsDataAccessInterface catalog, SearchProgramsOutputBoundary presenter) {
         this.catalog = catalog;
         this.presenter = presenter;
     }
@@ -31,8 +30,8 @@ public final class SearchProgramsInteractor implements SearchProgramsInputBounda
         List<Program> matches = new ArrayList<>(catalog.searchPrograms(input.getQuery(), input.getTypes()));
         matches.sort(CodeRanking.by(input.getQuery(), Program::getCode));
 
-        List<ProgramResultItem> items = matches.stream().map(SearchProgramsInteractor::toItem)
-                .collect(Collectors.toList());
+        List<ProgramResultItem> items =
+                matches.stream().map(SearchProgramsInteractor::toItem).collect(Collectors.toList());
 
         presenter.prepareSuccessView(new SearchProgramsOutputData(items));
     }

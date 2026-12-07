@@ -1,0 +1,81 @@
+@startuml
+title UC6 — Create a plan · Class diagram
+skinparam dpi 150
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam classBackgroundColor white
+hide empty members
+
+package "Frameworks & Drivers" as UI #D4E4F6 {
+  class PlannerWorkspacePanel
+  class AppBuilder {
+    + showPlan(planId)
+  }
+}
+
+package "Interface Adapters" as IA #D3EDD4 {
+  class PlanSelectionController {
+    + create(name, degree)
+  }
+  class PlanSelectionPresenter
+  class PlanSelectionViewModel
+  class PlanSelectionState
+}
+
+package "Application Business Rules" as ABR #F9D3CF {
+  interface CreatePlanInputBoundary {
+    + execute(input)
+  }
+  class CreatePlanInteractor {
+    + execute(input)
+  }
+  interface CreatePlanOutputBoundary {
+    + present(plans, selectedPlanId)
+    + prepareFailView(message)
+  }
+  interface PlanRepository {
+    + listPlans()
+    + save(plan)
+  }
+  interface PlanReader {
+    + findPlan(planId)
+  }
+  class CreatePlanInputData
+  class PlanSummary
+}
+
+package "Enterprise Business Rules" as EBR #FFF1BF {
+  class Plan {
+    + create(name)
+    + setDegree(degree)
+  }
+}
+
+package "Frameworks & Drivers" as DATA #D4E4F6 {
+  class JsonPlanRepository
+}
+
+PlannerWorkspacePanel --> PlanSelectionController
+PlanSelectionController --> CreatePlanInputBoundary
+CreatePlanInputBoundary <|.. CreatePlanInteractor
+CreatePlanInteractor --> CreatePlanOutputBoundary
+CreatePlanOutputBoundary <|.. PlanSelectionPresenter
+PlanSelectionPresenter --> PlanSelectionViewModel
+PlanSelectionViewModel --> PlanSelectionState
+CreatePlanInteractor --> PlanRepository
+PlanReader <|-- PlanRepository
+PlanRepository <|.. JsonPlanRepository
+PlanReader ..> Plan
+PlanSelectionController ..> CreatePlanInputData
+CreatePlanInputBoundary ..> CreatePlanInputData
+PlanRepository ..> PlanSummary
+CreatePlanOutputBoundary ..> PlanSummary
+PlannerWorkspacePanel ..> AppBuilder : selection callback
+AppBuilder --> PlanRepository
+CreatePlanInteractor ..> Plan
+
+legend bottom
+PlannerWorkspacePanel listens for plan selection state changes.
+endlegend
+@enduml

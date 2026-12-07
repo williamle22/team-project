@@ -17,13 +17,15 @@ box "Interface Adapters" #D3EDD4
 end box
 box "Application Business Rules" #F9D3CF
   participant BuildTimetableInteractor
-  participant PlanRepository
   participant CurrentAcademicYear
-  participant TimetableSource
 end box
 box "Enterprise Business Rules" #FFF1BF
   participant Plan
   participant Timetable
+end box
+box "Frameworks & Drivers" #D4E4F6
+  participant JsonPlanRepository
+  participant EasiTimetableClient
 end box
 
 Student -> TimetableView : picks TUT0201 for CSC148H1
@@ -52,10 +54,10 @@ deactivate TimetableViewModel
 BuildTimetablePresenter --> BuildTimetableInteractor
 deactivate BuildTimetablePresenter
 
-BuildTimetableInteractor -> PlanRepository : findPlan(planId)
-activate PlanRepository
-PlanRepository --> BuildTimetableInteractor : Optional<Plan>
-deactivate PlanRepository
+BuildTimetableInteractor -> JsonPlanRepository : findPlan(planId)
+activate JsonPlanRepository
+JsonPlanRepository --> BuildTimetableInteractor : Optional<Plan>
+deactivate JsonPlanRepository
 
 alt plan not found
   BuildTimetableInteractor -> BuildTimetablePresenter : prepareFailView("That plan no longer exists.")
@@ -72,10 +74,10 @@ else plan found
     activate Plan
     Plan --> BuildTimetableInteractor
     deactivate Plan
-    BuildTimetableInteractor -> PlanRepository : save(plan)
-    activate PlanRepository
-    PlanRepository --> BuildTimetableInteractor
-    deactivate PlanRepository
+    BuildTimetableInteractor -> JsonPlanRepository : save(plan)
+    activate JsonPlanRepository
+    JsonPlanRepository --> BuildTimetableInteractor
+    deactivate JsonPlanRepository
 
     BuildTimetableInteractor -> Plan : getCourses()
     activate Plan
@@ -91,10 +93,10 @@ else plan found
     alt no course in the current year
       BuildTimetableInteractor -> BuildTimetablePresenter : prepareSuccessView(empty BuildTimetableOutputData)
     else some courses this year
-      BuildTimetableInteractor -> TimetableSource : fetch(courseCodes)
-      activate TimetableSource
-      TimetableSource --> BuildTimetableInteractor : TimetableFetch
-      deactivate TimetableSource
+      BuildTimetableInteractor -> EasiTimetableClient : fetch(courseCodes)
+      activate EasiTimetableClient
+      EasiTimetableClient --> BuildTimetableInteractor : TimetableFetch
+      deactivate EasiTimetableClient
 
       loop each course this year
         alt in TimetableFetch.getFailedCodes()

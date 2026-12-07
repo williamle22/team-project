@@ -1,0 +1,82 @@
+@startuml
+title UC5 — Add a course · Class diagram
+skinparam dpi 150
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam classBackgroundColor white
+hide empty members
+
+package "Frameworks & Drivers" as UI #D4E4F6 {
+  class TermRowPanel
+}
+
+package "Interface Adapters" as IA #D3EDD4 {
+  class PlanController {
+    + addCourse(planId, courseCode, year, season)
+  }
+  class AcademicPlannerPresenter
+  class AcademicPlannerViewModel
+  class AcademicPlannerState
+}
+
+package "Application Business Rules" as ABR #F9D3CF {
+  interface AddCourseToPlanInputBoundary {
+    + execute(input)
+  }
+  class AddCourseToPlanInteractor {
+    + execute(input)
+  }
+  interface AddCourseToPlanOutputBoundary {
+    + prepareSuccessView(data)
+    + prepareFailView(message)
+  }
+  interface PlanRepository {
+    + save(plan)
+  }
+  interface PlanReader {
+    + findPlan(planId)
+  }
+  class AddCourseToPlanInputData
+  class AddCourseToPlanOutputData
+  class TermRow
+  interface CatalogReader {
+    + findCourse(code)
+  }
+}
+
+package "Enterprise Business Rules" as EBR #FFF1BF {
+  class Plan {
+    + addCourse(code, placement)
+  }
+}
+
+package "Frameworks & Drivers" as DATA #D4E4F6 {
+  class JsonPlanRepository
+  class LiveCatalogRepository
+}
+
+TermRowPanel --> PlanController
+PlanController --> AddCourseToPlanInputBoundary
+AddCourseToPlanInputBoundary <|.. AddCourseToPlanInteractor
+AddCourseToPlanInteractor --> AddCourseToPlanOutputBoundary
+AddCourseToPlanOutputBoundary <|.. AcademicPlannerPresenter
+AcademicPlannerPresenter --> AcademicPlannerViewModel
+AcademicPlannerViewModel --> AcademicPlannerState
+AddCourseToPlanInteractor --> PlanRepository
+PlanReader <|-- PlanRepository
+PlanRepository <|.. JsonPlanRepository
+PlanReader ..> Plan
+PlanController ..> AddCourseToPlanInputData
+AddCourseToPlanInputBoundary ..> AddCourseToPlanInputData
+AddCourseToPlanOutputBoundary ..> AddCourseToPlanOutputData
+AddCourseToPlanInteractor ..> AddCourseToPlanOutputData
+AddCourseToPlanOutputData --> TermRow
+AddCourseToPlanInteractor ..> Plan
+AddCourseToPlanInteractor --> CatalogReader
+CatalogReader <|.. LiveCatalogRepository
+
+legend bottom
+AcademicPlannerPanel and ProgramSectionPanel listen for planner state changes.
+endlegend
+@enduml

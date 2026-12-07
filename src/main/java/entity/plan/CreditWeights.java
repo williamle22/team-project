@@ -6,6 +6,9 @@ package entity.plan;
  * passes in one backed by the catalog.
  */
 public interface CreditWeights {
+    /**
+     * Returns the credit weight of course {@code code}: {@code 0.5} for a half course or {@code 1.0} for a full course.
+     */
     double weightOf(String code);
 
     /**

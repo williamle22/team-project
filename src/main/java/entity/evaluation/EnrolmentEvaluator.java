@@ -3,7 +3,6 @@ package entity.evaluation;
 import entity.catalog.Enrolment;
 import entity.catalog.EnrolmentKind;
 import entity.requirement.ProgramReq;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -33,7 +32,7 @@ public final class EnrolmentEvaluator {
         }
 
         EvaluationNode detail = new RequisiteEvaluator(snapshot, false, MembershipResolver.NONE)
-                .evaluate(enrolment.getReq().orElseThrow());
+                                        .evaluate(enrolment.getReq().orElseThrow());
 
         for (ProgramReq excluded : enrolment.getExclusions()) {
             for (String code : excluded.getPrograms()) {

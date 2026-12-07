@@ -12,6 +12,7 @@ public final class Exclusions {
     private final List<String> notes;
     private final String raw;
 
+    /** Creates a course's exclusions. */
     public Exclusions(List<ExclusionItem> items, List<String> notes, String raw) {
         this.items = List.copyOf(Objects.requireNonNull(items, "items"));
         this.notes = List.copyOf(Objects.requireNonNull(notes, "notes"));

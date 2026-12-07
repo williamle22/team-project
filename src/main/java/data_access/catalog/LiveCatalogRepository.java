@@ -4,21 +4,24 @@ import entity.catalog.CatalogVersion;
 import entity.catalog.Course;
 import entity.catalog.Program;
 import entity.catalog.ProgramType;
+import java.util.Collection;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
 import use_case.CatalogReader;
 import use_case.search_courses.SearchCoursesDataAccessInterface;
 import use_case.search_courses.SearchFilters;
 import use_case.search_programs.SearchProgramsDataAccessInterface;
 import use_case.sync_catalog.LiveCatalog;
 
-import java.util.*;
-
 /**
  * The shared {@link CatalogReader} that every use case reads. It forwards each call to the current catalog, which
  * starts empty. UC1 replaces it when it loads a catalog. You can read it from any thread. It also searches the
  * current catalog's courses and programs for UC2, using indexes that it rebuilds each time UC1 replaces the catalog.
  */
-public final class LiveCatalogRepository implements CatalogReader, LiveCatalog,
-        SearchCoursesDataAccessInterface, SearchProgramsDataAccessInterface {
+public final class LiveCatalogRepository
+        implements CatalogReader, LiveCatalog, SearchCoursesDataAccessInterface, SearchProgramsDataAccessInterface {
     private volatile CatalogReader current = InMemoryCatalogRepository.empty();
     private volatile SearchIndex<Course> courseIndex = SearchIndex.empty();
     private volatile SearchIndex<Program> programIndex = SearchIndex.empty();
