@@ -18,12 +18,16 @@ public final class CourseEligibilityView {
     private final String headline;
     private final List<String> requirements;
 
-    /** Creates a course's eligibility view. */
+    /** Creates a course's eligibility view with {@code summary} as its headline, and no requirements. */
     public CourseEligibilityView(UUID plannedCourseId, String code, String status, String summary,
             List<EligibilityLineView> lines, List<String> warnings) {
         this(plannedCourseId, code, status, summary, lines, warnings, summary, List.of());
     }
 
+    /**
+     * Creates a course's eligibility view. {@code headline} summarizes the requirements that aren't met, and
+     * {@code requirements} gives the calendar text of each one.
+     */
     public CourseEligibilityView(UUID plannedCourseId, String code, String status, String summary,
             List<EligibilityLineView> lines, List<String> warnings, String headline, List<String> requirements) {
         this.plannedCourseId = Objects.requireNonNull(plannedCourseId, "plannedCourseId");

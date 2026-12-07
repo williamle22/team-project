@@ -9,6 +9,7 @@ import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import view.CourseFocus;
 
+/** A bulleted list of notes, each of which collapses past 3 lines. It hides itself when there are no notes. */
 final class NoteList extends JPanel {
     private final Color colour;
     private final boolean italic;

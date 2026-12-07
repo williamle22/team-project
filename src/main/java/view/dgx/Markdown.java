@@ -4,6 +4,10 @@ import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * Converts calendar Markdown to HTML. It handles paragraphs, bulleted and numbered lists, {@code **bold**}, and
+ * {@code _italic_}, and escapes other HTML.
+ */
 final class Markdown {
     private static final Pattern BULLET = Pattern.compile("^\\s*[-*]\\s+(.*)$");
     private static final Pattern NUMBERED = Pattern.compile("^\\s*\\d+\\.\\s+(.*)$");

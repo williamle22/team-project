@@ -11,6 +11,10 @@ import javax.swing.border.EmptyBorder;
 import view.eligibility.StatusBadge;
 import view.eligibility.WarningList;
 
+/**
+ * A panel with a line under its contents. With warnings, the line is thicker and orange, and holding the pointer over
+ * it shows the warnings.
+ */
 class UnderlinedPanel extends JPanel {
     private static final Color LINE = new Color(0xE5E5E5);
 

@@ -5,8 +5,9 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * What the graduation panel shows for one plan. If {@code error} isn't empty, the check failed and the other fields are
- * empty.
+ * What the planner's graduation results show for one plan. {@code warnings} apply to the whole plan, and
+ * {@code degreeNotes} are the degree's calendar notes. If {@code error} isn't empty, the check failed and the other
+ * fields are empty.
  */
 public final class GraduationState {
     private UUID planId;

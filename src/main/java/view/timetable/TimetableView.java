@@ -89,6 +89,7 @@ public final class TimetableView extends JPanel implements PropertyChangeListene
         controller.open(planId);
     }
 
+    /** Selects a course in {@code focus} when the user presses one of its meetings. */
     public void setCourseFocus(CourseFocus focus) {
         this.focus = focus;
         for (Component tab : tabs.getComponents()) {

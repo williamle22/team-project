@@ -8,7 +8,12 @@ import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import javax.swing.JPanel;
 
-public class WrapPanel extends JPanel {
+/**
+ * A left-aligned flow panel whose components wrap onto new rows. Its preferred height fits every row at its current
+ * width.
+ */
+public final class WrapPanel extends JPanel {
+    /** Creates an empty panel with {@code hgap} pixels between components and {@code vgap} pixels between rows. */
     public WrapPanel(int hgap, int vgap) {
         super(new FlowLayout(FlowLayout.LEFT, hgap, vgap));
         addComponentListener(new ComponentAdapter() {

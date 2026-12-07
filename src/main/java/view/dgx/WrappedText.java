@@ -10,6 +10,7 @@ import javax.swing.text.DefaultCaret;
 import javax.swing.text.SimpleAttributeSet;
 import javax.swing.text.StyleConstants;
 
+/** Read-only text that wraps, built from runs that can be bold or coloured. */
 final class WrappedText extends JTextPane {
     WrappedText() {
         setEditable(false);

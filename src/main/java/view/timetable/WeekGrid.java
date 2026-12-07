@@ -33,8 +33,8 @@ import view.CourseFocus;
 
 /**
  * Draws one term's meetings on a Monday-to-Friday grid. The grid shows 9:00-17:00, and grows to fit earlier or later
- * meetings. Overlapping meetings sit side by side, with a red outline if they conflict. Clicking a meeting opens its
- * building on the campus map. It doesn't show weekend meetings.
+ * meetings. Overlapping meetings sit side by side, with a red outline if they conflict. Clicking a meeting selects its
+ * course, and clicking its location opens the building on the campus map. It doesn't show weekend meetings.
  */
 public final class WeekGrid extends JComponent {
     private static final Color[] PALETTE = {new Color(0x90CAF9), new Color(0xA5D6A7), new Color(0xFFCC80),

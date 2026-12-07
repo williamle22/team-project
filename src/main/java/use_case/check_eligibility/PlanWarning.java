@@ -4,10 +4,12 @@ import entity.term.AcademicTerm;
 import java.util.List;
 import java.util.Objects;
 
+/** A warning about a plan, and the terms it's about. */
 public final class PlanWarning {
     private final String text;
     private final List<AcademicTerm> terms;
 
+    /** Creates a warning. {@code terms} is empty for a warning about the whole plan. */
     public PlanWarning(String text, List<AcademicTerm> terms) {
         this.text = Objects.requireNonNull(text, "text");
         this.terms = List.copyOf(Objects.requireNonNull(terms, "terms"));

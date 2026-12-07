@@ -9,6 +9,10 @@ import javax.swing.JPanel;
 import javax.swing.Scrollable;
 import view.ScrollSettings;
 
+/**
+ * Stacks sections in a scroll pane, with any extra space after the last section. It matches the viewport's width, so
+ * text wraps instead of scrolling sideways.
+ */
 final class ScrollableColumn extends JPanel implements Scrollable {
     ScrollableColumn(JComponent... sections) {
         super(new BorderLayout());

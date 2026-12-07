@@ -15,6 +15,10 @@ import javax.swing.UIManager;
 import javax.swing.text.DefaultCaret;
 import view.CourseFocus;
 
+/**
+ * Markdown text that shows at most 3 lines, with a Show more link to expand it. Pointing to a course code in it shows
+ * that course's details.
+ */
 final class ExpandableNote extends JPanel {
     private static final int LINES = 3;
     private static final Color LINK = new Color(0x1A5FB4);

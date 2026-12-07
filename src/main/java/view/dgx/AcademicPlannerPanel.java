@@ -113,6 +113,7 @@ public class AcademicPlannerPanel extends JPanel implements PropertyChangeListen
         }
     }
 
+    /** Shows the eligibility view's results on each course and term. */
     public void showEligibility() {
         termSection.showEligibility();
     }

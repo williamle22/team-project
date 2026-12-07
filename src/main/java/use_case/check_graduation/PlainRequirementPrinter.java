@@ -21,7 +21,16 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * Prints a requirement tree as one line of plain text, close to the calendar's wording, such as
+ * {@code "CSC263H1/CSC265H1"} or {@code "4 of Requirements 6-10"}. It leaves out permission fallbacks inside an OR, and
+ * prints {@code X or not X} as {@code "X (optional)"}.
+ */
 public final class PlainRequirementPrinter implements RequirementVisitor<String> {
+    /**
+     * Returns the text for {@code r}, followed by {@code " (may be taken concurrently)"} if {@code r} may be taken
+     * concurrently.
+     */
     public String print(Requirement r) {
         return r.accept(this) + (r.isConcurrent() ? " (may be taken concurrently)" : "");
     }

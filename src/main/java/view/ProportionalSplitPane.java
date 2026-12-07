@@ -3,16 +3,22 @@ package view;
 import java.awt.Component;
 import javax.swing.JSplitPane;
 
+/**
+ * A horizontal split pane whose divider starts at {@code proportion} of its width, and which gives each side that share
+ * of any change in width. The divider stays within the components' minimum sizes.
+ */
 public class ProportionalSplitPane extends JSplitPane {
     private final double proportion;
     private boolean placed;
 
+    /** Creates a split pane with no components. */
     public ProportionalSplitPane(double proportion) {
         super(JSplitPane.HORIZONTAL_SPLIT);
         this.proportion = proportion;
         setResizeWeight(proportion);
     }
 
+    /** Creates a split pane with {@code left} and {@code right}. */
     public ProportionalSplitPane(Component left, Component right, double proportion) {
         this(proportion);
         setLeftComponent(left);

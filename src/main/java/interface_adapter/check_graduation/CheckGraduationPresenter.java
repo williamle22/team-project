@@ -12,7 +12,8 @@ import use_case.check_graduation.RowLine;
 
 /**
  * Turns Use Case 10's results into view lines and a one-line summary. It drops a reason that repeats its line's text,
- * and explains that a CGPA requirement stays unknown until the student enters final grades.
+ * and explains that a CGPA requirement stays unknown until the student enters final grades. It splits the courses that
+ * a line counts into completed and planned courses, and adds each course's term.
  */
 public final class CheckGraduationPresenter implements CheckGraduationOutputBoundary {
     private static final String CGPA_UNKNOWN = "CGPA unknown";

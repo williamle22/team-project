@@ -11,6 +11,10 @@ import javax.swing.text.Highlighter;
 import javax.swing.text.JTextComponent;
 import view.CourseFocus;
 
+/**
+ * Underlines a course code in a text component while the pointer is over it, and shows that course's details. Pressing
+ * a code picks it, and the code stays underlined until it's unpicked.
+ */
 final class CourseCodeHover extends MouseAdapter {
     private static final Pattern CODE = Pattern.compile("[A-Z]{3}[A-D0-9]\\d{2}[HY]\\d");
     private static final Highlighter.HighlightPainter UNDERLINE = (g, start, end, bounds, text) -> {

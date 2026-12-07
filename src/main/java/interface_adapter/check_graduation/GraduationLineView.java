@@ -6,7 +6,8 @@ import java.util.Objects;
 /**
  * One line of the graduation tree, as plain strings. {@code status} is {@code "met"}, {@code "not met"}, or
  * {@code "review"}. {@code reason} is empty if there's nothing to explain. {@code metBy} and {@code wouldBeMetBy} are
- * comma-separated lists of completed and planned course codes, or empty.
+ * comma-separated lists of completed and planned courses, each with its term, such as {@code "CSC148H1 (Fall 2025)"},
+ * or empty.
  */
 public final class GraduationLineView {
     private final String label;

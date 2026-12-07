@@ -65,6 +65,7 @@ public class GradesPanel extends JPanel implements PropertyChangeListener {
         applyState(viewModel.getState());
     }
 
+    /** Selects a course in {@code focus} when the user presses its row. */
     public void setCourseFocus(CourseFocus focus) {
         table.addMouseListener(new MouseAdapter() {
             @Override

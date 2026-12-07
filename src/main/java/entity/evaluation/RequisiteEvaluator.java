@@ -36,7 +36,8 @@ import java.util.stream.Collectors;
  * Evaluates a requisite against an {@link AcademicSnapshot}. Each node that isn't {@code MET} says what's missing, such
  * as "needs at least 60% in CSC148H1; you have 55%". Requirements that the app can't check, such as free text or a GPA
  * in a named subject, give {@code REVIEW}. An unspecified transfer credit that could be a required course, such as
- * {@code MAT1**} for {@code MAT135H1}, gives {@code REVIEW}.
+ * {@code MAT1**} for {@code MAT135H1}, gives {@code REVIEW}. A free-text requirement about transfer credits gives
+ * {@code MET} if the transcript has no transfer credits.
  */
 public final class RequisiteEvaluator implements RequirementVisitor<EvaluationNode> {
     private final AcademicSnapshot snapshot;

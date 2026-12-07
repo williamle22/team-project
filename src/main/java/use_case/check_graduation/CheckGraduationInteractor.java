@@ -38,7 +38,8 @@ import use_case.SnapshotFactory;
  * {@link EnrolmentEvaluator} and a {@link CompletionEvaluator}. It turns the results into display lines. The overall
  * status is the degree's: its rows and its program combination. A program missing from the catalog gets {@code REVIEW}
  * lines and doesn't count toward the combination. The interactor leaves out rows that don't apply to the student. Notes
- * flag courses that aren't in the current calendar, and unspecified transfer credits.
+ * flag courses that aren't in the current calendar, and unspecified transfer credits. A program the student is enrolled
+ * in meets its enrolment requirements.
  */
 public final class CheckGraduationInteractor implements CheckGraduationInputBoundary {
     private final PlanReader plans;

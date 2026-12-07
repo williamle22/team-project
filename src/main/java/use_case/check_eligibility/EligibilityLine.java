@@ -21,6 +21,10 @@ public final class EligibilityLine {
         this(text, status, reason, children, "");
     }
 
+    /**
+     * Creates a line with the calendar text that the line checks, such as {@code "Prerequisite: CSC148H1"}.
+     * {@code calendarText} is empty if there's none.
+     */
     public EligibilityLine(String text, Status status, String reason, List<EligibilityLine> children,
             String calendarText) {
         this.text = Objects.requireNonNull(text, "text");

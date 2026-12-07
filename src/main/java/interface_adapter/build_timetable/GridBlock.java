@@ -50,6 +50,7 @@ public final class GridBlock {
         return subtitle;
     }
 
+    /** Returns the course code, which is the first word of the title. */
     public String getCourseCode() {
         int space = title.indexOf(' ');
         return space < 0 ? title : title.substring(0, space);

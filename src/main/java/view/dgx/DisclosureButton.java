@@ -9,6 +9,7 @@ import java.awt.event.MouseEvent;
 import java.util.function.Consumer;
 import javax.swing.JButton;
 
+/** An arrow button that expands or collapses a section, and passes the new state to {@code changed}. */
 final class DisclosureButton extends JButton {
     private final String name;
     private boolean expanded;
@@ -28,6 +29,7 @@ final class DisclosureButton extends JButton {
         });
     }
 
+    /** Makes a click on any of {@code targets} toggle the section too. */
     void toggleOnClick(Component... targets) {
         MouseAdapter click = new MouseAdapter() {
             @Override

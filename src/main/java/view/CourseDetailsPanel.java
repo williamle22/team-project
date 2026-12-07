@@ -95,6 +95,7 @@ public final class CourseDetailsPanel extends JPanel implements PropertyChangeLi
         viewModel.addPropertyChangeListener(this);
     }
 
+    /** Replaces the details with a prompt to select a course. */
     public void clear() {
         message.setText("Select a course to see its details.");
         cards.show(content, MESSAGE_CARD);

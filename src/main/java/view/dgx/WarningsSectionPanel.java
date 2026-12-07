@@ -14,6 +14,10 @@ import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
 import view.CourseFocus;
 
+/**
+ * The planner's Warnings section, listing the graduation warnings about the whole plan. It's hidden when there are
+ * none.
+ */
 final class WarningsSectionPanel extends JPanel implements PropertyChangeListener {
     private static final Color WARNING = new Color(0xB26A00);
 

@@ -47,6 +47,7 @@ public final class EligibilityState {
         return termWarnings;
     }
 
+    /** Sets the warnings for each term, in the order of {@code termWarnings}. */
     public void setTermWarnings(Map<String, List<String>> termWarnings) {
         Map<String, List<String>> copy = new LinkedHashMap<>();
         termWarnings.forEach((term, warnings) -> copy.put(term, List.copyOf(warnings)));

@@ -49,10 +49,16 @@ public final class WarningList extends JTextArea {
         return sb.toString();
     }
 
+    /** Returns tooltip HTML with {@code heading} in bold, then each warning with a bullet. */
     public static String tooltip(String heading, List<String> warnings) {
         return tooltip(heading, List.of(), warnings);
     }
 
+    /**
+     * Returns tooltip HTML with {@code heading} in bold, then each line of {@code details}, then each warning with a
+     * bullet. It leaves out an empty {@code heading}. If any line is longer than 60 characters, the text wraps at 360
+     * pixels.
+     */
     public static String tooltip(String heading, List<String> details, List<String> warnings) {
         List<String> lines = new ArrayList<>();
         if (!heading.isEmpty()) {

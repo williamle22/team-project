@@ -189,6 +189,10 @@ public final class SearchPanel extends JPanel implements PropertyChangeListener 
         onCourseActivated = listener;
     }
 
+    /**
+     * Clears the selected course. If {@link #showCourse} filled the search box, it restores the query that the user
+     * typed.
+     */
     public void clearSelection() {
         list.clearSelection();
         if (filled != null) {
@@ -205,6 +209,12 @@ public final class SearchPanel extends JPanel implements PropertyChangeListener 
         return list;
     }
 
+    /**
+     * Searches for course {@code code} and selects it, so its details stay shown and the user can drag it into a plan.
+     * When the user types, selects another course, or clears the selection, the search box goes back to the user's
+     * query and {@code onUnfill} runs. If the results don't include {@code code}, the search box goes back and
+     * {@code onUnfill} runs right away.
+     */
     public void showCourse(String code, Runnable onUnfill) {
         if (filled == null) {
             queryBefore = query.getText();

@@ -278,6 +278,7 @@ public final class AppBuilder {
         return this;
     }
 
+    /** Adds Use Case 11 (Build Timetable), shown as the Timetable tab. */
     public AppBuilder addTimetable() {
         TimetableViewModel viewModel = new TimetableViewModel();
         BuildTimetablePresenter presenter = new BuildTimetablePresenter(viewModel);

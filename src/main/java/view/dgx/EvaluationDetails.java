@@ -25,6 +25,11 @@ import view.CourseFocus;
 import view.eligibility.StatusBadge;
 import view.eligibility.StatusIcon;
 
+/**
+ * The graduation results for the degree or one program. It's hidden until the user opens it. Each line shows a status
+ * icon, its text and reason, and the completed and planned courses that meet it. Multi-line text, such as enrolment
+ * requirements, shows as a note that collapses.
+ */
 final class EvaluationDetails extends JPanel implements PropertyChangeListener {
     private static final int ICON_SIZE = 10;
     private static final int INDENT = 18;
@@ -32,10 +37,15 @@ final class EvaluationDetails extends JPanel implements PropertyChangeListener {
     private final String programCode;
     private final CourseFocus focus;
 
+    /** Creates the degree's results: its rows, the program combination, and the degree's notes. */
     static EvaluationDetails forDegree(GraduationViewModel viewModel, CourseFocus focus) {
         return new EvaluationDetails(viewModel, null, focus);
     }
 
+    /**
+     * Creates the results for program {@code programCode}: its enrolment requirements, completion requirements, and
+     * notes.
+     */
     static EvaluationDetails forProgram(GraduationViewModel viewModel, String programCode, CourseFocus focus) {
         return new EvaluationDetails(viewModel, Objects.requireNonNull(programCode, "programCode"), focus);
     }

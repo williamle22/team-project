@@ -8,8 +8,10 @@ import java.util.UUID;
 
 /**
  * The result of checking one plan. {@code degree} is the degree's line, with its rows as children, and
- * {@code combination} is the program combination's line. {@code programs} is in the plan's program order, and
- * {@code warnings} apply to the whole plan.
+ * {@code combination} is the program combination's line. {@code programs} is in the plan's program order,
+ * {@code warnings} apply to the whole plan, and {@code degreeNotes} are the degree's calendar notes. {@code completed}
+ * lists the codes of passed courses and transfer credits. {@code placements} maps a course code to its term, such as
+ * {@code "Fall 2025"}, or to {@code "transfer credit"}.
  */
 public final class CheckGraduationOutputData {
     private final UUID planId;
