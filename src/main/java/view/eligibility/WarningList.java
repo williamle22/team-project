@@ -6,12 +6,15 @@ import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 import javax.swing.JTextArea;
 import javax.swing.UIManager;
 
 /** Shows warnings, one per line, each with a bullet. It hides itself when there are no warnings. */
 public final class WarningList extends JTextArea {
     private static final Color WARNING_COLOUR = new Color(0xB26A00);
+    private static final int WRAP_AT = 60;
+    private static final int WRAP_WIDTH = 360;
 
     /** Creates an empty, hidden list. */
     public WarningList() {
@@ -61,7 +64,11 @@ public final class WarningList extends JTextArea {
         for (String w : warnings) {
             lines.add("• " + escape(w));
         }
-        return "<html>" + String.join("<br>", lines) + "</html>";
+        boolean wrap = Stream.of(List.of(heading), details, warnings)
+                             .flatMap(List::stream)
+                             .anyMatch(line -> line.length() > WRAP_AT);
+        String body = wrap ? "<body style='width: " + WRAP_WIDTH + "px'>" : "";
+        return "<html>" + body + String.join("<br>", lines) + "</html>";
     }
 
     static String escape(String s) {

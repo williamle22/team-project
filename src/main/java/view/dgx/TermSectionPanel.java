@@ -11,6 +11,7 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridBagLayout;
+import java.awt.Insets;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.UnsupportedFlavorException;
 import java.io.IOException;
@@ -32,7 +33,8 @@ import view.eligibility.EligibilityView;
 
 /** Term heading, fixed-height scroll list, and course-removal drop target. */
 final class TermSectionPanel extends JPanel {
-    private static final int INITIAL_TERM_LIST_HEIGHT = 280;
+    private static final int ROW_HEIGHT = 54;
+    private static final double MIN_ROWS = 2.5;
     private static final String HEADER_CARD = "header";
     private static final String REMOVE_CARD = "remove";
 
@@ -85,23 +87,21 @@ final class TermSectionPanel extends JPanel {
         termsScrollPane.getVerticalScrollBar().setUnitIncrement(ScrollSettings.UNIT_INCREMENT);
         termsSection.add(termsScrollPane, BorderLayout.CENTER);
         add(termsSection, BorderLayout.CENTER);
-        setSectionHeight(headingHeight + INITIAL_TERM_LIST_HEIGHT);
     }
 
-    void setMaximumViewportHeight(int viewportHeight) {
-        setSectionHeight(Math.max(headingHeight + 1, viewportHeight / 2));
+    @Override
+    public Dimension getMinimumSize() {
+        return new Dimension(0, frameHeight() + termsPanel.getInsets().top + termsPanel.getInsets().bottom
+                + (int) Math.round(MIN_ROWS * ROW_HEIGHT));
     }
 
-    private void setSectionHeight(int sectionHeight) {
-        int listHeight = Math.max(1, sectionHeight - headingHeight);
-        termsScrollPane.setPreferredSize(new Dimension(700, listHeight));
-        termsScrollPane.setMinimumSize(new Dimension(0, listHeight));
-        termsScrollPane.setMaximumSize(new Dimension(Integer.MAX_VALUE, listHeight));
-        termsSection.setPreferredSize(new Dimension(700, sectionHeight));
-        termsSection.setMaximumSize(new Dimension(Integer.MAX_VALUE, sectionHeight));
-        setPreferredSize(new Dimension(700, sectionHeight));
-        setMaximumSize(new Dimension(Integer.MAX_VALUE, sectionHeight));
-        revalidate();
+    int contentHeight() {
+        return frameHeight() + termsPanel.getPreferredSize().height;
+    }
+
+    private int frameHeight() {
+        Insets insets = termsScrollPane.getInsets();
+        return headingHeight + insets.top + insets.bottom;
     }
 
     void setTerms(List<PlannerTerm> terms) {

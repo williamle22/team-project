@@ -19,6 +19,18 @@ class CourseFocusTest {
     private final CourseFocus focus = new CourseFocus(shown::add, () -> shown.add(CLEARED));
 
     @Test
+    void pickingPassesTheCodeToThePicker() {
+        List<String> picked = new ArrayList<>();
+        Runnable onUnpick = () -> {};
+        focus.pick("CSC108H1", onUnpick);
+        focus.setPicker((code, callback) -> picked.add(code + (callback == onUnpick ? " with callback" : "")));
+
+        focus.pick("CSC148H1", onUnpick);
+
+        assertEquals(List.of("CSC148H1 with callback"), picked);
+    }
+
+    @Test
     void hoverShowsDetailsUntilTheMouseLeaves() {
         focus.hover("CSC148H1");
         focus.unhover();

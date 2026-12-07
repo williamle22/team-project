@@ -7,6 +7,7 @@ import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import javax.swing.SwingUtilities;
 
@@ -17,6 +18,7 @@ public final class CourseFocus {
     private Component owner;
     private Object key;
     private Runnable onDeactivate = () -> {};
+    private BiConsumer<String, Runnable> picker = (code, onUnpick) -> {};
 
     public CourseFocus(Consumer<String> showDetails, Runnable clearDetails) {
         this.showDetails = showDetails;
@@ -33,6 +35,14 @@ public final class CourseFocus {
 
     public void ignore(Component area) {
         ignored.add(area);
+    }
+
+    public void setPicker(BiConsumer<String, Runnable> picker) {
+        this.picker = picker;
+    }
+
+    public void pick(String code, Runnable onUnpick) {
+        picker.accept(code, onUnpick);
     }
 
     public void hover(String code) {

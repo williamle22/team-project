@@ -39,6 +39,14 @@ class WarningListTest {
     }
 
     @Test
+    void longTooltipsWrap() {
+        String prerequisite = "Prerequisite: CSC148H1/ CSC111H1, and CSC165H1/ CSC240H1/ (MAT137Y1, MAT223H1)";
+
+        assertEquals("<html><body style='width: 360px'><b>1 of 3 requirements not met</b><br>" + prerequisite
+                + "</html>", WarningList.tooltip("1 of 3 requirements not met", List.of(prerequisite), List.of()));
+    }
+
+    @Test
     void tooltipSkipsAnEmptyHeading() {
         assertEquals("<html>• a</html>", WarningList.tooltip("", List.of("a")));
         assertEquals("<html><b>Requirements met</b></html>", WarningList.tooltip("Requirements met", List.of()));

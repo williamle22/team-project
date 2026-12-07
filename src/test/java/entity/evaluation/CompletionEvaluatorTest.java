@@ -11,6 +11,7 @@ import entity.requirement.RowRefReq;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import static entity.evaluation.Status.MET;
@@ -471,7 +472,7 @@ class CompletionEvaluatorTest {
                 "HPS100H1", "HPS110H1", "HPS200H1", "HPS201H1", "HPS202H1", "HPS203H1", "HPS300H1", "HPS301H1"));
 
         assertEquals(MET, status(r, 2));
-        assertTrue(r.row(2).orElseThrow().getReason().isEmpty());
+        assertEquals(Optional.of("1.0/1.0 max"), r.row(2).orElseThrow().getReason());
         assertEquals(MET, status(r, 1));
         assertEquals(MET, r.getOverall());
     }
@@ -557,6 +558,8 @@ class CompletionEvaluatorTest {
                 short1.row(2).orElseThrow().getReason().orElseThrow());
         assertEquals(MET, status(enough, 2));
         assertEquals(MET, enough.getOverall());
+        assertEquals(Optional.empty(), evaluator.evaluate(c, taken("CSC108H1", "MAT135H1")).row(2).orElseThrow()
+                .getReason());
     }
 
     @Test

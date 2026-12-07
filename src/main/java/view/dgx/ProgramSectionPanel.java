@@ -18,6 +18,8 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -31,6 +33,7 @@ import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import javax.swing.border.EmptyBorder;
+import view.CourseFocus;
 import view.WrapPanel;
 
 /** Displays selected programs by name and provides program search. */
@@ -40,16 +43,19 @@ final class ProgramSectionPanel extends JPanel implements PropertyChangeListener
     private final UUID planId;
     private final PlanController planController;
     private final GraduationViewModel graduationViewModel;
+    private final CourseFocus focus;
     private final JPanel cards = new JPanel();
+    private final Map<String, EvaluationDetails> details = new HashMap<>();
     private final JLabel message = new JLabel(" ");
 
     ProgramSectionPanel(UUID planId, AcademicPlannerViewModel programViewModel, SearchProgramsViewModel searchViewModel,
             SearchProgramsController searchController, PlanController planController,
-            GraduationViewModel graduationViewModel) {
+            GraduationViewModel graduationViewModel, CourseFocus focus) {
         super(new BorderLayout(0, 4));
         this.planId = planId;
         this.planController = planController;
         this.graduationViewModel = graduationViewModel;
+        this.focus = focus;
         setOpaque(false);
         setBorder(new EmptyBorder(8, 8, 6, 8));
 
@@ -90,17 +96,24 @@ final class ProgramSectionPanel extends JPanel implements PropertyChangeListener
         addProgramColumnHeader();
         int row = 1;
         for (PlannerProgram program : state.getPrograms()) {
+            EvaluationDetails programDetails = details.computeIfAbsent(program.getCode(),
+                    code -> EvaluationDetails.forProgram(graduationViewModel, code, focus));
+            DisclosureButton arrow =
+                    new DisclosureButton(program.getName(), programDetails.isVisible(), programDetails::setVisible);
+            addCell(arrow, 0, row, 0, true, new Insets(0, 0, 0, 4));
+
             JLabel code = new JLabel(program.getCode());
             code.setPreferredSize(new Dimension(125, 24));
             code.setFont(code.getFont().deriveFont(13f));
-            addCell(code, 0, row, 0, true, new Insets(0, 0, 0, 8));
+            addCell(code, 1, row, 0, true, new Insets(0, 0, 0, 8));
 
             JLabel name = new JLabel(program.getName());
             name.setFont(name.getFont().deriveFont(Font.PLAIN, 14f));
-            addCell(name, 1, row, 1, true, new Insets(0, 0, 0, 8));
+            addCell(name, 2, row, 1, true, new Insets(0, 0, 0, 8));
 
             GraduationProgressBar progress = GraduationProgressBar.forProgram(graduationViewModel, program.getCode());
-            addCell(progress, 2, row, 0, true, new Insets(0, 0, 0, 8));
+            arrow.toggleOnClick(code, name, progress);
+            addCell(progress, 3, row, 0, true, new Insets(0, 0, 0, 8));
 
             JComboBox<ProgramStatus> status = new JComboBox<>(ProgramStatus.values());
             status.setSelectedItem(program.getStatus());
@@ -123,7 +136,7 @@ final class ProgramSectionPanel extends JPanel implements PropertyChangeListener
                     planController.updateProgramStatus(planId, program.getCode(), selected.name());
                 }
             });
-            addCell(status, 3, row, 0, true, new Insets(0, 0, 0, 8));
+            addCell(status, 4, row, 0, true, new Insets(0, 0, 0, 8));
 
             JButton remove = new JButton("×");
             remove.setToolTipText("Remove " + program.getName());
@@ -136,32 +149,48 @@ final class ProgramSectionPanel extends JPanel implements PropertyChangeListener
             remove.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
             remove.addActionListener(e -> planController.removeProgram(planId, program.getCode()));
             remove.setPreferredSize(new Dimension(28, 26));
-            addCell(remove, 4, row, 0, true, new Insets(0, 4, 0, 0));
-            row++;
+            addCell(remove, 5, row, 0, true, new Insets(0, 4, 0, 0));
+            addDetails(programDetails, row + 1);
+            row += 2;
         }
         cards.revalidate();
         cards.repaint();
         message.setText(state.getProgramMessage().isBlank() ? " " : state.getProgramMessage());
-        Dimension preferred = getPreferredSize();
-        setMaximumSize(new Dimension(Integer.MAX_VALUE, preferred.height));
+    }
+
+    private void addDetails(EvaluationDetails programDetails, int row) {
+        GridBagConstraints constraints = new GridBagConstraints();
+        constraints.gridx = 1;
+        constraints.gridy = row;
+        constraints.gridwidth = GridBagConstraints.REMAINDER;
+        constraints.fill = GridBagConstraints.HORIZONTAL;
+        constraints.anchor = GridBagConstraints.NORTHWEST;
+        cards.add(programDetails, constraints);
     }
 
     private void addProgramColumnHeader() {
+        JLabel arrowSpacer = new JLabel();
+        arrowSpacer.setPreferredSize(new Dimension(20, 18));
+        addCell(arrowSpacer, 0, 0, 0, false, new Insets(2, 0, 3, 4));
         JLabel code = columnLabel("CODE");
         code.setPreferredSize(new Dimension(125, 18));
-        addCell(code, 0, 0, 0, false, new Insets(2, 0, 3, 8));
-        addCell(columnLabel("PROGRAM"), 1, 0, 1, false, new Insets(2, 0, 3, 8));
+        addCell(code, 1, 0, 0, false, new Insets(2, 0, 3, 8));
+        addCell(columnLabel("PROGRAM"), 2, 0, 1, false, new Insets(2, 0, 3, 8));
         JLabel progress = columnLabel("PROGRESS");
         progress.setPreferredSize(new Dimension(105, 18));
         progress.setHorizontalAlignment(SwingConstants.CENTER);
-        addCell(progress, 2, 0, 0, false, new Insets(2, 0, 3, 8));
+        addCell(progress, 3, 0, 0, false, new Insets(2, 0, 3, 8));
         JLabel status = columnLabel("STATUS");
         status.setPreferredSize(new Dimension(120, 18));
         status.setHorizontalAlignment(SwingConstants.CENTER);
-        addCell(status, 3, 0, 0, false, new Insets(2, 0, 3, 8));
+        addCell(status, 4, 0, 0, false, new Insets(2, 0, 3, 8));
         JLabel spacer = new JLabel();
         spacer.setPreferredSize(new Dimension(28, 18));
-        addCell(spacer, 4, 0, 0, false, new Insets(2, 4, 3, 0));
+        addCell(spacer, 5, 0, 0, false, new Insets(2, 4, 3, 0));
+    }
+
+    JPanel getCards() {
+        return cards;
     }
 
     private void addCell(

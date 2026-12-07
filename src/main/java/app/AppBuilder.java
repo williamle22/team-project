@@ -96,7 +96,6 @@ import view.dgx.DgxPane;
 import view.dgx.PlannerWorkspacePanel;
 import view.CourseDetailsPanel;
 import view.eligibility.EligibilityView;
-import view.graduation.GraduationPanel;
 import interface_adapter.import_export_plans.ImportExportPlansController;
 import interface_adapter.import_export_plans.ImportExportPlansPresenter;
 import interface_adapter.import_export_plans.ImportExportPlansViewModel;
@@ -229,6 +228,7 @@ public final class AppBuilder {
 
         searchPanel.setOnCourseSelected(
                 code -> courseFocus.activate(searchPanel, code, code, searchPanel::clearSelection));
+        courseFocus.setPicker(searchPanel::showCourse);
         courseFocus.ignore(courseDetailsPanel);
 
         return this;
@@ -361,15 +361,13 @@ public final class AppBuilder {
         CheckGraduationController graduationController = new CheckGraduationController(
                 new CheckGraduationInteractor(plans, catalog, new ResourceDegreeRepository(),
                         new SnapshotFactory(catalog, new GpaCalculator(CreditWeights.FROM_CODE)), graduationPresenter));
-        GraduationPanel graduationPanel = new GraduationPanel(graduationViewModel, graduationController);
 
         AcademicPlannerPanel academicPlannerPanel = new AcademicPlannerPanel(plan.getId(),
                 plan.getDegree().orElseThrow(() -> new IllegalStateException("The temporary plan has no degree.")),
                 academicPlannerViewModel, planController, searchProgramsViewModel, searchProgramsController,
-                graduationViewModel, eligibilityView, courseFocus);
+                graduationViewModel, graduationController, eligibilityView, courseFocus);
         refreshEligibility = academicPlannerPanel::showEligibility;
-        return new DgxPane(plan.getId(), searchPanel, academicPlannerPanel, graduationPanel, gradesPanel,
-                timetableView);
+        return new DgxPane(plan.getId(), searchPanel, academicPlannerPanel, gradesPanel, timetableView);
     }
 
     /** Returns the main window. The caller makes it visible. */

@@ -198,7 +198,7 @@ public final class SnapshotFactory {
         return first.equals(Placement.summer(year, Section.F)) && second.equals(Placement.summer(year, Section.S));
     }
 
-    private static boolean passed(PlannedCourse c) {
+    public static boolean passed(PlannedCourse c) {
         Optional<Integer> grade = c.getGrade().getFinalGrade();
         return grade.isPresent() && LetterGrade.fromPercent(grade.get()).isPassing();
     }

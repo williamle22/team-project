@@ -15,7 +15,8 @@ public final class GraduationState {
     private String summary = "";
     private GraduationLineView degree;
     private GraduationLineView combination;
-    private List<String> notes = List.of();
+    private List<String> warnings = List.of();
+    private List<String> degreeNotes = List.of();
     private List<ProgramView> programs = List.of();
     private String error = "";
 
@@ -67,12 +68,20 @@ public final class GraduationState {
         this.combination = combination;
     }
 
-    public List<String> getNotes() {
-        return notes;
+    public List<String> getWarnings() {
+        return warnings;
     }
 
-    public void setNotes(List<String> notes) {
-        this.notes = List.copyOf(notes);
+    public void setWarnings(List<String> warnings) {
+        this.warnings = List.copyOf(warnings);
+    }
+
+    public List<String> getDegreeNotes() {
+        return degreeNotes;
+    }
+
+    public void setDegreeNotes(List<String> degreeNotes) {
+        this.degreeNotes = List.copyOf(degreeNotes);
     }
 
     public List<ProgramView> getPrograms() {
@@ -102,18 +111,21 @@ public final class GraduationState {
         GraduationState that = (GraduationState) o;
         return projected == that.projected && Objects.equals(planId, that.planId) && Objects.equals(status, that.status)
                 && Objects.equals(summary, that.summary) && Objects.equals(degree, that.degree)
-                && Objects.equals(combination, that.combination) && Objects.equals(notes, that.notes)
-                && Objects.equals(programs, that.programs) && Objects.equals(error, that.error);
+                && Objects.equals(combination, that.combination) && Objects.equals(warnings, that.warnings)
+                && Objects.equals(degreeNotes, that.degreeNotes) && Objects.equals(programs, that.programs)
+                && Objects.equals(error, that.error);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(planId, projected, status, summary, degree, combination, notes, programs, error);
+        return Objects.hash(planId, projected, status, summary, degree, combination, warnings, degreeNotes, programs,
+                error);
     }
 
     @Override
     public String toString() {
         return "GraduationState{" + planId + (projected ? ", whole plan" : ", completed only") + ", " + status + ", \""
-                + summary + "\", " + programs.size() + " programs, notes=" + notes + ", error=" + error + "}";
+                + summary + "\", " + programs.size() + " programs, warnings=" + warnings + ", degreeNotes="
+                + degreeNotes + ", error=" + error + "}";
     }
 }

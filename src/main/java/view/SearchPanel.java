@@ -74,6 +74,10 @@ public final class SearchPanel extends JPanel implements PropertyChangeListener 
     private final Timer debounce = new Timer(DEBOUNCE_MS, e -> search());
 
     private Consumer<String> onCourseSelected = code -> {};
+    private String filled;
+    private String queryBefore = "";
+    private Runnable onUnfill = () -> {};
+    private boolean filling;
     private Consumer<String> onCourseActivated = code -> {};
 
     /**
@@ -89,6 +93,11 @@ public final class SearchPanel extends JPanel implements PropertyChangeListener 
         query.putClientProperty("JTextField.placeholderText", "Search courses");
         query.putClientProperty("JTextField.showClearButton", true);
         query.getDocument().addDocumentListener(onEdit(debounce::restart));
+        query.getDocument().addDocumentListener(onEdit(() -> {
+            if (!filling && filled != null) {
+                forget();
+            }
+        }));
         designator.getDocument().addDocumentListener(onEdit(debounce::restart));
 
         JPanel filters = filtersPanel();
@@ -125,6 +134,9 @@ public final class SearchPanel extends JPanel implements PropertyChangeListener 
         list.setPrototypeCellValue(new SearchResultRow("CSC148H1", "A title", "0.5", "UTSG"));
         list.addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting() && list.getSelectedValue() != null) {
+                if (filled != null && !list.getSelectedValue().getCode().equals(filled)) {
+                    forget();
+                }
                 onCourseSelected.accept(list.getSelectedValue().getCode());
             }
         });
@@ -179,6 +191,38 @@ public final class SearchPanel extends JPanel implements PropertyChangeListener 
 
     public void clearSelection() {
         list.clearSelection();
+        if (filled != null) {
+            forget();
+            fill(queryBefore);
+        }
+    }
+
+    JTextField getQuery() {
+        return query;
+    }
+
+    JList<SearchResultRow> getList() {
+        return list;
+    }
+
+    public void showCourse(String code, Runnable onUnfill) {
+        if (filled == null) {
+            queryBefore = query.getText();
+        } else {
+            forget();
+        }
+        fill(code);
+        for (int i = 0; i < list.getModel().getSize(); i++) {
+            if (list.getModel().getElementAt(i).getCode().equals(code)) {
+                filled = code;
+                this.onUnfill = onUnfill;
+                list.setSelectedIndex(i);
+                list.ensureIndexIsVisible(i);
+                return;
+            }
+        }
+        fill(queryBefore);
+        onUnfill.run();
     }
 
     /** Runs the current search again on the event dispatch thread. Call it when the catalog changes. */
@@ -262,6 +306,21 @@ public final class SearchPanel extends JPanel implements PropertyChangeListener 
         }
 
         controller.execute(query.getText(), designator.getText(), selectedLevels, selectedCampuses, selectedBreadth);
+    }
+
+    private void fill(String text) {
+        filling = true;
+        query.setText(text);
+        filling = false;
+        debounce.stop();
+        search();
+    }
+
+    private void forget() {
+        filled = null;
+        Runnable callback = onUnfill;
+        onUnfill = () -> {};
+        callback.run();
     }
 
     private void redraw(SearchCoursesState state) {

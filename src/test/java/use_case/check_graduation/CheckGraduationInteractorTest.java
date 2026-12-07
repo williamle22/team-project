@@ -20,7 +20,6 @@ import entity.plan.ProgramStatus;
 import entity.plan.TransferCredit;
 import entity.requirement.CourseFilter;
 import entity.requirement.ProfileReq;
-import entity.requirement.RequirementPrinter;
 import entity.term.AcademicTerm;
 import entity.term.Placement;
 import org.junit.jupiter.api.Test;
@@ -31,6 +30,7 @@ import use_case.SnapshotFactory;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -60,7 +60,7 @@ class CheckGraduationInteractorTest {
     private static final Placement FULL_YEAR_2026 = Placement.fallWinter(2026, Section.Y);
     private static final String[] A = {"AAA301Y1", "AAA302Y1", "AAA303Y1", "AAA304Y1", "AAA305Y1", "AAA306Y1"};
     private static final String[] B = {"BBB301Y1", "BBB302Y1", "BBB303Y1", "BBB304Y1", "BBB305Y1", "BBB306Y1"};
-    private static final RequirementPrinter PRINTER = new RequirementPrinter();
+    private static final PlainRequirementPrinter PRINTER = new PlainRequirementPrinter();
     private static final Enrolment OPEN = new Enrolment(EnrolmentKind.OPEN, credits(0, CourseFilter.any()),
             List.of(), false, List.of("enrolment note"), "Open enrolment.");
 
@@ -87,11 +87,14 @@ class CheckGraduationInteractorTest {
                     completionRow(2, ALLOCATION, null, null, creditsIn(1, "AAA"), "raw")),
                     List.of(), List.of(), List.of("completion note"), "raw"),
             List.of());
+    private static final Program SECTIONED = program("ASMIN0006", MINOR, completion(List.of(
+            new CompletionRow(1, ALLOCATION, "1", "First year", null, List.of(), req("CSC108H1"), null, false,
+                    List.of(), "raw"))));
 
     private static final InMemoryCatalogRepository CATALOG = new InMemoryCatalogRepository(
             Stream.of(List.of(A), List.of(B), List.of("CSC108H1", "CSC148H1", "CSC165H1"))
                     .flatMap(List::stream).map(c -> course(c)).collect(Collectors.toList()),
-            List.of(MAJOR_A, MAJOR_B, NO_COMPLETION, OPTIONS, SHARED),
+            List.of(MAJOR_A, MAJOR_B, NO_COMPLETION, OPTIONS, SHARED, SECTIONED),
             new CatalogVersion("2026-2027", Instant.parse("2026-11-05T18:34:42Z")));
     private static final DegreeReader TEST_DEGREE = new ResourceDegreeRepository("/fixtures/test-degree.json");
 
@@ -255,7 +258,9 @@ class CheckGraduationInteractorTest {
 
     @Test
     void noCompletionInformation() {
-        ProgramSummary p = summary(run(plan("ASMIN0003"), true), "ASMIN0003");
+        Plan plan = plan("ASMIN0003");
+        plan.setProgramStatus("ASMIN0003", ProgramStatus.INTENDED);
+        ProgramSummary p = summary(run(plan, true), "ASMIN0003");
 
         assertEquals(new RowLine("Completion", "Completion requirements", REVIEW, "no completion information",
                 List.of(), List.of()), p.getCompletion());
@@ -267,10 +272,20 @@ class CheckGraduationInteractorTest {
 
     @Test
     void noEnrolmentInformation() {
-        ProgramSummary p = summary(run(twoMajors(), true), "ASMAJ0002");
+        Plan plan = twoMajors();
+        plan.setProgramStatus("ASMAJ0002", ProgramStatus.INTENDED);
+        ProgramSummary p = summary(run(plan, true), "ASMAJ0002");
 
         assertEquals(new RowLine("Enrolment", "Enrolment requirements", REVIEW, "no enrolment information",
                 List.of(), List.of()), p.getEnrolment());
+    }
+
+    @Test
+    void enrolledProgramsMeetTheirEnrolmentRequirements() {
+        ProgramSummary p = summary(run(twoMajors(), true), "ASMAJ0002");
+
+        assertEquals(new RowLine("Enrolment", "Enrolment requirements", MET, null, List.of(), List.of()),
+                p.getEnrolment());
     }
 
     @Test
@@ -313,17 +328,17 @@ class CheckGraduationInteractorTest {
 
         RowLine total = run(p, false).getDegree().getChildren().get(0);
 
-        assertEquals(Optional.of("1.5 of 3.0 credits"), total.getReason());
+        assertEquals(Optional.of("1.5/3.0"), total.getReason());
         assertEquals(Optional.of("1.5 credits fall under this limit; only 1.0 can count"),
                 total.getChildren().get(1).getReason());
     }
 
     @Test
-    void metRowsHaveNoReason() {
+    void metCreditRowsShowTheirProgress() {
         RowLine total = run(twoMajors(), true).getDegree().getChildren().get(0);
 
         assertEquals(MET, total.getStatus());
-        assertEquals(Optional.empty(), total.getReason());
+        assertEquals(Optional.of("12.0/3.0"), total.getReason());
     }
 
     @Test
@@ -342,8 +357,9 @@ class CheckGraduationInteractorTest {
 
         CheckGraduationOutputData data = run(twoMajors(), true, real);
 
-        assertEquals(real.findDegree(DegreeType.HBSC).orElseThrow().getCompletion().getNotes(), data.getNotes());
-        assertFalse(data.getNotes().isEmpty());
+        assertEquals(real.findDegree(DegreeType.HBSC).orElseThrow().getCompletion().getNotes(),
+                data.getDegreeNotes());
+        assertFalse(data.getDegreeNotes().isEmpty());
     }
 
     @Test
@@ -361,7 +377,39 @@ class CheckGraduationInteractorTest {
                         + "department's permission",
                 "XYZ101H1 isn't in the current calendar, so it doesn't count toward any requirement",
                 "ABC123H1 isn't in the current calendar, so it doesn't count toward any requirement"),
-                run(p, true).getNotes());
+                run(p, true).getWarnings());
+    }
+
+    @Test
+    void completedHoldsPassedCoursesAndTransferCredits() {
+        Plan p = plan("ASMAJ0001");
+        passed(p, "CSC108H1");
+        planned(p, "CSC148H1");
+        p.replaceCourse(p.addCourse("CSC165H1", FALL_2025).withGrade(new CourseGrade(30, List.of())));
+        p.addTransferCredit(new TransferCredit("ABC123H1", 0.5));
+
+        assertEquals(List.of("CSC108H1", "ABC123H1"), run(p, true).getCompleted());
+    }
+
+    @Test
+    void placementsNameThePassedOrPlannedAttempt() {
+        Plan p = plan("ASMAJ0001");
+        p.replaceCourse(p.addCourse("CSC108H1", FALL_2025).withGrade(new CourseGrade(30, List.of())));
+        planned(p, "CSC108H1");
+        passed(p, "CSC148H1");
+        p.addCourse("CSC148H1", FULL_YEAR_2026);
+        p.addTransferCredit(new TransferCredit("ABC123H1", 0.5));
+        p.addTransferCredit(new TransferCredit("CSC148H1", 0.5));
+
+        assertEquals(Map.of("CSC108H1", FULL_YEAR_2026.toString(), "CSC148H1", FALL_2025.toString(),
+                "ABC123H1", "transfer credit"), run(p, true).getPlacements());
+    }
+
+    @Test
+    void rowLabelsIncludeTheCalendarSection() {
+        RowLine row = summary(run(plan("ASMIN0006"), true), "ASMIN0006").getCompletion().getChildren().get(0);
+
+        assertEquals("Requirement 1 (First year)", row.getLabel());
     }
 
     @Test

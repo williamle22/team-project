@@ -19,11 +19,13 @@ import entity.evaluation.Status;
 import entity.plan.Plan;
 import entity.plan.PlannedCourse;
 import entity.plan.ProgramSelection;
+import entity.plan.ProgramStatus;
 import entity.plan.TransferCredit;
-import entity.requirement.RequirementPrinter;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import use_case.CatalogReader;
@@ -47,7 +49,7 @@ public final class CheckGraduationInteractor implements CheckGraduationInputBoun
     private final EnrolmentEvaluator enrolment = new EnrolmentEvaluator();
     private final CompletionEvaluator completion = new CompletionEvaluator();
     private final DegreeEvaluator degreeEvaluator = new DegreeEvaluator(completion);
-    private final RequirementPrinter printer = new RequirementPrinter();
+    private final PlainRequirementPrinter printer = new PlainRequirementPrinter();
 
     /** Creates the Use Case 10 interactor. */
     public CheckGraduationInteractor(PlanReader plans, CatalogReader catalog, DegreeReader degrees,
@@ -93,7 +95,7 @@ public final class CheckGraduationInteractor implements CheckGraduationInputBoun
                 continue;
             }
 
-            ProgramProgress p = progress(program.get(), snapshot);
+            ProgramProgress p = progress(program.get(), s.getStatus(), snapshot);
             progress.add(p);
             summaries.add(summary(program.get(), p));
         }
@@ -105,11 +107,9 @@ public final class CheckGraduationInteractor implements CheckGraduationInputBoun
         RowLine combination = new RowLine("Programs", degree.getProgramCombinations().describe(),
                 d.getProgramCombination(), d.getProgramCombinationReason().orElse(null), List.of(), List.of());
 
-        List<String> notes = new ArrayList<>(unplacedCredits(plan));
-        notes.addAll(rules.getNotes());
-
-        presenter.prepareSuccessView(new CheckGraduationOutputData(
-                plan.getId(), input.isProjected(), d.getOverall(), degreeLine, combination, notes, summaries));
+        presenter.prepareSuccessView(new CheckGraduationOutputData(plan.getId(), input.isProjected(), d.getOverall(),
+                degreeLine, combination, unplacedCredits(plan), rules.getNotes(), summaries, completed(plan),
+                placements(plan)));
     }
 
     private static ProgramSummary unknown(String code) {
@@ -120,8 +120,11 @@ public final class CheckGraduationInteractor implements CheckGraduationInputBoun
         return new RowLine(label, "Not in the current calendar", Status.REVIEW, null, List.of(), List.of());
     }
 
-    private ProgramProgress progress(Program program, AcademicSnapshot snapshot) {
-        EnrolmentResult e = enrolment.evaluate(program.getEnrolment().orElse(null), snapshot);
+    private ProgramProgress progress(Program program, ProgramStatus status, AcademicSnapshot snapshot) {
+        EnrolmentResult evaluated = enrolment.evaluate(program.getEnrolment().orElse(null), snapshot);
+        EnrolmentResult e = status == ProgramStatus.ENROLLED
+                ? new EnrolmentResult(Status.MET, "", null, evaluated.getNotes())
+                : evaluated;
         CompletionResult c = program.getCompletion()
                                      .map(rules -> completion.evaluate(rules, snapshot))
                                      .orElse(new CompletionResult(List.of(), Status.REVIEW));
@@ -135,7 +138,7 @@ public final class CheckGraduationInteractor implements CheckGraduationInputBoun
         Optional<Completion> rules = program.getCompletion();
         RowLine enrolmentLine =
                 new RowLine("Enrolment", program.getEnrolment().map(Enrolment::getRaw).orElse("Enrolment requirements"),
-                        e.getStatus(), e.getReason(), List.of(), List.of());
+                        e.getStatus(), e.getReason().isEmpty() ? null : e.getReason(), List.of(), List.of());
         RowLine completionLine = new RowLine("Completion", "Completion requirements", c.getOverall(),
                 rules.isPresent() ? null : "no completion information", List.of(),
                 rules.map(r -> lines(r, c, r.topLevelRows())).orElse(List.of()));
@@ -164,8 +167,43 @@ public final class CheckGraduationInteractor implements CheckGraduationInputBoun
         String text = row.getReq().map(printer::print).orElse("One of these options");
         String reason = r.getReason().or(() -> r.getDetail().flatMap(EvaluationNode::getReason)).orElse(null);
 
-        return new RowLine("Requirement " + row.getNumber(), text, r.getStatus(), reason, r.getClaimed(),
+        String label = "Requirement " + row.getNumber() + row.getSection().map(t -> " (" + t + ")").orElse("");
+
+        return new RowLine(label, text, r.getStatus(), reason, r.getClaimed(),
                 lines(rules, result, rules.childrenOf(row.getNumber())));
+    }
+
+    private static List<String> completed(Plan plan) {
+        List<String> codes = new ArrayList<>();
+
+        for (PlannedCourse c : plan.getCourses()) {
+            if (SnapshotFactory.passed(c)) {
+                codes.add(c.getCode());
+            }
+        }
+
+        for (TransferCredit t : plan.getTransferCredits()) {
+            codes.add(t.getCode());
+        }
+
+        return codes;
+    }
+
+    private static Map<String, String> placements(Plan plan) {
+        Map<String, String> placements = new HashMap<>();
+
+        for (PlannedCourse c : plan.getCourses()) {
+            boolean planned = c.getGrade().getFinalGrade().isEmpty() && !placements.containsKey(c.getCode());
+            if (SnapshotFactory.passed(c) || planned) {
+                placements.put(c.getCode(), c.getPlacement().toString());
+            }
+        }
+
+        for (TransferCredit t : plan.getTransferCredits()) {
+            placements.putIfAbsent(t.getCode(), "transfer credit");
+        }
+
+        return placements;
     }
 
     private List<String> unplacedCredits(Plan plan) {
