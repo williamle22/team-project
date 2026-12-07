@@ -12,9 +12,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class ProgramViewTest {
     private static final GraduationLineView ENROLMENT =
-            new GraduationLineView("Enrolment", "Open enrolment.", "met", "", "", List.of());
+            new GraduationLineView("Enrolment", "Open enrolment.", "met", "", "", "", List.of());
     private static final GraduationLineView COMPLETION =
-            new GraduationLineView("Completion", "Completion requirements", "review", "", "", List.of());
+            new GraduationLineView("Completion", "Completion requirements", "review", "", "", "", List.of());
 
     @Test
     void gettersReturnConstructorValues() {

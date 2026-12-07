@@ -7,6 +7,8 @@ import interface_adapter.record_grades.RecordGradesController;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Font;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.ArrayList;
@@ -61,6 +63,24 @@ public class GradesPanel extends JPanel implements PropertyChangeListener {
 
         this.viewModel.addPropertyChangeListener(this);
         applyState(viewModel.getState());
+    }
+
+    /** Selects a course in {@code focus} when the user presses its row. */
+    public void setCourseFocus(CourseFocus focus) {
+        table.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent event) {
+                int row = table.rowAtPoint(event.getPoint());
+                if (row >= 0) {
+                    String code = (String) tableModel.getValueAt(row, COL_COURSE);
+                    focus.activate(table, code, code, table::clearSelection);
+                }
+            }
+        });
+    }
+
+    JTable getTable() {
+        return table;
     }
 
     @Override

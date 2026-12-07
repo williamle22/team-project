@@ -322,8 +322,10 @@ class CheckEligibilityInteractorTest {
         p.addCourse("XYZ123H1", FALL_2026);
         p.addTransferCredit(new TransferCredit("ABC123H1", 0.5));
 
-        assertEquals(List.of("XYZ123H1 isn't in the current calendar", "ABC123H1 isn't in the current calendar",
-                "XYZ123H1 appears 2 times (retake?)"), run(p).getPlanWarnings());
+        List<AcademicTerm> both = List.of(AcademicTerm.fall(2025), AcademicTerm.fall(2026));
+        assertEquals(List.of(new PlanWarning("XYZ123H1 isn't in the current calendar", both),
+                new PlanWarning("ABC123H1 isn't in the current calendar", List.of()),
+                new PlanWarning("XYZ123H1 appears 2 times (retake?)", both)), run(p).getPlanWarnings());
     }
 
     @Test
@@ -333,7 +335,8 @@ class CheckEligibilityInteractorTest {
         p.addCourse("CSC108H1", FALL_2026);
         p.addCourse("CSC148H1", WINTER_2027);
 
-        assertEquals(List.of("CSC108H1 appears 2 times (retake?)"), run(p).getPlanWarnings());
+        assertEquals(List.of(new PlanWarning("CSC108H1 appears 2 times (retake?)",
+                List.of(AcademicTerm.fall(2025), AcademicTerm.fall(2026)))), run(p).getPlanWarnings());
     }
 
     @Test
@@ -343,7 +346,18 @@ class CheckEligibilityInteractorTest {
         p.addCourse("CSC108H1", FALL_2026);
         p.addCourse("CSC111H1", WINTER_2027);
 
-        assertEquals(List.of("CSC148H1 and CSC111H1 exclude each other"), run(p).getPlanWarnings());
+        assertEquals(List.of(new PlanWarning("CSC148H1 and CSC111H1 exclude each other",
+                List.of(AcademicTerm.winter(2027)))), run(p).getPlanWarnings());
+    }
+
+    @Test
+    void exclusionConflictWarningNamesOnlyTheSharedTerms() {
+        Plan p = plan();
+        p.addCourse("CSC148H1", WINTER_2027);
+        p.addCourse("CSC111H1", FULL_YEAR_2026);
+
+        assertEquals(List.of(new PlanWarning("CSC148H1 and CSC111H1 exclude each other",
+                List.of(AcademicTerm.winter(2027)))), run(p).getPlanWarnings());
     }
 
     @Test
@@ -363,8 +377,8 @@ class CheckEligibilityInteractorTest {
         Plan p = plan();
         p.addTransferCredit(new TransferCredit("MAT1**", 0.5));
 
-        assertEquals(List.of("MAT1** is an unspecified transfer credit; it counts toward a requirement only with "
-                + "the department's permission"), run(p).getPlanWarnings());
+        assertEquals(List.of(new PlanWarning("MAT1** is an unspecified transfer credit; it counts toward a "
+                + "requirement only with the department's permission", List.of())), run(p).getPlanWarnings());
     }
 
     @Test
@@ -374,6 +388,25 @@ class CheckEligibilityInteractorTest {
         p.addTransferCredit(new TransferCredit("CSC108H1", 0.5));
 
         assertTrue(run(p).getPlanWarnings().isEmpty());
+    }
+
+    @Test
+    void sectionsCarryTheCalendarText() {
+        InMemoryCatalogRepository catalog = new InMemoryCatalogRepository(List.of(course("CSC207H1",
+                new Requisite(req("CSC148H1"), List.of(), "CSC148H1 (60% or higher)"),
+                new Requisite(req("CSC165H1"), List.of(), " "),
+                new Exclusions(List.of(excludesCourses("CSC111H1")), List.of(), "CSC111H1"), List.of(),
+                FALL_AND_WINTER)), List.of(), VERSION);
+        Plan p = plan();
+        PlannedCourse csc207 = p.addCourse("CSC207H1", FALL_2026);
+        plans.save(p);
+
+        interactor(catalog).execute(new CheckEligibilityInputData(p.getId()));
+
+        CourseEligibility c = presenter.data.getCourses().get(csc207.getId());
+        assertEquals("Prerequisite: CSC148H1 (60% or higher)", section(c, "Prerequisites").getCalendarText());
+        assertEquals("", section(c, "Corequisites").getCalendarText());
+        assertEquals("Exclusion: CSC111H1", section(c, "Exclusions").getCalendarText());
     }
 
     @Test

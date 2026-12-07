@@ -10,6 +10,7 @@ import use_case.check_graduation.RowLine;
 import java.beans.PropertyChangeEvent;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import static entity.evaluation.Status.MET;
@@ -45,7 +46,8 @@ class CheckGraduationPresenterTest {
 
     private GraduationState present(Status overall, boolean projected, RowLine degree, List<ProgramSummary> programs) {
         presenter.prepareSuccessView(new CheckGraduationOutputData(PLAN, projected, overall, degree,
-                leaf("Programs", MET), List.of("note"), programs));
+                leaf("Programs", MET), List.of("note"), List.of("degree note"), programs, List.of("CSC108H1"),
+                Map.of("CSC108H1", "Fall 2025")));
         return viewModel.getState();
     }
 
@@ -56,10 +58,12 @@ class CheckGraduationPresenterTest {
         assertEquals(PLAN, s.getPlanId());
         assertTrue(s.isProjected());
         assertEquals("not met", s.getStatus());
-        assertEquals(new GraduationLineView("Degree", "Degree text", "not met", "", "", List.of()), s.getDegree());
-        assertEquals(new GraduationLineView("Programs", "Programs text", "met", "", "", List.of()),
+        assertEquals(new GraduationLineView("Degree", "Degree text", "not met", "", "", "", List.of()),
+                s.getDegree());
+        assertEquals(new GraduationLineView("Programs", "Programs text", "met", "", "", "", List.of()),
                 s.getCombination());
-        assertEquals(List.of("note"), s.getNotes());
+        assertEquals(List.of("note"), s.getWarnings());
+        assertEquals(List.of("degree note"), s.getDegreeNotes());
         assertEquals("", s.getError());
         assertEquals(1, events.size());
         assertEquals("state", events.get(0).getPropertyName());
@@ -67,7 +71,7 @@ class CheckGraduationPresenterTest {
     }
 
     @Test
-    void treeConvertsRecursively() {
+    void treeConvertsRecursivelyAndSplitsCompletedFromPlannedCourses() {
         RowLine degree = line("Degree", REVIEW, null, List.of(),
                 line("Requirement 1", NOT_MET, "1.5 of 3.0 credits", List.of("CSC108H1", "CSC148H1"),
                         leaf("Requirement 2", REVIEW)));
@@ -75,8 +79,9 @@ class CheckGraduationPresenterTest {
         GraduationLineView row = present(REVIEW, true, degree, List.of()).getDegree().getChildren().get(0);
 
         assertEquals(new GraduationLineView("Requirement 1", "Requirement 1 text", "not met", "1.5 of 3.0 credits",
-                "CSC108H1, CSC148H1", List.of(new GraduationLineView("Requirement 2", "Requirement 2 text",
-                "review", "", "", List.of()))), row);
+                "CSC108H1 (Fall 2025)", "CSC148H1", List.of(new GraduationLineView("Requirement 2",
+                "Requirement 2 text",
+                "review", "", "", "", List.of()))), row);
     }
 
     @Test
@@ -110,8 +115,8 @@ class CheckGraduationPresenterTest {
         List<ProgramView> programs = present(REVIEW, true, leaf("Degree", MET), List.of(a, b)).getPrograms();
 
         assertEquals(new ProgramView("ASMAJ0001", "A Major", "review",
-                new GraduationLineView("Enrolment", "Enrolment text", "met", "", "", List.of()),
-                new GraduationLineView("Completion", "Completion text", "review", "", "", List.of()),
+                new GraduationLineView("Enrolment", "Enrolment text", "met", "", "", "", List.of()),
+                new GraduationLineView("Completion", "Completion text", "review", "", "", "", List.of()),
                 List.of("a note")), programs.get(0));
         assertEquals("ASMIN0002", programs.get(1).getCode());
         assertEquals("not met", programs.get(1).getStatus());

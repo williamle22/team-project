@@ -1,9 +1,10 @@
 package view.dgx;
 
+import interface_adapter.check_eligibility.EligibilityState;
 import interface_adapter.dgx.PlanController;
+import interface_adapter.dgx.PlannerCourse;
 import interface_adapter.dgx.PlannerTerm;
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
@@ -13,25 +14,33 @@ import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.Transferable;
 import java.awt.datatransfer.UnsupportedFlavorException;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
-import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.TransferHandler;
 import javax.swing.UIManager;
-import javax.swing.border.EmptyBorder;
+import view.CourseFocus;
+import view.WrapPanel;
 
 /** A single academic-term drop target with its planned courses. */
-public final class TermRowPanel extends JPanel {
+public final class TermRowPanel extends UnderlinedPanel {
+    private static final int ROW_HEIGHT = 54;
+
+    private final String label;
+    private final List<CourseBox> boxes = new ArrayList<>();
+
     /** Creates a term row panel. */
-    public TermRowPanel(UUID planId, PlannerTerm term, PlanController controller, Consumer<Boolean> dragStateChanged) {
-        super(new BorderLayout(0, 0));
+    public TermRowPanel(UUID planId, PlannerTerm term, PlanController controller, Consumer<Boolean> dragStateChanged,
+            CourseFocus focus) {
+        super(new BorderLayout(0, 0), 6, 8, 6);
+        label = term.getLabel();
         setOpaque(false);
-        setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(0xE5E5E5)), new EmptyBorder(6, 8, 6, 8)));
 
         JPanel row = new JPanel(new BorderLayout(8, 0));
         row.setOpaque(false);
@@ -62,21 +71,44 @@ public final class TermRowPanel extends JPanel {
 
         TransferHandler dropHandler = createDropHandler(planId, term, controller);
         setTransferHandler(dropHandler);
-        JPanel courses = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 2));
+        JPanel courses = new WrapPanel(6, 2);
         courses.setOpaque(false);
         courses.setTransferHandler(dropHandler);
         if (term.getCourses().isEmpty()) {
-            Dimension courseBoxSize = new CourseBox("", term.getSeason(), term.getYear(), dropHandler, dragStateChanged)
-                                              .getPreferredSize();
+            Dimension courseBoxSize =
+                    new CourseBox(null, "", term.getSeason(), term.getYear(), dropHandler, dragStateChanged, focus)
+                            .getPreferredSize();
             courses.add(Box.createRigidArea(new Dimension(1, courseBoxSize.height)));
         }
-        for (String course : term.getCourses()) {
-            courses.add(new CourseBox(course, term.getSeason(), term.getYear(), dropHandler, dragStateChanged));
+        for (PlannerCourse course : term.getCourses()) {
+            CourseBox box = new CourseBox(course.getPlannedCourseId(), course.getCode(), term.getSeason(),
+                    term.getYear(), dropHandler, dragStateChanged, focus);
+            boxes.add(box);
+            courses.add(box);
         }
         row.add(courses, BorderLayout.CENTER);
         add(row, BorderLayout.CENTER);
-        setPreferredSize(new Dimension(700, 54));
-        setMaximumSize(new Dimension(Integer.MAX_VALUE, 54));
+    }
+
+    void showEligibility(EligibilityState state) {
+        setWarnings(state.getTermWarnings().getOrDefault(label, List.of()));
+        for (CourseBox box : boxes) {
+            box.showEligibility(Optional.ofNullable(state.getCourses().get(box.getPlannedCourseId())));
+        }
+    }
+
+    List<CourseBox> getCourseBoxes() {
+        return boxes;
+    }
+
+    @Override
+    public Dimension getPreferredSize() {
+        return new Dimension(0, Math.max(ROW_HEIGHT, super.getPreferredSize().height));
+    }
+
+    @Override
+    public Dimension getMaximumSize() {
+        return new Dimension(Integer.MAX_VALUE, getPreferredSize().height);
     }
 
     private TransferHandler createDropHandler(UUID planId, PlannerTerm term, PlanController controller) {
@@ -101,6 +133,9 @@ public final class TermRowPanel extends JPanel {
                     if (payload.startsWith("MOVE|")) {
                         String[] parts = payload.split("\\|", 4);
                         if (parts.length != 4 || parts[3].isBlank()) {
+                            return false;
+                        }
+                        if (Integer.parseInt(parts[1]) == term.getYear() && parts[2].equals(term.getSeason())) {
                             return false;
                         }
                         controller.moveCourse(planId, parts[3], Integer.parseInt(parts[1]), parts[2], term.getYear(),

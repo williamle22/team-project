@@ -440,7 +440,9 @@ public final class CompletionEvaluator {
             double over = excess(under, cap, max);
 
             if (over <= 1e-9) {
-                return new RowResult(row, true, Status.MET, null, null, List.of());
+                String progress = String.format("%.1f/%.1f max", matched, max);
+                return new RowResult(row, true, Status.MET, cap.getFilter().isPerDesignator() ? null : progress, null,
+                        List.of());
             }
 
             String reason = cap.getFilter().isPerDesignator()

@@ -2,6 +2,7 @@ package view.dgx;
 
 import entity.degree.DegreeType;
 import entity.term.Season;
+import interface_adapter.check_graduation.CheckGraduationController;
 import interface_adapter.check_graduation.GraduationViewModel;
 import interface_adapter.dgx.AcademicPlannerState;
 import interface_adapter.dgx.AcademicPlannerViewModel;
@@ -9,6 +10,7 @@ import interface_adapter.dgx.PlanController;
 import interface_adapter.search_programs.SearchProgramsController;
 import interface_adapter.search_programs.SearchProgramsViewModel;
 import java.awt.BorderLayout;
+import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridLayout;
 import java.awt.event.ComponentAdapter;
@@ -19,14 +21,19 @@ import java.time.LocalDate;
 import java.time.Year;
 import java.util.UUID;
 import javax.swing.BorderFactory;
-import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JSplitPane;
+import javax.swing.ScrollPaneConstants;
 import javax.swing.SwingUtilities;
+import view.CourseFocus;
+import view.ScrollSettings;
+import view.eligibility.EligibilityView;
 
 /** Shows the planner heading, terms, and selected programs. */
 public class AcademicPlannerPanel extends JPanel implements PropertyChangeListener {
@@ -36,21 +43,22 @@ public class AcademicPlannerPanel extends JPanel implements PropertyChangeListen
     private final TermSectionPanel termSection;
     private final ProgramSectionPanel programSection;
     private final DegreeSectionPanel degreeSection;
-    private final JPanel plannerContent = new JPanel();
-    private Runnable seeDetails = () -> {};
-    private Runnable refreshGraduation = () -> {};
+    private final JSplitPane split;
+    private boolean placed;
 
     /** Creates a academic planner panel. */
     public AcademicPlannerPanel(UUID planId, DegreeType degreeType, AcademicPlannerViewModel viewModel,
             PlanController planController, SearchProgramsViewModel searchProgramsViewModel,
-            SearchProgramsController searchProgramsController, GraduationViewModel graduationViewModel) {
+            SearchProgramsController searchProgramsController, GraduationViewModel graduationViewModel,
+            CheckGraduationController graduationController, EligibilityView eligibility, CourseFocus focus) {
         super(new BorderLayout(8, 8));
         this.planId = planId;
         this.planController = planController;
-        this.termSection = new TermSectionPanel(planId, planController);
-        this.degreeSection = new DegreeSectionPanel(degreeType, () -> seeDetails.run(), graduationViewModel);
+        this.termSection = new TermSectionPanel(planId, planController, eligibility, focus);
+        this.degreeSection = new DegreeSectionPanel(planId, degreeType, graduationViewModel, graduationController,
+                focus);
         this.programSection = new ProgramSectionPanel(planId, viewModel, searchProgramsViewModel,
-                searchProgramsController, planController, graduationViewModel);
+                searchProgramsController, planController, graduationViewModel, focus);
 
         final JPanel header = new JPanel(new BorderLayout());
         JPanel titleRow = new JPanel(new BorderLayout());
@@ -63,34 +71,56 @@ public class AcademicPlannerPanel extends JPanel implements PropertyChangeListen
         header.add(titleRow, BorderLayout.NORTH);
         header.add(message, BorderLayout.SOUTH);
 
-        plannerContent.setLayout(new BoxLayout(plannerContent, BoxLayout.Y_AXIS));
-        plannerContent.add(termSection);
-        plannerContent.add(degreeSection);
-        plannerContent.add(programSection);
-        plannerContent.addComponentListener(new ComponentAdapter() {
+        WarningsSectionPanel warningsSection = new WarningsSectionPanel(graduationViewModel, focus);
+        JScrollPane evaluation =
+                new JScrollPane(new ScrollableColumn(degreeSection, programSection, warningsSection));
+        evaluation.setBorder(BorderFactory.createEmptyBorder());
+        evaluation.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        evaluation.getVerticalScrollBar().setUnitIncrement(ScrollSettings.UNIT_INCREMENT);
+        evaluation.setMinimumSize(new Dimension(0, 1));
+        split = new JSplitPane(JSplitPane.VERTICAL_SPLIT, termSection, evaluation);
+        split.setBorder(BorderFactory.createEmptyBorder());
+        split.setResizeWeight(0);
+        split.setContinuousLayout(true);
+        split.addPropertyChangeListener(JSplitPane.DIVIDER_LOCATION_PROPERTY, event -> keepTermsInRange());
+        split.addComponentListener(new ComponentAdapter() {
             @Override
             public void componentResized(ComponentEvent event) {
-                termSection.setMaximumViewportHeight(plannerContent.getHeight());
+                if (!placed && split.getHeight() > 0) {
+                    placed = true;
+                    split.setDividerLocation(split.getHeight() / 2);
+                }
             }
         });
         viewModel.addPropertyChangeListener(this);
         setBorder(BorderFactory.createEmptyBorder(8, 4, 8, 8));
         add(header, BorderLayout.NORTH);
-        add(plannerContent, BorderLayout.CENTER);
+        add(split, BorderLayout.CENTER);
         redraw(viewModel.getState());
     }
 
-    public void setSeeDetailsAction(Runnable seeDetails) {
-        this.seeDetails = seeDetails;
+    JSplitPane getSplit() {
+        return split;
     }
 
-    public void setRefreshGraduationAction(Runnable refreshGraduation) {
-        this.refreshGraduation = refreshGraduation;
+    void keepTermsInRange() {
+        int min = termSection.getMinimumSize().height;
+        int max = Math.max(min, termSection.contentHeight());
+        int location = split.getDividerLocation();
+        int clamped = Math.max(min, Math.min(max, location));
+        if (clamped != location) {
+            split.setDividerLocation(clamped);
+        }
+    }
+
+    /** Shows the eligibility view's results on each course and term. */
+    public void showEligibility() {
+        termSection.showEligibility();
     }
 
     /** Refreshes the graduation evaluation. */
     public void refreshGraduationEvaluation() {
-        refreshGraduation.run();
+        degreeSection.check();
     }
 
     private void showAddTermDialog() {
@@ -133,5 +163,8 @@ public class AcademicPlannerPanel extends JPanel implements PropertyChangeListen
     private void redraw(AcademicPlannerState state) {
         message.setText(state.getMessage().isEmpty() ? " " : state.getMessage());
         termSection.setTerms(state.getTerms());
+        if (placed) {
+            keepTermsInRange();
+        }
     }
 }

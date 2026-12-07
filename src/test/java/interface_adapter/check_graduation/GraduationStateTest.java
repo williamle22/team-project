@@ -16,7 +16,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GraduationStateTest {
     private static final UUID ID = UUID.fromString("00000000-0000-0000-0000-000000000001");
-    private static final GraduationLineView LINE = new GraduationLineView("Degree", "HBSc", "met", "", "", List.of());
+    private static final GraduationLineView LINE = new GraduationLineView("Degree", "HBSc", "met", "", "", "",
+            List.of());
     private static final ProgramView PROGRAM = new ProgramView("ASMAJ1689", "CS Major", "met", LINE, LINE, List.of());
 
     @Test
@@ -29,7 +30,8 @@ class GraduationStateTest {
         assertEquals("", s.getSummary());
         assertNull(s.getDegree());
         assertNull(s.getCombination());
-        assertEquals(List.of(), s.getNotes());
+        assertEquals(List.of(), s.getWarnings());
+        assertEquals(List.of(), s.getDegreeNotes());
         assertEquals(List.of(), s.getPrograms());
         assertEquals("", s.getError());
     }
@@ -44,7 +46,8 @@ class GraduationStateTest {
         s.setSummary("Ready to graduate");
         s.setDegree(LINE);
         s.setCombination(LINE);
-        s.setNotes(List.of("note"));
+        s.setWarnings(List.of("note"));
+        s.setDegreeNotes(List.of("degree note"));
         s.setPrograms(List.of(PROGRAM));
         s.setError("error");
 
@@ -54,25 +57,31 @@ class GraduationStateTest {
         assertEquals("Ready to graduate", s.getSummary());
         assertEquals(LINE, s.getDegree());
         assertEquals(LINE, s.getCombination());
-        assertEquals(List.of("note"), s.getNotes());
+        assertEquals(List.of("note"), s.getWarnings());
+        assertEquals(List.of("degree note"), s.getDegreeNotes());
         assertEquals(List.of(PROGRAM), s.getPrograms());
         assertEquals("error", s.getError());
     }
 
     @Test
     void listsAreCopied() {
-        List<String> notes = new ArrayList<>(List.of("note"));
+        List<String> warnings = new ArrayList<>(List.of("note"));
+        List<String> degreeNotes = new ArrayList<>(List.of("degree note"));
         List<ProgramView> programs = new ArrayList<>(List.of(PROGRAM));
         GraduationState s = new GraduationState();
 
-        s.setNotes(notes);
+        s.setWarnings(warnings);
+        s.setDegreeNotes(degreeNotes);
         s.setPrograms(programs);
-        notes.clear();
+        warnings.clear();
+        degreeNotes.clear();
         programs.clear();
 
-        assertEquals(List.of("note"), s.getNotes());
+        assertEquals(List.of("note"), s.getWarnings());
+        assertEquals(List.of("degree note"), s.getDegreeNotes());
         assertEquals(List.of(PROGRAM), s.getPrograms());
-        assertThrows(UnsupportedOperationException.class, () -> s.getNotes().add("b"));
+        assertThrows(UnsupportedOperationException.class, () -> s.getWarnings().add("b"));
+        assertThrows(UnsupportedOperationException.class, () -> s.getDegreeNotes().add("b"));
         assertThrows(UnsupportedOperationException.class, () -> s.getPrograms().add(PROGRAM));
     }
 
@@ -83,11 +92,12 @@ class GraduationStateTest {
         s.setStatus("review");
         s.setSummary("Some requirements need review");
         s.setPrograms(List.of(PROGRAM));
-        s.setNotes(List.of("note"));
+        s.setWarnings(List.of("note"));
+        s.setDegreeNotes(List.of("degree note"));
         s.setError("e");
 
         assertEquals("GraduationState{" + ID + ", completed only, review, \"Some requirements need review\", "
-                + "1 programs, notes=[note], error=e}", s.toString());
+                + "1 programs, warnings=[note], degreeNotes=[degree note], error=e}", s.toString());
         s.setProjected(true);
         assertTrue(s.toString().contains(", whole plan, "));
     }
@@ -96,7 +106,7 @@ class GraduationStateTest {
     void equalsContract() {
         EqualsVerifier.forClass(GraduationState.class)
                 .withPrefabValues(GraduationLineView.class, LINE,
-                        new GraduationLineView("b", "b", "review", "", "", List.of()))
+                        new GraduationLineView("b", "b", "review", "", "", "", List.of()))
                 .suppress(Warning.NONFINAL_FIELDS)
                 .verify();
     }

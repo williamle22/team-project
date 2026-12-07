@@ -1,6 +1,8 @@
 package use_case.check_eligibility;
 
 import entity.catalog.Course;
+import entity.catalog.Exclusions;
+import entity.catalog.Requisite;
 import entity.evaluation.EligibilityEvaluator;
 import entity.evaluation.EligibilityResult;
 import entity.evaluation.EvaluationNode;
@@ -18,9 +20,9 @@ import entity.requirement.NotReq;
 import entity.requirement.OrReq;
 import entity.requirement.Requirement;
 import entity.requirement.RequirementPrinter;
+import entity.term.AcademicTerm;
 import entity.term.Placement;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -28,6 +30,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import use_case.CatalogReader;
@@ -107,9 +110,12 @@ public final class CheckEligibilityInteractor implements CheckEligibilityInputBo
                 evaluator.evaluate(course, placement, snapshots.forCourse(plan, c), currentYear.isCurrent(placement));
 
         List<EligibilityLine> sections = new ArrayList<>();
-        sections.add(section("Prerequisites", result.getPrerequisites()));
-        sections.add(section("Corequisites", result.getCorequisites()));
-        sections.add(exclusions(result.getExclusions()));
+        sections.add(section("Prerequisites", result.getPrerequisites(),
+                calendarText("Prerequisite", course.getPrerequisites().map(Requisite::getRaw))));
+        sections.add(section("Corequisites", result.getCorequisites(),
+                calendarText("Corequisite", course.getCorequisites().map(Requisite::getRaw))));
+        sections.add(exclusions(result.getExclusions(),
+                calendarText("Exclusion", course.getExclusions().map(Exclusions::getRaw))));
 
         if (result.getOffering() == OfferingStatus.OFFERED) {
             sections.add(new EligibilityLine("Offered in " + placement, Status.MET, null, List.of()));
@@ -127,11 +133,15 @@ public final class CheckEligibilityInteractor implements CheckEligibilityInputBo
                 c.getId(), c.getCode(), placement.toString(), result.getOverall(), sections, warnings);
     }
 
-    private EligibilityLine section(String title, EvaluationNode node) {
-        return new EligibilityLine(title, node.getStatus(), null, List.of(toLine(node)));
+    private static String calendarText(String label, Optional<String> raw) {
+        return raw.filter(r -> !r.isBlank()).map(r -> label + ": " + r).orElse("");
     }
 
-    private static EligibilityLine exclusions(ExclusionOutcome outcome) {
+    private EligibilityLine section(String title, EvaluationNode node, String calendarText) {
+        return new EligibilityLine(title, node.getStatus(), null, List.of(toLine(node)), calendarText);
+    }
+
+    private static EligibilityLine exclusions(ExclusionOutcome outcome, String calendarText) {
         List<EligibilityLine> reasons = new ArrayList<>();
 
         for (ExclusionReason reason : outcome.getReasons()) {
@@ -139,7 +149,7 @@ public final class CheckEligibilityInteractor implements CheckEligibilityInputBo
                     new EligibilityLine(capitalize(reason.getText()), reason.getResult().toStatus(), null, List.of()));
         }
 
-        return new EligibilityLine("Exclusions", outcome.getResult().toStatus(), null, reasons);
+        return new EligibilityLine("Exclusions", outcome.getResult().toStatus(), null, reasons, calendarText);
     }
 
     private EligibilityLine toLine(EvaluationNode node) {
@@ -186,8 +196,8 @@ public final class CheckEligibilityInteractor implements CheckEligibilityInputBo
         return Character.toUpperCase(s.charAt(0)) + s.substring(1);
     }
 
-    private List<String> planWarnings(Plan plan, List<Course> resolved) {
-        List<String> warnings = new ArrayList<>();
+    private List<PlanWarning> planWarnings(Plan plan, List<Course> resolved) {
+        List<PlanWarning> warnings = new ArrayList<>();
         Set<String> codes = new LinkedHashSet<>();
 
         for (PlannedCourse c : plan.getCourses()) {
@@ -202,7 +212,7 @@ public final class CheckEligibilityInteractor implements CheckEligibilityInputBo
 
         for (String code : codes) {
             if (catalog.findCourse(code).isEmpty()) {
-                warnings.add(code + " isn't in the current calendar");
+                warnings.add(new PlanWarning(code + " isn't in the current calendar", termsOf(plan, code)));
             }
         }
 
@@ -214,7 +224,8 @@ public final class CheckEligibilityInteractor implements CheckEligibilityInputBo
 
         for (Map.Entry<String, Integer> e : counts.entrySet()) {
             if (e.getValue() > 1) {
-                warnings.add(e.getKey() + " appears " + e.getValue() + " times (retake?)");
+                warnings.add(new PlanWarning(
+                        e.getKey() + " appears " + e.getValue() + " times (retake?)", termsOf(plan, e.getKey())));
             }
         }
 
@@ -225,33 +236,34 @@ public final class CheckEligibilityInteractor implements CheckEligibilityInputBo
 
             for (String b : e.getValue()) {
                 String pair = a.compareTo(b) < 0 ? a + " " + b : b + " " + a;
+                Set<AcademicTerm> shared = new TreeSet<>(termsOf(plan, a));
+                shared.retainAll(termsOf(plan, b));
 
-                if (sameTime(plan, a, b) && seen.add(pair)) {
-                    warnings.add(a + " and " + b + " exclude each other");
+                if (!shared.isEmpty() && seen.add(pair)) {
+                    warnings.add(new PlanWarning(a + " and " + b + " exclude each other", new ArrayList<>(shared)));
                 }
             }
         }
 
         for (TransferCredit t : plan.getTransferCredits()) {
             if (t.getCode().contains("*") && !t.getCode().startsWith("USP")) {
-                warnings.add(t.getCode() + " is an unspecified transfer credit; it counts toward a requirement "
-                        + "only with the department's permission");
+                warnings.add(new PlanWarning(t.getCode() + " is an unspecified transfer credit; it counts toward a "
+                        + "requirement only with the department's permission", List.of()));
             }
         }
 
         return warnings;
     }
 
-    private static boolean sameTime(Plan plan, String a, String b) {
-        for (PlannedCourse x : plan.getCourses()) {
-            for (PlannedCourse y : plan.getCourses()) {
-                if (x.getCode().equals(a) && y.getCode().equals(b)
-                        && !Collections.disjoint(x.getPlacement().terms(), y.getPlacement().terms())) {
-                    return true;
-                }
+    private static List<AcademicTerm> termsOf(Plan plan, String code) {
+        Set<AcademicTerm> terms = new TreeSet<>();
+
+        for (PlannedCourse c : plan.getCourses()) {
+            if (c.getCode().equals(code)) {
+                terms.addAll(c.getPlacement().terms());
             }
         }
 
-        return false;
+        return new ArrayList<>(terms);
     }
 }
