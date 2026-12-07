@@ -15,7 +15,6 @@ public final class Main {
                 .addSearch()
                 .addCourseDetails()
                     .addCourseEvals()
-                .addDgxPane();
                 .addGrades()
                 .addDgxPane()
                 .addImportExport();
