@@ -4,6 +4,8 @@ import data_access.catalog.FileCatalogCache;
 import data_access.catalog.HttpCatalogDownloader;
 import data_access.catalog.LiveCatalogRepository;
 import data_access.catalog.SqliteCatalogLoader;
+import data_access.course_eval.SqliteCourseEvalReader;
+import data_access.plan.InMemoryPlanRepository;
 import data_access.degree.ResourceDegreeRepository;
 import data_access.plan.JsonPlanRepository;
 import entity.evaluation.EligibilityEvaluator;
@@ -35,14 +37,20 @@ import interface_adapter.sync_catalog.SyncCatalogViewModel;
 import interface_adapter.view_course_details.ViewCourseDetailsController;
 import interface_adapter.view_course_details.ViewCourseDetailsPresenter;
 import interface_adapter.view_course_details.ViewCourseDetailsViewModel;
+import interface_adapter.view_course_evals.ViewCourseEvalsController;
+import interface_adapter.view_course_evals.ViewCourseEvalsPresenter;
+import interface_adapter.view_course_evals.ViewCourseEvalsViewModel;
 import use_case.view_course_details.ViewCourseDetailsInteractor;
-import java.awt.BorderLayout;
+
+import java.awt.*;
 import java.time.Clock;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
+import javax.swing.*;
+
 import use_case.CurrentAcademicYear;
 import use_case.PlanReader;
 import use_case.PlanRepository;
@@ -74,6 +82,8 @@ import use_case.search_programs.SearchProgramsInteractor;
 import use_case.select_plan.SelectPlanInteractor;
 import use_case.sync_catalog.SyncCatalogInputBoundary;
 import use_case.sync_catalog.SyncCatalogInteractor;
+import use_case.TermRow;
+import use_case.view_course_evals.ViewCourseEvalsInteractor;
 import use_case.update_program_status.UpdateProgramStatusInputBoundary;
 import use_case.update_program_status.UpdateProgramStatusInteractor;
 import view.CatalogStatusBar;
@@ -83,6 +93,7 @@ import view.dgx.DgxPane;
 import view.dgx.PlannerWorkspacePanel;
 import view.CourseDetailsPanel;
 import view.eligibility.EligibilityView;
+import view.CourseEvalsPanel;
 import view.graduation.GraduationPanel;
 import interface_adapter.import_export_plans.ImportExportPlansController;
 import interface_adapter.import_export_plans.ImportExportPlansPresenter;
@@ -182,6 +193,24 @@ public final class AppBuilder {
         searchPanel.setOnCourseSelected(code -> courseDetailsController.execute(code));
 
         root.add(courseDetailsPanel, BorderLayout.EAST);
+        return this;
+    }
+
+    /** Connects Use Case 4: the Evaluations button in the details panel opens the evaluations in a dialog. */
+    public AppBuilder addCourseEvals() {
+        ViewCourseEvalsViewModel viewModel = new ViewCourseEvalsViewModel();
+        ViewCourseEvalsController controller = new ViewCourseEvalsController(new ViewCourseEvalsInteractor(
+                new SqliteCourseEvalReader(config.dataDirectory().resolve("dgx.db")),
+                new ViewCourseEvalsPresenter(viewModel)));
+
+        JDialog dialog = new JDialog((Frame) null, "Course evaluations");
+        dialog.add(new CourseEvalsPanel(viewModel));
+        dialog.setSize(800, 600);
+
+        courseDetailsPanel.setOnShowEvaluations(code -> {
+            controller.execute(code);
+            dialog.setVisible(true);
+        });
         return this;
     }
 

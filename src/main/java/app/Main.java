@@ -14,6 +14,7 @@ public final class Main {
                 .addCatalogSync()
                 .addSearch()
                 .addCourseDetails()
+                    .addCourseEvals()
                 .addGrades()
                 .addDgxPane()
                 .addImportExport();

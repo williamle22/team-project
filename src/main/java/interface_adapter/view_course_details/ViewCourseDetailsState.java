@@ -15,6 +15,7 @@ public class ViewCourseDetailsState {
     private String sessions = "";
     private List<ViewCourseDetailsRequirementBlock> requirements = List.of();
     private String error = "";
+    private String courseCode = "";
 
     public String getHeading() {
         return heading;
@@ -64,6 +65,14 @@ public class ViewCourseDetailsState {
         this.error = error;
     }
 
+    public String getCourseCode() {
+        return courseCode;
+    }
+
+    public void setCourseCode(String courseCode) {
+        this.courseCode = courseCode;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -75,13 +84,14 @@ public class ViewCourseDetailsState {
         ViewCourseDetailsState that = (ViewCourseDetailsState) o;
         return Objects.equals(heading, that.heading) && Objects.equals(facts, that.facts) &&
                 Objects.equals(description, that.description) && Objects.equals(sessions, that.sessions)
-                && Objects.equals(requirements, that.requirements) && Objects.equals(error, that.error);
+                && Objects.equals(requirements, that.requirements) && Objects.equals(error, that.error)
+                && Objects.equals(courseCode, that.courseCode);
 
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(heading, facts, sessions, description, requirements, error);
+        return Objects.hash(courseCode, heading, facts, sessions, description, requirements, error);
     }
 
     @Override
