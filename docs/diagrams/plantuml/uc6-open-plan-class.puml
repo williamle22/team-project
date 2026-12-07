@@ -1,0 +1,73 @@
+@startuml
+title UC6 — Open a plan · Class diagram
+skinparam dpi 150
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam classBackgroundColor white
+hide empty members
+
+package "Frameworks & Drivers" as UI #D4E4F6 {
+  class PlannerWorkspacePanel {
+    - planSelected : Consumer<UUID>
+  }
+}
+
+package "Interface Adapters" as IA #D3EDD4 {
+  class PlanSelectionController {
+    + select(planId)
+  }
+  class PlanSelectionPresenter
+  class PlanSelectionViewModel
+  class PlanSelectionState
+}
+
+package "Application Business Rules" as ABR #F9D3CF {
+  interface SelectPlanInputBoundary {
+    + execute(input)
+  }
+  class SelectPlanInteractor {
+    + execute(input)
+  }
+  interface SelectPlanOutputBoundary {
+    + present(plans, selectedPlanId)
+    + prepareFailView(message)
+  }
+  interface PlanRepository {
+    + listPlans()
+  }
+  interface PlanReader {
+    + findPlan(planId)
+  }
+  class SelectPlanInputData
+  class PlanSummary
+}
+
+package "Enterprise Business Rules" as EBR #FFF1BF {
+  class Plan
+}
+
+package "Frameworks & Drivers" as DATA #D4E4F6 {
+  class JsonPlanRepository
+}
+
+PlannerWorkspacePanel --> PlanSelectionController
+PlanSelectionController --> SelectPlanInputBoundary
+SelectPlanInputBoundary <|.. SelectPlanInteractor
+SelectPlanInteractor --> SelectPlanOutputBoundary
+SelectPlanOutputBoundary <|.. PlanSelectionPresenter
+PlanSelectionPresenter --> PlanSelectionViewModel
+PlanSelectionViewModel --> PlanSelectionState
+SelectPlanInteractor --> PlanRepository
+PlanReader <|-- PlanRepository
+PlanRepository <|.. JsonPlanRepository
+PlanReader ..> Plan
+PlanSelectionController ..> SelectPlanInputData
+SelectPlanInputBoundary ..> SelectPlanInputData
+PlanRepository ..> PlanSummary
+SelectPlanOutputBoundary ..> PlanSummary
+
+legend bottom
+PlannerWorkspacePanel listens for plan selection state changes.
+endlegend
+@enduml

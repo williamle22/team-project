@@ -1,0 +1,295 @@
+@startuml
+skinparam nodesep 60
+skinparam ranksep 130
+
+skinparam dpi 150
+skinparam classAttributeIconSize 0
+
+title dgx: Clean Architecture
+
+
+allowmixing
+
+skinparam linetype ortho
+
+skinparam packageStyle rectangle
+
+skinparam package {
+  BackgroundColor #D4E4F6
+  FontColor black
+  BorderColor white
+  TitleAlignment right
+}
+
+skinparam class {
+  BackgroundColor white '#D4E4F6
+  FontColor black
+  BorderColor black
+}
+
+together{
+package " " as foo #white {
+package "Interface Adapters" #D3EDD4 {
+  class "Controller" {
+    SyncCatalogController
+    SearchCoursesController
+    SearchProgramsController
+    ViewCourseDetailsController
+    ViewCourseEvalsController
+    PlanController
+    PlanSelectionController
+    ImportExportPlansController
+    CheckEligibilityController
+    RecordGradesController
+    CheckGraduationController
+    BuildTimetableController
+  }
+  class second <<layout>>
+  class "Presenter" {
+    SyncCatalogPresenter
+    SearchCoursesPresenter
+    SearchProgramsPresenter
+    ViewCourseDetailsPresenter
+    ViewCourseEvalsPresenter
+    AcademicPlannerPresenter
+    PlanSelectionPresenter
+    ImportExportPlansPresenter
+    CheckEligibilityPresenter
+    RecordGradesPresenter
+    CheckGraduationPresenter
+    BuildTimetablePresenter
+  }
+  class "View Model" {
+    SyncCatalogViewModel
+    SearchCoursesViewModel
+    SearchProgramsViewModel
+    ViewCourseDetailsViewModel
+    ViewCourseEvalsViewModel
+    AcademicPlannerViewModel
+    PlanSelectionViewModel
+    ImportExportPlansViewModel
+    EligibilityViewModel
+    GradesViewModel
+    GraduationViewModel
+    TimetableViewModel
+  }
+}
+
+package "Frameworks\n&\nDrivers" as "FD2" #D4E4F6 {
+  class "View" {
+    CatalogStatusBar
+    SearchPanel
+    CourseDetailsPanel
+    CourseEvalsPanel
+    PlannerWorkspacePanel
+    ImportExportButtons
+    DgxPane
+    AcademicPlannerPanel
+    EligibilityView
+    DegreeSectionPanel
+    GradesPanel
+    TimetableView
+  }
+}
+}
+
+second -[hidden]up-> "Controller"
+second -[hidden]down-> "Presenter"
+
+
+package "Application Business Rules" as ABR #F9D3CF {
+
+  together {
+  class "Use Case Interactor" {
+    SyncCatalogInteractor
+    SearchCoursesInteractor
+    SearchProgramsInteractor
+    ViewCourseDetailsInteractor
+    ViewCourseEvalsInteractor
+    AddCourseToPlanInteractor, AddTermToPlanInteractor,
+    RemoveTermInteractor, RemoveCourseFromPlanInteractor,
+    AddProgramToPlanInteractor, RemoveProgramFromPlanInteractor,
+    UpdateProgramStatusInteractor
+    ListPlansInteractor, CreatePlanInteractor, SelectPlanInteractor,
+    DuplicatePlanInteractor, RenamePlanInteractor, DeletePlanInteractor
+    ImportExportPlansInteractor
+    CheckEligibilityInteractor
+    RecordGradesInteractor
+    CheckGraduationInteractor
+    BuildTimetableInteractor
+  }
+
+  interface "Input Boundary" {
+    SyncCatalogInputBoundary
+    SearchCoursesInputBoundary
+    SearchProgramsInputBoundary
+    ViewCourseDetailsInputBoundary
+    ViewCourseEvalsInputBoundary
+    AddCourseToPlanInputBoundary, AddTermToPlanInputBoundary,
+    RemoveTermInputBoundary, RemoveCourseFromPlanInputBoundary,
+    AddProgramToPlanInputBoundary, RemoveProgramFromPlanInputBoundary,
+    UpdateProgramStatusInputBoundary
+    ListPlansInputBoundary, CreatePlanInputBoundary, SelectPlanInputBoundary,
+    DuplicatePlanInputBoundary, RenamePlanInputBoundary, DeletePlanInputBoundary
+    ImportExportPlansInputBoundary
+    CheckEligibilityInputBoundary
+    RecordGradesInputBoundary
+    CheckGraduationInputBoundary
+    BuildTimetableInputBoundary
+  }
+  }
+  class "Input Data" {
+    SearchCoursesInputData
+    SearchProgramsInputData
+    ViewCourseDetailsInputData
+    ViewCourseEvalsInputData
+    AddCourseToPlanInputData, AddTermToPlanInputData,
+    RemoveTermInputData, RemoveCourseFromPlanInputData,
+    AddProgramToPlanInputData, RemoveProgramFromPlanInputData,
+    UpdateProgramStatusInputData
+    CreatePlanInputData, SelectPlanInputData,
+    DuplicatePlanInputData, RenamePlanInputData, DeletePlanInputData
+    ImportExportPlansInputData
+    CheckEligibilityInputData
+    CheckGraduationInputData
+    BuildTimetableInputData
+  }
+
+  interface "Output Boundary" {
+    SyncCatalogOutputBoundary
+    SearchCoursesOutputBoundary
+    SearchProgramsOutputBoundary
+    ViewCourseDetailsOutputBoundary
+    ViewCourseEvalsOutputBoundary
+    AddCourseToPlanOutputBoundary, AddTermToPlanOutputBoundary,
+    RemoveTermOutputBoundary, RemoveCourseFromPlanOutputBoundary,
+    AddProgramToPlanOutputBoundary, RemoveProgramFromPlanOutputBoundary,
+    UpdateProgramStatusOutputBoundary
+    ListPlansOutputBoundary, CreatePlanOutputBoundary, SelectPlanOutputBoundary,
+    DuplicatePlanOutputBoundary, RenamePlanOutputBoundary, DeletePlanOutputBoundary
+    ImportExportPlansOutputBoundary
+    CheckEligibilityOutputBoundary
+    RecordGradesOutputBoundary
+    CheckGraduationOutputBoundary
+    BuildTimetableOutputBoundary
+  }
+  class "Output Data" {
+    SyncCatalogOutputData
+    SearchCoursesOutputData
+    SearchProgramsOutputData
+    ViewCourseDetailsOutputData
+    ViewCourseEvalsOutputData
+    AddCourseToPlanOutputData, AddTermToPlanOutputData,
+    RemoveTermOutputData, RemoveCourseFromPlanOutputData,
+    AddProgramToPlanOutputData, RemoveProgramFromPlanOutputData,
+    UpdateProgramStatusOutputData
+    ImportExportPlansOutputData
+    CheckEligibilityOutputData
+    GradesOutputData
+    CheckGraduationOutputData
+    BuildTimetableOutputData
+  }
+  interface "Data Access Interface" {
+    CatalogReader
+    PlanReader
+    PlanRepository
+    PlanFileGateway
+    DegreeReader
+    CatalogSource
+    CatalogCache
+    LiveCatalog
+    SearchCoursesDataAccessInterface
+    SearchProgramsDataAccessInterface
+    CourseEvalReader
+    TimetableSource
+  }
+}
+
+package "Enterprise              \nBusiness                \nRules                     " as EBR #FFF1BF {
+  class "Entities" {
+    catalog : Course, Program, Requisite, Sessions
+    requirement : Requirement, RequirementVisitor
+    plan : Plan, PlannedCourse, GpaCalculator
+    term : AcademicTerm, Placement
+    degree : Degree, DegreeType
+    evaluation : EligibilityEvaluator, CompletionEvaluator, DegreeEvaluator
+    grades : CourseGrade, LetterGrade
+    timetable : Timetable, CourseOffering, MeetingTime
+    course_eval : CourseEvals, SectionEval, EvalItem
+  }
+}
+
+
+package "Frameworks\n&\nDrivers" as FD #D4E4F6 {
+  class "Data Access" {
+    HttpCatalogDownloader
+    FileCatalogCache
+    SqliteCatalogLoader
+    LiveCatalogRepository
+    InMemoryCatalogRepository
+    JsonPlanRepository
+    InMemoryPlanRepository
+    JsonPlanFiles
+    ResourceDegreeRepository
+    SqliteCourseEvalReader
+    EasiTimetableClient
+  }
+  database "data/dgx.db" as DB
+  database "data/plans.json" as PJ
+}
+
+"Use Case Interactor" .[norank].> "Input Data"
+
+"Data Access" -up--> "Entities"
+"Use Case Interactor" -right-> "Entities"
+'STEP 5 Use Case Interactor to Entities
+"Presenter" -down-> "View Model"
+'STEP 7 Presenter to View Model
+"View" .up.> "View Model"
+'"Data Access" .up..> "Entities"
+"Data Access" .[norank]...> DB
+"Data Access" .[norank]...> PJ
+DB -[hidden]down- PJ
+'STEP 4 Data Access to Database
+"Data Access" .up.|> "Data Access Interface"
+"View" -up-----> "Controller"
+'STEP 1 View to Controller
+
+EBR -[hidden]down- "FD"
+"Interface Adapters" -[hidden]down- "FD"
+EBR -[hidden]down--- "FD"
+"Interface Adapters" -[hidden]right- ABR
+
+"Controller" -[hidden]down-> "Presenter"
+"Presenter" -[hidden]down-> "View Model"
+
+"Input Data" -[hidden]down- "Input Boundary"
+"Input Boundary" -[hidden]down- "Output Boundary"
+"Output Boundary" -[hidden]down- "Output Data"
+
+"Presenter" .right.|> "Output Boundary"
+"Presenter" .right.> "Output Data"
+"Controller" .right.> "Input Data"
+"Controller" -right-> "Input Boundary"
+' STEP 2 Controller to Input Boundary
+
+"Use Case Interactor" -[norank]-> "Output Boundary"
+' STEP 6 Use Case Interactor to Output Boundary
+"Use Case Interactor" .[norank].> "Output Data"
+"Use Case Interactor" -down--> "Data Access Interface"
+' STEP 3 Use Case Interactor to Data Access Interface
+
+"Use Case Interactor" .[norank].|> "Input Boundary"
+
+"FD2" -[hidden]up-> "Output Data"
+
+"FD2" -[hidden]up-> "Output Data"
+
+"FD2" -[hidden]right---------> "FD"
+
+hide empty members
+
+hide hideme
+hide <<layout>>
+
+@enduml

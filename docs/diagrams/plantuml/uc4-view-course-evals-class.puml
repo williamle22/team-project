@@ -1,0 +1,143 @@
+@startuml uc4-view-course-evals-class
+skinparam nodesep 60
+skinparam ranksep 130
+
+skinparam dpi 150
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+title Use Case 4: View Course Evaluations
+
+skinparam linetype ortho
+
+skinparam packageStyle rectangle
+
+skinparam package {
+  BackgroundColor #D4E4F6
+  FontColor black
+  BorderColor white
+  TitleAlignment right
+}
+
+skinparam class {
+  BackgroundColor white
+  BorderColor black
+  ArrowColor black
+}
+
+hide empty members
+
+package "Frameworks & Drivers" #DAE8FC {
+  class CourseDetailsPanel {
+    +setOnShowEvaluations(callback : Consumer<String>) : void
+  }
+  class CourseEvalsPanel {
+    -viewModel : ViewCourseEvalsViewModel
+    +propertyChange(evt : PropertyChangeEvent) : void
+  }
+  class SqliteCourseEvalReader {
+    -dbFile : Path
+    +findEvals(courseCode : String) : CourseEvals
+  }
+}
+
+package "Interface Adapters" #D5E8D4 {
+  class ViewCourseEvalsController {
+    -interactor : ViewCourseEvalsInputBoundary
+    +execute(courseCode : String) : void
+  }
+  class ViewCourseEvalsPresenter {
+    -viewModel : ViewCourseEvalsViewModel
+    +prepareSuccessView(data : ViewCourseEvalsOutputData) : void
+    +prepareNoDataView(courseCode : String) : void
+    +prepareFailView(message : String) : void
+  }
+  class ViewCourseEvalsViewModel
+  class ViewCourseEvalsState {
+    -heading : String
+    -overview : String
+    -items : List<List<String>>
+    -sections : List<List<String>>
+    -message : String
+  }
+  abstract class "ViewModel<S>" as ViewModel {
+    +getState() : S
+    +setState(state : S) : void
+    +firePropertyChanged() : void
+  }
+}
+
+package "Application Business Rules" #F8CECC {
+  interface ViewCourseEvalsInputBoundary {
+    +execute(input : ViewCourseEvalsInputData) : void
+  }
+  interface ViewCourseEvalsOutputBoundary {
+    +prepareSuccessView(data : ViewCourseEvalsOutputData) : void
+    +prepareNoDataView(courseCode : String) : void
+    +prepareFailView(message : String) : void
+  }
+  class ViewCourseEvalsInteractor {
+    -reader : CourseEvalReader
+    -presenter : ViewCourseEvalsOutputBoundary
+    +execute(input : ViewCourseEvalsInputData) : void
+  }
+  interface CourseEvalReader {
+    +findEvals(courseCode : String) : CourseEvals
+  }
+  class CourseEvalUnavailableException
+  class ViewCourseEvalsInputData {
+    -courseCode : String
+  }
+  class ViewCourseEvalsOutputData {
+    -courseCode : String
+  }
+  class ItemResult {
+    -question : String
+    -mean : double
+  }
+  class SectionResult {
+    -term : String
+    -section : String
+    -instructor : String
+    -invited : int
+    -responses : int
+    -recommend : OptionalDouble
+  }
+}
+
+package "Enterprise Business Rules" #FFF2CC {
+  class CourseEvals {
+    +isEmpty() : boolean
+    +mean(itemId : String) : OptionalDouble
+  }
+  class SectionEval {
+    +score(itemId : String) : OptionalDouble
+  }
+  class EvalItem {
+    -id : String
+    -question : String
+  }
+}
+
+CourseDetailsPanel ..> ViewCourseEvalsController
+CourseEvalsPanel ..> ViewCourseEvalsViewModel
+ViewCourseEvalsController --> ViewCourseEvalsInputBoundary
+ViewCourseEvalsController ..> ViewCourseEvalsInputData
+ViewCourseEvalsInteractor ..|> ViewCourseEvalsInputBoundary
+ViewCourseEvalsInteractor --> ViewCourseEvalsOutputBoundary
+ViewCourseEvalsInteractor --> CourseEvalReader
+ViewCourseEvalsInteractor ..> ViewCourseEvalsOutputData
+ViewCourseEvalsInteractor ..> CourseEvals
+CourseEvalReader ..> CourseEvalUnavailableException
+ViewCourseEvalsOutputData o-- ItemResult
+ViewCourseEvalsOutputData o-- SectionResult
+ViewCourseEvalsPresenter ..|> ViewCourseEvalsOutputBoundary
+ViewCourseEvalsPresenter --> ViewCourseEvalsViewModel
+ViewCourseEvalsViewModel --|> ViewModel
+ViewCourseEvalsViewModel o-- ViewCourseEvalsState
+SqliteCourseEvalReader ..|> CourseEvalReader
+SqliteCourseEvalReader ..> CourseEvals
+CourseEvals o-- SectionEval
+CourseEvals o-- EvalItem
+
+@enduml

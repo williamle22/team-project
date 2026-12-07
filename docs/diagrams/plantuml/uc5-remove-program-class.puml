@@ -1,0 +1,82 @@
+@startuml
+title UC5 — Remove a program · Class diagram
+skinparam dpi 150
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam classBackgroundColor white
+hide empty members
+
+package "Frameworks & Drivers" as UI #D4E4F6 {
+  class ProgramSectionPanel
+}
+
+package "Interface Adapters" as IA #D3EDD4 {
+  class PlanController {
+    + removeProgram(planId, programCode)
+  }
+  class AcademicPlannerPresenter
+  class AcademicPlannerViewModel
+  class AcademicPlannerState
+}
+
+package "Application Business Rules" as ABR #F9D3CF {
+  interface RemoveProgramFromPlanInputBoundary {
+    + execute(input)
+  }
+  class RemoveProgramFromPlanInteractor {
+    + execute(input)
+  }
+  interface RemoveProgramFromPlanOutputBoundary {
+    + prepareSuccessView(data)
+    + prepareProgramFailView(message)
+  }
+  interface PlanRepository {
+    + save(plan)
+  }
+  interface PlanReader {
+    + findPlan(planId)
+  }
+  class RemoveProgramFromPlanInputData
+  class RemoveProgramFromPlanOutputData
+  class ProgramRow
+  interface CatalogReader {
+    + findProgram(code)
+  }
+}
+
+package "Enterprise Business Rules" as EBR #FFF1BF {
+  class Plan {
+    + removeProgram(code)
+  }
+}
+
+package "Frameworks & Drivers" as DATA #D4E4F6 {
+  class JsonPlanRepository
+  class LiveCatalogRepository
+}
+
+ProgramSectionPanel --> PlanController
+PlanController --> RemoveProgramFromPlanInputBoundary
+RemoveProgramFromPlanInputBoundary <|.. RemoveProgramFromPlanInteractor
+RemoveProgramFromPlanInteractor --> RemoveProgramFromPlanOutputBoundary
+RemoveProgramFromPlanOutputBoundary <|.. AcademicPlannerPresenter
+AcademicPlannerPresenter --> AcademicPlannerViewModel
+AcademicPlannerViewModel --> AcademicPlannerState
+RemoveProgramFromPlanInteractor --> PlanRepository
+PlanReader <|-- PlanRepository
+PlanRepository <|.. JsonPlanRepository
+PlanReader ..> Plan
+PlanController ..> RemoveProgramFromPlanInputData
+RemoveProgramFromPlanInputBoundary ..> RemoveProgramFromPlanInputData
+RemoveProgramFromPlanOutputBoundary ..> RemoveProgramFromPlanOutputData
+RemoveProgramFromPlanInteractor ..> RemoveProgramFromPlanOutputData
+RemoveProgramFromPlanOutputData --> ProgramRow
+RemoveProgramFromPlanInteractor ..> Plan
+RemoveProgramFromPlanInteractor --> CatalogReader
+CatalogReader <|.. LiveCatalogRepository
+
+legend bottom
+AcademicPlannerPanel and ProgramSectionPanel listen for planner state changes.
+endlegend
+@enduml

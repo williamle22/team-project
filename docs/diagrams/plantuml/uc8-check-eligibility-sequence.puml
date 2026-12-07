@@ -1,0 +1,130 @@
+@startuml
+skinparam dpi 150
+skinparam ParticipantBackgroundColor white
+skinparam ParticipantBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+title Use Case 8: Check Eligibility
+
+box "Frameworks & Drivers" #D4E4F6
+  participant AcademicPlannerPanel
+  participant TermSectionPanel
+  participant EligibilityView
+end box
+box "Interface Adapters" #D3EDD4
+  participant CheckEligibilityController
+  participant CheckEligibilityPresenter
+  participant EligibilityViewModel
+end box
+box "Application Business Rules" #F9D3CF
+  participant CheckEligibilityInteractor
+  participant SnapshotFactory
+  participant CurrentAcademicYear
+end box
+box "Enterprise Business Rules" #FFF1BF
+  participant EligibilityEvaluator
+end box
+box "Frameworks & Drivers" #D4E4F6
+  participant LiveCatalogRepository
+  participant JsonPlanRepository
+end box
+
+[-> CheckEligibilityController : execute(planId), after each\nplan change or catalog sync
+activate CheckEligibilityController
+CheckEligibilityController -> CheckEligibilityInteractor : execute(CheckEligibilityInputData)
+activate CheckEligibilityInteractor
+
+CheckEligibilityInteractor -> LiveCatalogRepository : isLoaded()
+activate LiveCatalogRepository
+LiveCatalogRepository --> CheckEligibilityInteractor : boolean
+deactivate LiveCatalogRepository
+
+alt still syncing
+  CheckEligibilityInteractor -> CheckEligibilityPresenter : prepareFailView("Course data is still loading.")
+else catalog loaded
+  CheckEligibilityInteractor -> JsonPlanRepository : findPlan(planId)
+  activate JsonPlanRepository
+  JsonPlanRepository --> CheckEligibilityInteractor : Optional<Plan>
+  deactivate JsonPlanRepository
+
+  alt no such plan
+    CheckEligibilityInteractor -> CheckEligibilityPresenter : prepareFailView("That plan no longer exists.")
+  else plan found
+    loop each PlannedCourse in the plan
+      CheckEligibilityInteractor -> LiveCatalogRepository : findCourse(code)
+      activate LiveCatalogRepository
+      LiveCatalogRepository --> CheckEligibilityInteractor : Optional<Course>
+      deactivate LiveCatalogRepository
+
+      alt not in the catalog
+        CheckEligibilityInteractor -> CheckEligibilityInteractor : unknown(plannedCourse): REVIEW, "Not in the current calendar"
+      else in the catalog
+        CheckEligibilityInteractor -> SnapshotFactory : forCourse(plan, plannedCourse)
+        activate SnapshotFactory
+        loop each earlier, same-term or transfer course
+          SnapshotFactory -> LiveCatalogRepository : findCourse(code)
+          activate LiveCatalogRepository
+          LiveCatalogRepository --> SnapshotFactory : Optional<Course>
+          deactivate LiveCatalogRepository
+        end
+        SnapshotFactory --> CheckEligibilityInteractor : AcademicSnapshot
+        deactivate SnapshotFactory
+        CheckEligibilityInteractor -> CurrentAcademicYear : isCurrent(placement)
+        activate CurrentAcademicYear
+        CurrentAcademicYear --> CheckEligibilityInteractor : boolean
+        deactivate CurrentAcademicYear
+        CheckEligibilityInteractor -> EligibilityEvaluator : evaluate(course, placement, snapshot, currentAcademicYear)
+        activate EligibilityEvaluator
+        EligibilityEvaluator --> CheckEligibilityInteractor : EligibilityResult
+        deactivate EligibilityEvaluator
+        CheckEligibilityInteractor -> CheckEligibilityInteractor : build the Prerequisites, Corequisites, Exclusions\nand offering lines, with their calendar text
+      end
+    end
+    CheckEligibilityInteractor -> CheckEligibilityInteractor : planWarnings(plan, resolved),\neach with the terms it applies to
+    loop each planned course and specified transfer credit code
+      CheckEligibilityInteractor -> LiveCatalogRepository : findCourse(code)
+      activate LiveCatalogRepository
+      LiveCatalogRepository --> CheckEligibilityInteractor : Optional<Course>
+      deactivate LiveCatalogRepository
+    end
+    CheckEligibilityInteractor -> CheckEligibilityPresenter : prepareSuccessView(CheckEligibilityOutputData)
+    activate CheckEligibilityPresenter
+  end
+end
+
+CheckEligibilityPresenter -> EligibilityViewModel : setState(EligibilityState)
+activate EligibilityViewModel
+EligibilityViewModel --> CheckEligibilityPresenter
+deactivate EligibilityViewModel
+CheckEligibilityPresenter -> EligibilityViewModel : firePropertyChanged()
+activate EligibilityViewModel
+EligibilityViewModel -> EligibilityView : propertyChange(evt)
+activate EligibilityView
+alt on the Swing thread
+  EligibilityView -> EligibilityView : store the state
+  EligibilityView -> AcademicPlannerPanel : showEligibility(), its change listener
+  activate AcademicPlannerPanel
+  AcademicPlannerPanel -> TermSectionPanel : showEligibility()
+  activate TermSectionPanel
+  TermSectionPanel -> EligibilityView : getState()
+  EligibilityView --> TermSectionPanel : EligibilityState
+  TermSectionPanel -> TermSectionPanel : outline each course by its status,\nand mark terms that have warnings
+  TermSectionPanel --> AcademicPlannerPanel
+  deactivate TermSectionPanel
+  AcademicPlannerPanel --> EligibilityView
+  deactivate AcademicPlannerPanel
+else another thread
+  EligibilityView ->> EligibilityView : invokeLater(propertyChange(evt))
+end
+EligibilityView --> EligibilityViewModel
+deactivate EligibilityView
+EligibilityViewModel --> CheckEligibilityPresenter
+deactivate EligibilityViewModel
+CheckEligibilityPresenter --> CheckEligibilityInteractor
+deactivate CheckEligibilityPresenter
+
+CheckEligibilityInteractor --> CheckEligibilityController
+deactivate CheckEligibilityInteractor
+[<-- CheckEligibilityController
+deactivate CheckEligibilityController
+@enduml

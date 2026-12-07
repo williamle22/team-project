@@ -1,0 +1,186 @@
+@startuml
+skinparam dpi 150
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 30
+skinparam ranksep 130
+skinparam linetype ortho
+
+skinparam package {
+  FontColor black
+  BorderColor white
+  TitleAlignment right
+}
+
+skinparam class {
+  BackgroundColor white
+  FontColor black
+  BorderColor black
+}
+
+hide empty members
+
+title Use Case 8: Check Eligibility
+
+package "Frameworks & Drivers" as FD2 #D4E4F6 {
+  class EligibilityView {
+    - state : EligibilityState
+    - listeners : List<Runnable>
+    + get(plannedCourseId : UUID) : Optional<CourseEligibilityView>
+    + addChangeListener(listener : Runnable) : void
+    + propertyChange(evt : PropertyChangeEvent) : void
+  }
+}
+
+package "Interface Adapters" as IA #D3EDD4 {
+  class CheckEligibilityController {
+    - interactor : CheckEligibilityInputBoundary
+    + execute(planId : UUID) : void
+  }
+
+  class CheckEligibilityPresenter {
+    - viewModel : EligibilityViewModel
+    + prepareSuccessView(data : CheckEligibilityOutputData) : void
+    + prepareFailView(message : String) : void
+  }
+
+  abstract class "ViewModel<EligibilityState>" as ViewModel {
+    - support : PropertyChangeSupport
+    - state : EligibilityState
+    + getState() : EligibilityState
+    + setState(state : EligibilityState) : void
+    + firePropertyChanged() : void
+    + addPropertyChangeListener(listener : PropertyChangeListener) : void
+  }
+
+  class EligibilityViewModel
+
+  class EligibilityState {
+    - planId : UUID
+    - courses : Map<UUID, CourseEligibilityView>
+    - planWarnings : List<String>
+    - termWarnings : Map<String, List<String>>
+    - error : String
+  }
+}
+
+package "Application Business Rules" as ABR #F9D3CF {
+  interface CheckEligibilityInputBoundary {
+    + execute(input : CheckEligibilityInputData) : void
+  }
+
+  class CheckEligibilityInputData {
+    - planId : UUID
+  }
+
+  class CheckEligibilityInteractor {
+    - plans : PlanReader
+    - catalog : CatalogReader
+    - snapshots : SnapshotFactory
+    - currentYear : CurrentAcademicYear
+    - evaluator : EligibilityEvaluator
+    - presenter : CheckEligibilityOutputBoundary
+    - printer : RequirementPrinter
+    + execute(input : CheckEligibilityInputData) : void
+  }
+
+  interface CheckEligibilityOutputBoundary {
+    + prepareSuccessView(data : CheckEligibilityOutputData) : void
+    + prepareFailView(message : String) : void
+  }
+
+  class CheckEligibilityOutputData {
+    - planId : UUID
+    - courses : Map<UUID, CourseEligibility>
+    - planWarnings : List<PlanWarning>
+  }
+
+  interface PlanReader {
+    + findPlan(id : UUID) : Optional<Plan>
+  }
+
+  interface CatalogReader {
+    + isLoaded() : boolean
+    + findCourse(code : String) : Optional<Course>
+  }
+
+  class SnapshotFactory {
+    - catalog : CatalogReader
+    - gpa : GpaCalculator
+    + forCourse(plan : Plan, target : PlannedCourse) : AcademicSnapshot
+    + wholePlan(plan : Plan) : AcademicSnapshot
+  }
+
+  class CurrentAcademicYear {
+    - clock : Clock
+    + isCurrent(placement : Placement) : boolean
+  }
+}
+
+package "Enterprise Business Rules" as EBR #FFF1BF {
+  class EligibilityEvaluator {
+    + evaluate(course : Course, placement : Placement, snapshot : AcademicSnapshot, currentAcademicYear : boolean) : EligibilityResult
+  }
+
+  class RequirementPrinter {
+    + print(r : Requirement) : String
+  }
+
+  class Plan
+
+  class Course
+}
+
+package "Frameworks & Drivers" as FD #D4E4F6 {
+  class LiveCatalogRepository {
+    + isLoaded() : boolean
+    + findCourse(code : String) : Optional<Course>
+  }
+}
+
+IA -[hidden]right- ABR
+FD2 -[hidden]up- IA
+ABR -[hidden]down- FD
+ABR -[hidden]down- EBR
+
+CheckEligibilityController -[hidden]down- CheckEligibilityPresenter
+CheckEligibilityPresenter -[hidden]down- EligibilityViewModel
+CheckEligibilityInputData -[hidden]down- CheckEligibilityInputBoundary
+CheckEligibilityInputBoundary -[hidden]down- CheckEligibilityOutputBoundary
+CheckEligibilityOutputBoundary -[hidden]down- CheckEligibilityOutputData
+PlanReader -[hidden]down- CatalogReader
+CatalogReader -[hidden]down- LiveCatalogRepository
+CheckEligibilityOutputData -[hidden]down- EligibilityEvaluator
+
+EligibilityView .up.> EligibilityViewModel
+EligibilityView -up-> EligibilityState
+
+CheckEligibilityController -right-> CheckEligibilityInputBoundary
+CheckEligibilityController .right.> CheckEligibilityInputData
+
+ViewModel <|-left- EligibilityViewModel
+CheckEligibilityPresenter -down-> EligibilityViewModel
+CheckEligibilityPresenter .left.> EligibilityState
+CheckEligibilityOutputBoundary <|.left. CheckEligibilityPresenter
+CheckEligibilityPresenter .right.> CheckEligibilityOutputData
+
+CheckEligibilityInputBoundary <|.[norank]. CheckEligibilityInteractor
+CheckEligibilityInteractor -[norank]-> CheckEligibilityOutputBoundary
+CheckEligibilityInteractor .[norank].> CheckEligibilityInputData
+CheckEligibilityInteractor .[norank].> CheckEligibilityOutputData
+CheckEligibilityInteractor -down-> PlanReader
+CheckEligibilityInteractor -down-> CatalogReader
+CheckEligibilityInteractor ----> EligibilityEvaluator
+CheckEligibilityInteractor -down-> SnapshotFactory
+CheckEligibilityInteractor -down-> CurrentAcademicYear
+CheckEligibilityInteractor ----> RequirementPrinter
+SnapshotFactory --> CatalogReader
+SnapshotFactory ..> Plan
+CheckEligibilityInteractor ....> Plan
+CheckEligibilityInteractor ....> Course
+
+CatalogReader <|.... LiveCatalogRepository
+LiveCatalogRepository .up.> Course
+CurrentAcademicYear -[hidden]down- PlanReader
+EligibilityEvaluator -[hidden]down- RequirementPrinter
+@enduml

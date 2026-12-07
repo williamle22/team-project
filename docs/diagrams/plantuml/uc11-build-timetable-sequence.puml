@@ -1,0 +1,164 @@
+@startuml
+skinparam dpi 150
+skinparam ParticipantBackgroundColor white
+skinparam ParticipantBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+title Use Case 11: Build Timetable
+
+actor Student
+box "Frameworks & Drivers" #D4E4F6
+  participant TimetableView
+end box
+box "Interface Adapters" #D3EDD4
+  participant BuildTimetableController
+  participant BuildTimetablePresenter
+  participant TimetableViewModel
+end box
+box "Application Business Rules" #F9D3CF
+  participant BuildTimetableInteractor
+  participant CurrentAcademicYear
+end box
+box "Enterprise Business Rules" #FFF1BF
+  participant Plan
+  participant Timetable
+end box
+box "Frameworks & Drivers" #D4E4F6
+  participant JsonPlanRepository
+  participant EasiTimetableClient
+end box
+
+Student -> TimetableView : picks TUT0201 for CSC148H1
+activate TimetableView
+TimetableView -> BuildTimetableController : choose(planId, plannedCourseId, "TUT", "TUT0201")
+activate BuildTimetableController
+BuildTimetableController -> BuildTimetableController : run(BuildTimetableInputData.choose(...))
+BuildTimetableController ->> BuildTimetableInteractor : runAsync: execute(BuildTimetableInputData)
+activate BuildTimetableInteractor
+BuildTimetableController --> TimetableView
+deactivate BuildTimetableController
+deactivate TimetableView
+
+BuildTimetableInteractor -> BuildTimetablePresenter : prepareLoadingView()
+activate BuildTimetablePresenter
+BuildTimetablePresenter -> TimetableViewModel : setState(TimetableState)
+BuildTimetablePresenter -> TimetableViewModel : firePropertyChanged()
+activate TimetableViewModel
+TimetableViewModel -> TimetableView : propertyChange(evt)
+activate TimetableView
+TimetableView ->> TimetableView : invokeLater(redraw(TimetableState))
+TimetableView --> TimetableViewModel
+deactivate TimetableView
+TimetableViewModel --> BuildTimetablePresenter
+deactivate TimetableViewModel
+BuildTimetablePresenter --> BuildTimetableInteractor
+deactivate BuildTimetablePresenter
+
+BuildTimetableInteractor -> JsonPlanRepository : findPlan(planId)
+activate JsonPlanRepository
+JsonPlanRepository --> BuildTimetableInteractor : Optional<Plan>
+deactivate JsonPlanRepository
+
+alt plan not found
+  BuildTimetableInteractor -> BuildTimetablePresenter : prepareFailView("That plan no longer exists.")
+else plan found
+  BuildTimetableInteractor -> Plan : findCourse(plannedCourseId)
+  activate Plan
+  Plan --> BuildTimetableInteractor : Optional<PlannedCourse>
+  deactivate Plan
+  alt course not found
+    BuildTimetableInteractor -> BuildTimetablePresenter : prepareFailView("That course is no longer in the plan.")
+  else course found
+    BuildTimetableInteractor -> BuildTimetableInteractor : update the course's TimetableChoice: with(TUT, "TUT0201")
+    BuildTimetableInteractor -> Plan : replaceCourse(course.withTimetable(updated))
+    activate Plan
+    Plan --> BuildTimetableInteractor
+    deactivate Plan
+    BuildTimetableInteractor -> JsonPlanRepository : save(plan)
+    activate JsonPlanRepository
+    JsonPlanRepository --> BuildTimetableInteractor
+    deactivate JsonPlanRepository
+
+    BuildTimetableInteractor -> Plan : getCourses()
+    activate Plan
+    Plan --> BuildTimetableInteractor : List<PlannedCourse>
+    deactivate Plan
+    loop each course in the plan
+      BuildTimetableInteractor -> CurrentAcademicYear : isCurrent(placement)
+      activate CurrentAcademicYear
+      CurrentAcademicYear --> BuildTimetableInteractor : boolean
+      deactivate CurrentAcademicYear
+    end
+
+    alt no course in the current year
+      BuildTimetableInteractor -> BuildTimetablePresenter : prepareSuccessView(empty BuildTimetableOutputData)
+    else some courses this year
+      BuildTimetableInteractor -> EasiTimetableClient : fetch(courseCodes)
+      activate EasiTimetableClient
+      EasiTimetableClient --> BuildTimetableInteractor : TimetableFetch
+      deactivate EasiTimetableClient
+
+      loop each course this year
+        alt in TimetableFetch.getFailedCodes()
+          BuildTimetableInteractor -> BuildTimetableInteractor : warn "Couldn't load sections for CODE."
+        else no offering in its placement
+          BuildTimetableInteractor -> BuildTimetableInteractor : warn "CODE isn't offered in PLACEMENT."
+        else offered
+          BuildTimetableInteractor -> BuildTimetableInteractor : new ScheduledCourse(offering, choice)
+        end
+      end
+
+      create Timetable
+      BuildTimetableInteractor -> Timetable : new Timetable(scheduledCourses)
+      BuildTimetableInteractor -> Timetable : missingChoices()
+      activate Timetable
+      Timetable --> BuildTimetableInteractor : Map<String, Set<ActivityType>>
+      deactivate Timetable
+      BuildTimetableInteractor -> Timetable : staleChoices()
+      activate Timetable
+      Timetable --> BuildTimetableInteractor : Map<String, Map<ActivityType, String>>
+      deactivate Timetable
+      BuildTimetableInteractor -> Timetable : conflicts()
+      activate Timetable
+      Timetable --> BuildTimetableInteractor : List<Conflict>
+      deactivate Timetable
+      BuildTimetableInteractor -> Timetable : termsCovered()
+      activate Timetable
+      Timetable --> BuildTimetableInteractor : List<AcademicTerm>
+      deactivate Timetable
+      loop each term
+        BuildTimetableInteractor -> Timetable : meetingsIn(term)
+        activate Timetable
+        Timetable --> BuildTimetableInteractor : List<ScheduledMeeting>
+        deactivate Timetable
+        BuildTimetableInteractor -> Timetable : conflicts()
+        activate Timetable
+        Timetable --> BuildTimetableInteractor : List<Conflict>
+        deactivate Timetable
+      end
+
+      BuildTimetableInteractor -> BuildTimetablePresenter : prepareSuccessView(BuildTimetableOutputData)
+      activate BuildTimetablePresenter
+    end
+  end
+end
+
+BuildTimetablePresenter -> TimetableViewModel : setState(TimetableState)
+BuildTimetablePresenter -> TimetableViewModel : firePropertyChanged()
+activate TimetableViewModel
+TimetableViewModel -> TimetableView : propertyChange(evt)
+activate TimetableView
+TimetableView ->> TimetableView : invokeLater(redraw(TimetableState))
+TimetableView --> Student : shows the week grids, section dropdowns, and warnings
+TimetableView --> TimetableViewModel
+deactivate TimetableView
+TimetableViewModel --> BuildTimetablePresenter
+deactivate TimetableViewModel
+BuildTimetablePresenter --> BuildTimetableInteractor
+deactivate BuildTimetablePresenter
+deactivate BuildTimetableInteractor
+
+opt execute() throws
+  BuildTimetableController -> BuildTimetablePresenter : prepareFailView("Something went wrong\nbuilding the timetable.")
+end
+@enduml

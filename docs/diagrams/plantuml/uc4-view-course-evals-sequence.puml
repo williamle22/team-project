@@ -1,0 +1,58 @@
+@startuml uc4-view-course-evals-sequence
+title Use Case 4: View Course Evaluations (sequence diagram)
+skinparam dpi 150
+skinparam shadowing false
+skinparam sequence {
+  ParticipantBackgroundColor white
+  ParticipantBorderColor black
+  ActorBackgroundColor white
+  ActorBorderColor black
+  DatabaseBackgroundColor white
+  DatabaseBorderColor black
+  ArrowColor black
+  LifeLineBorderColor black
+  BoxBorderColor black
+}
+skinparam database {
+  BackgroundColor white
+  BorderColor black
+}
+skinparam sequenceMessageAlign left
+autonumber
+
+actor Student
+participant "CourseDetailsPanel" as Details <<view>>
+participant "ViewCourseEvalsController" as Controller
+participant "ViewCourseEvalsInteractor" as Interactor
+participant "CourseEvalReader" as Reader <<interface>>
+database "data/dgx.db" as Db
+participant "ViewCourseEvalsPresenter" as Presenter
+participant "ViewCourseEvalsViewModel" as ViewModel
+participant "CourseEvalsPanel" as Panel <<view>>
+
+Student -> Details : clicks "Evaluations"
+Details -> Controller : execute(courseCode)
+Controller -> Interactor : execute(inputData)
+Interactor -> Reader : findEvals(courseCode)
+Reader -> Db : read course_evals and eval_items\nfor the course
+
+alt data can't be read
+  Reader --> Interactor : throws CourseEvalUnavailableException
+  Interactor -> Presenter : prepareFailView("Course evaluations couldn't be loaded: ...")
+else read succeeds
+  Reader --> Interactor : CourseEvals
+  alt no evaluation rows for the course
+    Interactor -> Presenter : prepareNoDataView(courseCode)
+  else evaluations found
+    Interactor -> Interactor : compute the average for each question\nand one result row per evaluated section
+    Interactor -> Presenter : prepareSuccessView(outputData)
+  end
+end
+
+Presenter -> ViewModel : setState(state)
+Presenter -> ViewModel : firePropertyChanged()
+ViewModel -> Panel : propertyChange(evt)
+Panel -> Panel : redraw: show tables, no-data message, or error
+Panel --> Student : evaluations shown in a dialog
+
+@enduml

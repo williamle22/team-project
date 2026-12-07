@@ -1,0 +1,153 @@
+@startuml
+skinparam dpi 150
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 40
+skinparam ranksep 130
+skinparam linetype ortho
+
+skinparam package {
+  FontColor black
+  BorderColor white
+  TitleAlignment right
+}
+
+skinparam class {
+  BackgroundColor white
+  FontColor black
+  BorderColor black
+}
+
+hide empty members
+
+title Use Case 2: Search Courses
+
+package "Frameworks & Drivers" as FD2 #D4E4F6 {
+  class SearchPanel {
+    - controller : SearchCoursesController
+    + propertyChange(evt : PropertyChangeEvent) : void
+    + refresh() : void
+    + clearSelection() : void
+    + showCourse(code : String, onUnfill : Runnable) : void
+  }
+}
+
+package "Interface Adapters" as IA #D3EDD4 {
+  class SearchCoursesController {
+    - interactor : SearchCoursesInputBoundary
+    + execute(query : String, designator : String, levels : Set<Integer>, campuses : Set<String>, breadth : Set<Integer>) : void
+  }
+
+  class SearchCoursesPresenter {
+    - viewModel : SearchCoursesViewModel
+    + prepareSuccessView(data : SearchCoursesOutputData) : void
+    + prepareFailView(message : String) : void
+  }
+
+  abstract class "ViewModel<SearchCoursesState>" as ViewModel {
+    - support : PropertyChangeSupport
+    - state : SearchCoursesState
+    + getState() : SearchCoursesState
+    + setState(state : SearchCoursesState) : void
+    + firePropertyChanged() : void
+    + addPropertyChangeListener(listener : PropertyChangeListener) : void
+  }
+
+  class SearchCoursesViewModel
+
+  class SearchCoursesState {
+    - results : List<SearchResultRow>
+    - message : String
+    - footer : String
+  }
+}
+
+package "Application Business Rules" as ABR #F9D3CF {
+  interface SearchCoursesInputBoundary {
+    + execute(input : SearchCoursesInputData) : void
+  }
+
+  class SearchCoursesInputData {
+    - query : String
+    - filters : SearchFilters
+  }
+
+  class SearchFilters {
+    - designator : String
+    - levels : Set<Integer>
+    - campuses : Set<Campus>
+    - breadth : Set<BreadthCategory>
+    + accepts(course : Course) : boolean
+  }
+
+  class SearchCoursesInteractor {
+    - catalog : SearchCoursesDataAccessInterface
+    - presenter : SearchCoursesOutputBoundary
+    + execute(input : SearchCoursesInputData) : void
+  }
+
+  interface SearchCoursesOutputBoundary {
+    + prepareSuccessView(data : SearchCoursesOutputData) : void
+    + prepareFailView(message : String) : void
+  }
+
+  class SearchCoursesOutputData {
+    - results : List<SearchResultItem>
+    - totalMatches : int
+    + isTruncated() : boolean
+  }
+
+  interface SearchCoursesDataAccessInterface {
+    + isLoaded() : boolean
+    + search(query : String, filters : SearchFilters) : List<Course>
+  }
+}
+
+package "Enterprise Business Rules" as EBR #FFF1BF {
+  class Course
+}
+
+package "Frameworks & Drivers" as FD #D4E4F6 {
+  class LiveCatalogRepository {
+    - courseIndex : SearchIndex<Course>
+    + isLoaded() : boolean
+    + search(query : String, filters : SearchFilters) : List<Course>
+  }
+}
+
+IA -[hidden]right- ABR
+FD2 -[hidden]up- IA
+ABR -[hidden]down- FD
+
+SearchCoursesController -[hidden]down- SearchCoursesPresenter
+SearchCoursesPresenter -[hidden]down- SearchCoursesViewModel
+SearchCoursesInputData -[hidden]down- SearchCoursesInputBoundary
+SearchCoursesInputBoundary -[hidden]down- SearchCoursesOutputBoundary
+SearchCoursesOutputBoundary -[hidden]down- SearchCoursesOutputData
+
+SearchPanel -up-> SearchCoursesController
+SearchPanel .up.> SearchCoursesViewModel
+SearchPanel .up.> SearchCoursesState
+
+SearchCoursesController -right-> SearchCoursesInputBoundary
+SearchCoursesController .right.> SearchCoursesInputData
+SearchCoursesController ..> SearchFilters
+SearchCoursesInputData --> SearchFilters
+SearchFilters ....> Course
+
+ViewModel <|-left- SearchCoursesViewModel
+SearchCoursesPresenter -down-> SearchCoursesViewModel
+SearchCoursesPresenter .left.> SearchCoursesState
+SearchCoursesOutputBoundary <|.left. SearchCoursesPresenter
+SearchCoursesPresenter .right.> SearchCoursesOutputData
+
+SearchCoursesInputBoundary <|.[norank]. SearchCoursesInteractor
+SearchCoursesInteractor -[norank]-> SearchCoursesOutputBoundary
+SearchCoursesInteractor .[norank].> SearchCoursesInputData
+SearchCoursesInteractor .[norank].> SearchCoursesOutputData
+SearchCoursesInteractor -down-> SearchCoursesDataAccessInterface
+SearchCoursesInteractor ....> Course
+
+SearchCoursesDataAccessInterface <|.... LiveCatalogRepository
+LiveCatalogRepository .up.> Course
+@enduml

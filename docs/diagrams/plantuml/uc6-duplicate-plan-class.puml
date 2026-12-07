@@ -1,0 +1,78 @@
+@startuml
+title UC6 — Duplicate a plan · Class diagram
+skinparam dpi 150
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam classBackgroundColor white
+hide empty members
+
+package "Frameworks & Drivers" as UI #D4E4F6 {
+  class PlannerWorkspacePanel {
+    - planSelected : Consumer<UUID>
+  }
+}
+
+package "Interface Adapters" as IA #D3EDD4 {
+  class PlanSelectionController {
+    + duplicate(sourcePlanId, name)
+  }
+  class PlanSelectionPresenter
+  class PlanSelectionViewModel
+  class PlanSelectionState
+}
+
+package "Application Business Rules" as ABR #F9D3CF {
+  interface DuplicatePlanInputBoundary {
+    + execute(input)
+  }
+  class DuplicatePlanInteractor {
+    + execute(input)
+  }
+  interface DuplicatePlanOutputBoundary {
+    + present(plans, selectedPlanId)
+    + prepareFailView(message)
+  }
+  interface PlanRepository {
+    + listPlans()
+    + save(plan)
+  }
+  interface PlanReader {
+    + findPlan(planId)
+  }
+  class DuplicatePlanInputData
+  class PlanSummary
+}
+
+package "Enterprise Business Rules" as EBR #FFF1BF {
+  class Plan {
+    + copyWithNewId()
+    + rename(name)
+  }
+}
+
+package "Frameworks & Drivers" as DATA #D4E4F6 {
+  class JsonPlanRepository
+}
+
+PlannerWorkspacePanel --> PlanSelectionController
+PlanSelectionController --> DuplicatePlanInputBoundary
+DuplicatePlanInputBoundary <|.. DuplicatePlanInteractor
+DuplicatePlanInteractor --> DuplicatePlanOutputBoundary
+DuplicatePlanOutputBoundary <|.. PlanSelectionPresenter
+PlanSelectionPresenter --> PlanSelectionViewModel
+PlanSelectionViewModel --> PlanSelectionState
+DuplicatePlanInteractor --> PlanRepository
+PlanReader <|-- PlanRepository
+PlanRepository <|.. JsonPlanRepository
+PlanReader ..> Plan
+PlanSelectionController ..> DuplicatePlanInputData
+DuplicatePlanInputBoundary ..> DuplicatePlanInputData
+PlanRepository ..> PlanSummary
+DuplicatePlanOutputBoundary ..> PlanSummary
+DuplicatePlanInteractor ..> Plan
+
+legend bottom
+PlannerWorkspacePanel listens for plan selection state changes.
+endlegend
+@enduml

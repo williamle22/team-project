@@ -1,0 +1,47 @@
+@startuml
+title UC6 — List saved plans · Sequence diagram
+skinparam ParticipantBackgroundColor white
+skinparam ParticipantBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam maxMessageSize 210
+hide footbox
+
+actor Student
+box "Frameworks & Drivers" #D4E4F6
+  participant PlannerWorkspacePanel as View
+end box
+box "Interface Adapters" #D3EDD4
+  participant PlanSelectionController as Controller
+  participant PlanSelectionPresenter as Presenter
+  participant PlanSelectionViewModel as ViewModel
+end box
+box "Application Business Rules" #F9D3CF
+  participant ListPlansInteractor as Interactor
+end box
+box "Frameworks & Drivers" #D4E4F6
+  participant JsonPlanRepository as Repo
+end box
+
+[-> Controller : load() on startup
+Controller -> Interactor : execute()
+Interactor -> Repo : listPlans()
+Repo --> Interactor : List<PlanSummary>
+Interactor -> Presenter : present(plans, first saved plan, or null)
+Presenter -> ViewModel : setState(PlanSelectionState)
+Presenter -> ViewModel : firePropertyChanged()
+ViewModel -> View : propertyChange(event)
+View -> View : Redraw plan selector
+alt A saved plan is selected
+note over View
+  The planSelected callback loads the selected plan
+  and builds its planner workspace when found.
+end note
+opt Selected plan found
+  View -> View : setWorkspace(dgxPane)
+end
+else No saved plans
+  View -> View : Hide edit and duplicate options
+  View -> View : Show the create-or-select prompt
+end
+@enduml

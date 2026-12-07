@@ -1,0 +1,75 @@
+@startuml
+title UC5 — Remove a term · Sequence diagram
+skinparam ParticipantBackgroundColor white
+skinparam ParticipantBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam maxMessageSize 210
+hide footbox
+
+actor Student
+box "Frameworks & Drivers" #D4E4F6
+  participant TermRowPanel as View
+  participant AcademicPlannerPanel as Planner
+  participant ProgramSectionPanel as Programs
+end box
+box "Interface Adapters" #D3EDD4
+  participant PlanController as Controller
+  participant AcademicPlannerPresenter as Presenter
+  participant AcademicPlannerViewModel as ViewModel
+  participant RecordGradesController as Grades
+  participant GradesViewModel as GradesModel
+  participant CheckEligibilityController as Eligibility
+end box
+box "Application Business Rules" #F9D3CF
+  participant RemoveTermInteractor as Interactor
+end box
+box "Enterprise Business Rules" #FFF1BF
+  participant Plan
+end box
+box "Frameworks & Drivers" #D4E4F6
+  participant JsonPlanRepository as Repo
+end box
+
+Student -> View : Click the remove button on a term row
+View -> Controller : removeTerm(planId, season, year)
+Controller -> Interactor : execute(RemoveTermInputData)
+Interactor -> Interactor : Parse season
+break Unknown season
+  Interactor -> Presenter : prepareFailView(unknown season message)
+  Presenter -> ViewModel : setState(AcademicPlannerState with error message)
+  Presenter -> ViewModel : firePropertyChanged()
+  ViewModel -> Planner : propertyChange(event)
+  Planner -> Planner : Display error and keep current rows
+end
+Interactor -> Repo : findPlan(planId)
+Repo --> Interactor : Optional<Plan>
+break Plan missing
+  Interactor -> Presenter : prepareFailView(plan missing message)
+  Presenter -> ViewModel : setState(AcademicPlannerState with error message)
+  Presenter -> ViewModel : firePropertyChanged()
+  ViewModel -> Planner : propertyChange(event)
+  Planner -> Planner : Display error and keep current rows
+end
+Interactor -> Plan : removeTerm(term)
+break Term missing or occupied
+  Interactor -> Presenter : prepareFailView(domain error)
+  Presenter -> ViewModel : setState(AcademicPlannerState with error message)
+  Presenter -> ViewModel : firePropertyChanged()
+  ViewModel -> Planner : propertyChange(event)
+  Planner -> Planner : Display error and keep current rows
+end
+Interactor -> Repo : save(plan)
+Interactor -> Interactor : Build updated rows with TermRow.fromPlan(plan)
+Interactor -> Presenter : prepareSuccessView(RemoveTermOutputData)
+Presenter -> ViewModel : setState(AcademicPlannerState)
+Presenter -> ViewModel : firePropertyChanged()
+ViewModel -> Grades : show(planId) via planner state listener
+ref over Grades, GradesModel : UC9 loads grades and publishes grades state
+GradesModel -> Eligibility : execute(planId) (UC8) via grades state listener
+ViewModel -> Programs : propertyChange(event)
+Programs -> Programs : Redraw program cards and message
+ViewModel -> Planner : propertyChange(event)
+Planner -> Planner : Redraw term rows and message
+Planner -> Planner : refreshGraduationEvaluation() (UC10)
+@enduml

@@ -372,10 +372,415 @@ and the rest of the course details still work.
 
 ## Design Diagrams
 
-### UML Class Diagram
+PlantUML sources are in [`docs/diagrams/plantuml`](docs/diagrams/plantuml).
 
+### UML Class Diagrams
+
+#### Clean Architecture
+
+<details>
+<summary>Show diagram</summary>
+
+![Clean Architecture overview of dgx](docs/diagrams/images/architecture.png)
+
+</details>
+
+#### Use Case 1: Sync Catalog
+
+<details>
+<summary>Show diagram</summary>
+
+![Use Case 1 class diagram](docs/diagrams/images/uc1-sync-catalog-class.png)
+
+</details>
+
+#### Use Case 2: Search Courses
+
+<details>
+<summary>Show diagram</summary>
+
+![Use Case 2 search Courses class diagram](docs/diagrams/images/uc2-search-courses-class.png)
+
+</details>
+
+#### Use Case 2: Search Programs
+
+<details>
+<summary>Show diagram</summary>
+
+![Use Case 2 search Programs class diagram](docs/diagrams/images/uc2-search-programs-class.png)
+
+</details>
+
+#### Use Case 3: View Course Details
+
+<details>
+<summary>Show diagram</summary>
+
+![Use Case 3 class diagram](docs/diagrams/images/uc3-view-course-details-class.png)
+
+</details>
+
+#### Use Case 4: View Course Evaluations
+
+<details>
+<summary>Show diagram</summary>
+
+![Use Case 4 class diagram](docs/diagrams/images/uc4-view-course-evals-class.png)
+
+</details>
+
+#### Use Case 5: Edit a Plan
+
+<details>
+<summary>See details</summary>
+
+> <details>
+> <summary>Add a term</summary>
+>
+> ![Add a term — class diagram](docs/diagrams/images/uc5-add-term-class.png)
+>
+> </details>
+>
+> <details>
+> <summary>Remove a term</summary>
+>
+> ![Remove a term — class diagram](docs/diagrams/images/uc5-remove-term-class.png)
+>
+> </details>
+>
+> <details>
+> <summary>Add a course</summary>
+>
+> ![Add a course — class diagram](docs/diagrams/images/uc5-add-course-class.png)
+>
+> </details>
+>
+> <details>
+> <summary>Move a course</summary>
+>
+> ![Move a course — class diagram](docs/diagrams/images/uc5-move-course-class.png)
+>
+> </details>
+>
+> <details>
+> <summary>Remove a course</summary>
+>
+> ![Remove a course — class diagram](docs/diagrams/images/uc5-remove-course-class.png)
+>
+> </details>
+>
+> <details>
+> <summary>Add a program</summary>
+>
+> ![Add a program — class diagram](docs/diagrams/images/uc5-add-program-class.png)
+>
+> </details>
+>
+> <details>
+> <summary>Change a program status</summary>
+>
+> ![Change a program status — class diagram](docs/diagrams/images/uc5-change-program-status-class.png)
+>
+> </details>
+>
+> <details>
+> <summary>Remove a program</summary>
+>
+> ![Remove a program — class diagram](docs/diagrams/images/uc5-remove-program-class.png)
+>
+> </details>
+
+</details>
+
+#### Use Case 6: Manage Plans
+
+<details>
+<summary>See details</summary>
+
+> <details>
+> <summary>List saved plans</summary>
+>
+> ![List saved plans — class diagram](docs/diagrams/images/uc6-list-plans-class.png)
+>
+> </details>
+>
+> <details>
+> <summary>Open a plan</summary>
+>
+> ![Open a plan — class diagram](docs/diagrams/images/uc6-open-plan-class.png)
+>
+> </details>
+>
+> <details>
+> <summary>Create a plan</summary>
+>
+> ![Create a plan — class diagram](docs/diagrams/images/uc6-create-plan-class.png)
+>
+> </details>
+>
+> <details>
+> <summary>Duplicate a plan</summary>
+>
+> ![Duplicate a plan — class diagram](docs/diagrams/images/uc6-duplicate-plan-class.png)
+>
+> </details>
+>
+> <details>
+> <summary>Rename a plan</summary>
+>
+> ![Rename a plan — class diagram](docs/diagrams/images/uc6-rename-plan-class.png)
+>
+> </details>
+>
+> <details>
+> <summary>Delete a plan</summary>
+>
+> ![Delete a plan — class diagram](docs/diagrams/images/uc6-delete-plan-class.png)
+>
+> </details>
+
+</details>
+
+#### Use Case 7: Import and Export Plans
+
+<details>
+<summary>Show diagram</summary>
+
+![Use Case 7 class diagram](docs/diagrams/images/uc7-import-export-plans-class.png)
+
+</details>
+
+#### Use Case 8: Check Eligibility
+
+<details>
+<summary>Show diagram</summary>
+
+![Use Case 8 class diagram](docs/diagrams/images/uc8-check-eligibility-class.png)
+
+</details>
+
+#### Use Case 9: Record Grades and Calculate CGPA
+
+<details>
+<summary>Show diagram</summary>
+
+![Use Case 9 class diagram](docs/diagrams/images/uc9-record-grades-class.png)
+
+</details>
+
+#### Use Case 10: Check Graduation Eligibility
+
+<details>
+<summary>Show diagram</summary>
+
+![Use Case 10 class diagram](docs/diagrams/images/uc10-check-graduation-class.png)
+
+</details>
+
+#### Use Case 11: Build Timetable
+
+<details>
+<summary>Show diagram</summary>
+
+![Use Case 11 class diagram](docs/diagrams/images/uc11-build-timetable-class.png)
+
+</details>
 
 ### Sequence Diagrams
+
+#### Use Case 1: Sync Catalog
+
+<details>
+<summary>Show diagram</summary>
+
+![Use Case 1 sequence diagram](docs/diagrams/images/uc1-sync-catalog-sequence.png)
+
+</details>
+
+#### Use Case 2: Search Courses
+
+<details>
+<summary>Show diagram</summary>
+
+![Use Case 2 search Courses sequence diagram](docs/diagrams/images/uc2-search-courses-sequence.png)
+
+</details>
+
+#### Use Case 3: View Course Details
+
+<details>
+<summary>Show diagram</summary>
+
+![Use Case 3 sequence diagram](docs/diagrams/images/uc3-view-course-details-sequence.png)
+
+</details>
+
+#### Use Case 4: View Course Evaluations
+
+<details>
+<summary>Show diagram</summary>
+
+![Use Case 4 sequence diagram](docs/diagrams/images/uc4-view-course-evals-sequence.png)
+
+</details>
+
+#### Use Case 5: Edit a Plan
+
+<details>
+<summary>See details</summary>
+
+> <details>
+> <summary>Add a term</summary>
+>
+> ![Add a term — sequence diagram](docs/diagrams/images/uc5-add-term-sequence.png)
+>
+> </details>
+>
+> <details>
+> <summary>Remove a term</summary>
+>
+> ![Remove a term — sequence diagram](docs/diagrams/images/uc5-remove-term-sequence.png)
+>
+> </details>
+>
+> <details>
+> <summary>Add a course</summary>
+>
+> ![Add a course — sequence diagram](docs/diagrams/images/uc5-add-course-sequence.png)
+>
+> </details>
+>
+> <details>
+> <summary>Move a course</summary>
+>
+> ![Move a course — sequence diagram](docs/diagrams/images/uc5-move-course-sequence.png)
+>
+> </details>
+>
+> <details>
+> <summary>Remove a course</summary>
+>
+> ![Remove a course — sequence diagram](docs/diagrams/images/uc5-remove-course-sequence.png)
+>
+> </details>
+>
+> <details>
+> <summary>Add a program</summary>
+>
+> ![Add a program — sequence diagram](docs/diagrams/images/uc5-add-program-sequence.png)
+>
+> </details>
+>
+> <details>
+> <summary>Change a program status</summary>
+>
+> ![Change a program status — sequence diagram](docs/diagrams/images/uc5-change-program-status-sequence.png)
+>
+> </details>
+>
+> <details>
+> <summary>Remove a program</summary>
+>
+> ![Remove a program — sequence diagram](docs/diagrams/images/uc5-remove-program-sequence.png)
+>
+> </details>
+
+</details>
+
+#### Use Case 6: Manage Plans
+
+<details>
+<summary>See details</summary>
+
+> <details>
+> <summary>List saved plans</summary>
+>
+> ![List saved plans — sequence diagram](docs/diagrams/images/uc6-list-plans-sequence.png)
+>
+> </details>
+>
+> <details>
+> <summary>Open a plan</summary>
+>
+> ![Open a plan — sequence diagram](docs/diagrams/images/uc6-open-plan-sequence.png)
+>
+> </details>
+>
+> <details>
+> <summary>Create a plan</summary>
+>
+> ![Create a plan — sequence diagram](docs/diagrams/images/uc6-create-plan-sequence.png)
+>
+> </details>
+>
+> <details>
+> <summary>Duplicate a plan</summary>
+>
+> ![Duplicate a plan — sequence diagram](docs/diagrams/images/uc6-duplicate-plan-sequence.png)
+>
+> </details>
+>
+> <details>
+> <summary>Rename a plan</summary>
+>
+> ![Rename a plan — sequence diagram](docs/diagrams/images/uc6-rename-plan-sequence.png)
+>
+> </details>
+>
+> <details>
+> <summary>Delete a plan</summary>
+>
+> ![Delete a plan — sequence diagram](docs/diagrams/images/uc6-delete-plan-sequence.png)
+>
+> </details>
+
+</details>
+
+#### Use Case 7: Import and Export Plans
+
+<details>
+<summary>Show diagram</summary>
+
+![Use Case 7 sequence diagram](docs/diagrams/images/uc7-import-export-plans-sequence.png)
+
+</details>
+
+#### Use Case 8: Check Eligibility
+
+<details>
+<summary>Show diagram</summary>
+
+![Use Case 8 sequence diagram](docs/diagrams/images/uc8-check-eligibility-sequence.png)
+
+</details>
+
+#### Use Case 9: Record Grades and Calculate CGPA
+
+<details>
+<summary>Show diagram</summary>
+
+![Use Case 9 sequence diagram](docs/diagrams/images/uc9-record-grades-sequence.png)
+
+</details>
+
+#### Use Case 10: Check Graduation Eligibility
+
+<details>
+<summary>Show diagram</summary>
+
+![Use Case 10 sequence diagram](docs/diagrams/images/uc10-check-graduation-sequence.png)
+
+</details>
+
+#### Use Case 11: Build Timetable
+
+<details>
+<summary>Show diagram</summary>
+
+![Use Case 11 sequence diagram](docs/diagrams/images/uc11-build-timetable-sequence.png)
+
+</details>
 
 ---
 

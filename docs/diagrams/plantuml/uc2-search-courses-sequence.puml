@@ -1,0 +1,73 @@
+@startuml
+skinparam dpi 150
+skinparam ParticipantBackgroundColor white
+skinparam ParticipantBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+title Use Case 2: Search Courses
+
+actor Student
+box "Frameworks & Drivers" #D4E4F6
+  participant SearchPanel
+end box
+box "Interface Adapters" #D3EDD4
+  participant SearchCoursesController
+  participant SearchCoursesPresenter
+  participant SearchCoursesViewModel
+end box
+box "Application Business Rules" #F9D3CF
+  participant SearchCoursesInteractor
+end box
+box "Frameworks & Drivers" #D4E4F6
+  participant LiveCatalogRepository
+end box
+
+Student -> SearchPanel : types "csc1"
+activate SearchPanel
+SearchPanel -> SearchPanel : search(), 200 ms after the last keystroke
+SearchPanel -> SearchCoursesController : execute(query, designator, levels, campuses, breadth)
+activate SearchCoursesController
+SearchCoursesController -> SearchCoursesController : build SearchFilters (Campus, BreadthCategory)
+SearchCoursesController -> SearchCoursesInteractor : execute(SearchCoursesInputData)
+activate SearchCoursesInteractor
+
+SearchCoursesInteractor -> LiveCatalogRepository : isLoaded()
+activate LiveCatalogRepository
+LiveCatalogRepository --> SearchCoursesInteractor : boolean
+deactivate LiveCatalogRepository
+
+alt catalog loaded
+  SearchCoursesInteractor -> LiveCatalogRepository : search(query, filters)
+  activate LiveCatalogRepository
+  LiveCatalogRepository --> SearchCoursesInteractor : List<Course>
+  deactivate LiveCatalogRepository
+  SearchCoursesInteractor -> SearchCoursesInteractor : sort by CodeRanking, keep the first 100
+  SearchCoursesInteractor -> SearchCoursesPresenter : prepareSuccessView(SearchCoursesOutputData)
+  activate SearchCoursesPresenter
+else still syncing
+  SearchCoursesInteractor -> SearchCoursesPresenter : prepareFailView("Course data is still loading.")
+end
+
+SearchCoursesPresenter -> SearchCoursesViewModel : setState(SearchCoursesState)
+activate SearchCoursesViewModel
+SearchCoursesViewModel --> SearchCoursesPresenter
+deactivate SearchCoursesViewModel
+SearchCoursesPresenter -> SearchCoursesViewModel : firePropertyChanged()
+activate SearchCoursesViewModel
+SearchCoursesViewModel -> SearchPanel : propertyChange(evt)
+activate SearchPanel
+SearchPanel -> SearchPanel : redraw(SearchCoursesState)
+SearchPanel --> SearchCoursesViewModel
+deactivate SearchPanel
+SearchCoursesViewModel --> SearchCoursesPresenter
+deactivate SearchCoursesViewModel
+SearchCoursesPresenter --> SearchCoursesInteractor
+deactivate SearchCoursesPresenter
+
+SearchCoursesInteractor --> SearchCoursesController
+deactivate SearchCoursesInteractor
+SearchCoursesController --> SearchPanel
+deactivate SearchCoursesController
+SearchPanel --> Student : shows the matching courses
+deactivate SearchPanel
+@enduml

@@ -1,0 +1,69 @@
+@startuml
+title UC5 — Remove a program · Sequence diagram
+skinparam ParticipantBackgroundColor white
+skinparam ParticipantBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam maxMessageSize 210
+hide footbox
+
+actor Student
+box "Frameworks & Drivers" #D4E4F6
+  participant ProgramSectionPanel as View
+  participant AcademicPlannerPanel as Planner
+end box
+box "Interface Adapters" #D3EDD4
+  participant PlanController as Controller
+  participant AcademicPlannerPresenter as Presenter
+  participant AcademicPlannerViewModel as ViewModel
+  participant RecordGradesController as Grades
+  participant GradesViewModel as GradesModel
+  participant CheckEligibilityController as Eligibility
+end box
+box "Application Business Rules" #F9D3CF
+  participant RemoveProgramFromPlanInteractor as Interactor
+end box
+box "Enterprise Business Rules" #FFF1BF
+  participant Plan
+end box
+box "Frameworks & Drivers" #D4E4F6
+  participant JsonPlanRepository as Repo
+  participant LiveCatalogRepository as Catalog
+end box
+
+Student -> View : Click the remove button on the program card
+View -> Controller : removeProgram(planId, programCode)
+Controller -> Interactor : execute(RemoveProgramFromPlanInputData)
+Interactor -> Repo : findPlan(planId)
+Repo --> Interactor : Optional<Plan>
+break Plan missing
+  Interactor -> Presenter : prepareProgramFailView(plan missing message)
+  Presenter -> ViewModel : setState(AcademicPlannerState with error message)
+  Presenter -> ViewModel : firePropertyChanged()
+  ViewModel -> View : propertyChange(event)
+  View -> View : Display error and keep current rows
+end
+Interactor -> Catalog : findProgram(code)
+Catalog --> Interactor : Optional catalog entry
+Interactor -> Plan : removeProgram(code)
+break Program missing from plan
+  Interactor -> Presenter : prepareProgramFailView(domain error)
+  Presenter -> ViewModel : setState(AcademicPlannerState with error message)
+  Presenter -> ViewModel : firePropertyChanged()
+  ViewModel -> View : propertyChange(event)
+  View -> View : Display error and keep current rows
+end
+Interactor -> Repo : save(plan)
+Interactor -> Interactor : Build updated rows with ProgramRow.fromPlan(plan, catalog)
+Interactor -> Presenter : prepareSuccessView(RemoveProgramFromPlanOutputData)
+Presenter -> ViewModel : setState(AcademicPlannerState)
+Presenter -> ViewModel : firePropertyChanged()
+ViewModel -> Grades : show(planId) via planner state listener
+ref over Grades, GradesModel : UC9 loads grades and publishes grades state
+GradesModel -> Eligibility : execute(planId) (UC8) via grades state listener
+ViewModel -> View : propertyChange(event)
+View -> View : Redraw program cards and message
+ViewModel -> Planner : propertyChange(event)
+Planner -> Planner : Redraw term rows and message
+Planner -> Planner : refreshGraduationEvaluation() (UC10)
+@enduml

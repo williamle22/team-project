@@ -1,0 +1,59 @@
+@startuml
+title UC6 — Create a plan · Sequence diagram
+skinparam ParticipantBackgroundColor white
+skinparam ParticipantBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam maxMessageSize 210
+hide footbox
+
+actor Student
+box "Frameworks & Drivers" #D4E4F6
+  participant PlannerWorkspacePanel as View
+end box
+box "Interface Adapters" #D3EDD4
+  participant PlanSelectionController as Controller
+  participant PlanSelectionPresenter as Presenter
+  participant PlanSelectionViewModel as ViewModel
+end box
+box "Application Business Rules" #F9D3CF
+  participant CreatePlanInteractor as Interactor
+end box
+box "Enterprise Business Rules" #FFF1BF
+  participant Plan
+end box
+box "Frameworks & Drivers" #D4E4F6
+  participant JsonPlanRepository as Repo
+end box
+
+Student -> View : Enter a name and degree, then confirm
+View -> Controller : create(name, degree)
+Controller -> Interactor : execute(CreatePlanInputData)
+Interactor -> Interactor : Trim plan name
+break Name is blank
+  Interactor -> Presenter : prepareFailView(enter a plan name)
+  Presenter -> ViewModel : setState(PlanSelectionState with error message)
+  Presenter -> ViewModel : firePropertyChanged()
+  ViewModel -> View : propertyChange(event)
+  View --> Student : Show error dialog
+  note over View : The current selection is preserved and reopened if present.
+end
+Interactor -> Plan : create(trimmedName)
+Plan --> Interactor : new plan
+Interactor -> Plan : setDegree(degree)
+Interactor -> Repo : save(plan)
+Interactor -> Repo : listPlans()
+Repo --> Interactor : List<PlanSummary>
+Interactor -> Presenter : present(plans, new plan ID)
+Presenter -> ViewModel : setState(PlanSelectionState)
+Presenter -> ViewModel : firePropertyChanged()
+ViewModel -> View : propertyChange(event)
+View -> View : Redraw plan selector
+note over View
+  The planSelected callback loads the selected plan
+  and builds its planner workspace when found.
+end note
+opt Selected plan found
+  View -> View : setWorkspace(dgxPane)
+end
+@enduml
