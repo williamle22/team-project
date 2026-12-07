@@ -7,13 +7,14 @@ import use_case.TermRow;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class RemoveTermOutputDataTest {
     @Test
     void storesImmutableRowsAndMessage() {
-        TermRow term = new TermRow(2027, Season.SUMMER, List.of(new CourseRow("CSC148H1")));
+        TermRow term = new TermRow(2027, Season.SUMMER, List.of(new CourseRow(UUID.randomUUID(), "CSC148H1")));
         List<TermRow> rows = new ArrayList<>(List.of(term));
         RemoveTermOutputData data = new RemoveTermOutputData(rows, "Removed term.");
         rows.clear();

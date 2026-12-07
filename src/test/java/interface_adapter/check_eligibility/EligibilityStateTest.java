@@ -27,6 +27,7 @@ class EligibilityStateTest {
         assertNull(s.getPlanId());
         assertEquals(Map.of(), s.getCourses());
         assertEquals(List.of(), s.getPlanWarnings());
+        assertEquals(Map.of(), s.getTermWarnings());
         assertEquals("", s.getError());
     }
 
@@ -38,11 +39,13 @@ class EligibilityStateTest {
         s.setPlanId(plan);
         s.setCourses(Map.of(VIEW.getPlannedCourseId(), VIEW));
         s.setPlanWarnings(List.of("warn"));
+        s.setTermWarnings(Map.of("Fall 2026", List.of("term warn")));
         s.setError("error");
 
         assertEquals(plan, s.getPlanId());
         assertEquals(Map.of(VIEW.getPlannedCourseId(), VIEW), s.getCourses());
         assertEquals(List.of("warn"), s.getPlanWarnings());
+        assertEquals(Map.of("Fall 2026", List.of("term warn")), s.getTermWarnings());
         assertEquals("error", s.getError());
     }
 
@@ -71,12 +74,32 @@ class EligibilityStateTest {
     }
 
     @Test
+    void termWarningsAreCopiedInOrder() {
+        List<String> fall = new ArrayList<>(List.of("a"));
+        Map<String, List<String>> terms = new LinkedHashMap<>();
+        terms.put("Winter 2027", List.of("b"));
+        terms.put("Fall 2026", fall);
+        EligibilityState s = new EligibilityState();
+
+        s.setTermWarnings(terms);
+        fall.add("c");
+        terms.clear();
+
+        assertEquals(List.of("Winter 2027", "Fall 2026"), new ArrayList<>(s.getTermWarnings().keySet()));
+        assertEquals(List.of("a"), s.getTermWarnings().get("Fall 2026"));
+        assertThrows(UnsupportedOperationException.class, () -> s.getTermWarnings().clear());
+        assertThrows(UnsupportedOperationException.class, () -> s.getTermWarnings().get("Fall 2026").add("d"));
+    }
+
+    @Test
     void toStringShowsCountAndError() {
         EligibilityState s = new EligibilityState();
         s.setCourses(Map.of(VIEW.getPlannedCourseId(), VIEW));
+        s.setTermWarnings(Map.of("Fall 2026", List.of("retake")));
         s.setError("Course data is still loading.");
 
         assertTrue(s.toString().contains("1 courses"));
+        assertTrue(s.toString().contains("retake"));
         assertTrue(s.toString().contains("Course data is still loading."));
     }
 

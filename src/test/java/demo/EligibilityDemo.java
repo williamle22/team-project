@@ -31,6 +31,7 @@ import java.awt.*;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.Clock;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -185,7 +186,9 @@ public final class EligibilityDemo {
     }
 
     private void redraw() {
-        planWarnings.setWarnings(eligibility.getState().getPlanWarnings());
+        List<String> warnings = new ArrayList<>(eligibility.getState().getPlanWarnings());
+        eligibility.getState().getTermWarnings().forEach((term, w) -> w.forEach(x -> warnings.add(term + ": " + x)));
+        planWarnings.setWarnings(warnings);
         error.setText(eligibility.getState().getError());
         courseList.repaint();
         showSelected();

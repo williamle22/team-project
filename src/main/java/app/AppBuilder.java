@@ -56,7 +56,6 @@ import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 import use_case.CurrentAcademicYear;
-import use_case.PlanReader;
 import use_case.PlanRepository;
 import use_case.ProgramRow;
 import use_case.SnapshotFactory;
@@ -134,6 +133,7 @@ public final class AppBuilder {
         }
     };
     private Runnable refreshCurrentPrograms = () -> {};
+    private Runnable refreshEligibility = () -> {};
     private PlannerWorkspacePanel plannerWorkspace;
     private final SyncCatalogViewModel syncCatalogViewModel = new SyncCatalogViewModel();
 
@@ -185,8 +185,8 @@ public final class AppBuilder {
         return this;
     }
 
-    /** Sets up Use Case 8 (Check Eligibility), which reads plans from {@code plans}. */
-    public AppBuilder addEligibility(PlanReader plans) {
+    /** Sets up Use Case 8 (Check Eligibility). */
+    public AppBuilder addEligibility() {
         EligibilityViewModel viewModel = new EligibilityViewModel();
         CheckEligibilityInteractor interactor = new CheckEligibilityInteractor(plans, catalog,
                 new SnapshotFactory(catalog, new GpaCalculator(CreditWeights.FROM_CODE)),
@@ -195,6 +195,17 @@ public final class AppBuilder {
 
         checkEligibilityController = new CheckEligibilityController(interactor);
         eligibilityView = new EligibilityView(viewModel);
+        eligibilityView.addChangeListener(() -> refreshEligibility.run());
+
+        syncCatalogViewModel.addPropertyChangeListener(e -> {
+            if (!syncCatalogViewModel.getState().isLoading()) {
+                SwingUtilities.invokeLater(() -> {
+                    if (currentPlanId != null) {
+                        checkEligibilityController.execute(currentPlanId);
+                    }
+                });
+            }
+        });
 
         return this;
     }
@@ -341,7 +352,8 @@ public final class AppBuilder {
         AcademicPlannerPanel academicPlannerPanel = new AcademicPlannerPanel(plan.getId(),
                 plan.getDegree().orElseThrow(() -> new IllegalStateException("The temporary plan has no degree.")),
                 academicPlannerViewModel, planController, searchProgramsViewModel, searchProgramsController,
-                graduationViewModel);
+                graduationViewModel, eligibilityView);
+        refreshEligibility = academicPlannerPanel::showEligibility;
         return new DgxPane(plan.getId(), searchPanel, academicPlannerPanel, graduationPanel, gradesPanel,
                 timetableView);
     }

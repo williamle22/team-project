@@ -1,11 +1,13 @@
 package interface_adapter.check_eligibility;
 
 import entity.evaluation.Status;
+import entity.term.AcademicTerm;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import use_case.check_eligibility.CheckEligibilityOutputData;
 import use_case.check_eligibility.CourseEligibility;
 import use_case.check_eligibility.EligibilityLine;
+import use_case.check_eligibility.PlanWarning;
 
 import java.beans.PropertyChangeEvent;
 import java.util.ArrayList;
@@ -180,17 +182,32 @@ class CheckEligibilityPresenterTest {
         courses.put(second.getPlannedCourseId(), second);
 
         presenter.prepareSuccessView(new CheckEligibilityOutputData(PLAN, courses,
-                List.of("CSC108H1 appears 2 times (retake?)")));
+                List.of(new PlanWarning("MAT1** is an unspecified transfer credit", List.of()))));
 
         EligibilityState s = viewModel.getState();
         assertEquals(PLAN, s.getPlanId());
         assertEquals(List.of(first.getPlannedCourseId(), second.getPlannedCourseId()),
                 new ArrayList<>(s.getCourses().keySet()));
-        assertEquals(List.of("CSC108H1 appears 2 times (retake?)"), s.getPlanWarnings());
+        assertEquals(List.of("MAT1** is an unspecified transfer credit"), s.getPlanWarnings());
         assertEquals("", s.getError());
         assertEquals(1, events.size());
         assertEquals("state", events.get(0).getPropertyName());
         assertSame(s, events.get(0).getNewValue());
+    }
+
+    @Test
+    void groupsWarningsByTermLabel() {
+        PlanWarning retake = new PlanWarning("CSC108H1 appears 2 times (retake?)",
+                List.of(AcademicTerm.fall(2025), AcademicTerm.fall(2026)));
+        PlanWarning exclusion = new PlanWarning("CSC148H1 and CSC111H1 exclude each other",
+                List.of(AcademicTerm.fall(2026)));
+
+        presenter.prepareSuccessView(new CheckEligibilityOutputData(PLAN, Map.of(), List.of(retake, exclusion)));
+
+        EligibilityState s = viewModel.getState();
+        assertEquals(Map.of("Fall 2025", List.of(retake.getText()),
+                "Fall 2026", List.of(retake.getText(), exclusion.getText())), s.getTermWarnings());
+        assertTrue(s.getPlanWarnings().isEmpty());
     }
 
     @Test
@@ -204,6 +221,7 @@ class CheckEligibilityPresenterTest {
         assertEquals("That plan no longer exists.", s.getError());
         assertTrue(s.getCourses().isEmpty());
         assertTrue(s.getPlanWarnings().isEmpty());
+        assertTrue(s.getTermWarnings().isEmpty());
         assertNull(s.getPlanId());
         assertEquals(2, events.size());
     }

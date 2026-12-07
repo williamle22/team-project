@@ -53,6 +53,18 @@ class AcademicPlannerPresenterTest {
     }
 
     @Test
+    void keepsEachPlannedCourseId() {
+        Plan plan = planWithTerms();
+        plan.addCourse("MAT137Y1", Placement.fallWinter(2026, Y));
+
+        presenter.presentRows(TermRow.fromPlan(plan), "");
+
+        PlannerCourse course = new PlannerCourse(plan.getCourses().get(0).getId(), "MAT137Y1");
+        assertEquals(List.of(course), viewModel.getState().getTerms().get(1).getCourses());
+        assertEquals(List.of(course), viewModel.getState().getTerms().get(2).getCourses());
+    }
+
+    @Test
     void addTermSuccessUsesUpdatedPlan() {
         Plan plan = planWithTerms();
 
@@ -85,7 +97,7 @@ class AcademicPlannerPresenterTest {
     }
 
     private static List<String> courseCodes(PlannerTerm term) {
-        return term.getCourses();
+        return term.getCourses().stream().map(PlannerCourse::getCode).collect(Collectors.toList());
     }
 
     private static Plan planWithTerms() {

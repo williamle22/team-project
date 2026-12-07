@@ -1,5 +1,6 @@
 package use_case.check_eligibility;
 
+import entity.term.AcademicTerm;
 import nl.jqno.equalsverifier.EqualsVerifier;
 import org.junit.jupiter.api.Test;
 
@@ -17,6 +18,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CheckEligibilityOutputDataTest {
     private static final UUID PLAN = UUID.randomUUID();
+    private static final PlanWarning RETAKE =
+            new PlanWarning("CSC148H1 appears 2 times (retake?)", List.of(AcademicTerm.fall(2026)));
+    private static final PlanWarning A = new PlanWarning("a", List.of());
 
     private static CourseEligibility course(String code) {
         return new CourseEligibility(UUID.randomUUID(), code, "Fall 2026", MET, List.of(), List.of());
@@ -26,11 +30,11 @@ class CheckEligibilityOutputDataTest {
     void gettersReturnConstructorValues() {
         CourseEligibility c = course("CSC148H1");
         CheckEligibilityOutputData data = new CheckEligibilityOutputData(PLAN, Map.of(c.getPlannedCourseId(), c),
-                List.of("CSC148H1 appears 2 times (retake?)"));
+                List.of(RETAKE));
 
         assertEquals(PLAN, data.getPlanId());
         assertEquals(Map.of(c.getPlannedCourseId(), c), data.getCourses());
-        assertEquals(List.of("CSC148H1 appears 2 times (retake?)"), data.getPlanWarnings());
+        assertEquals(List.of(RETAKE), data.getPlanWarnings());
     }
 
     @Test
@@ -51,17 +55,17 @@ class CheckEligibilityOutputDataTest {
     @Test
     void copiesCollections() {
         Map<UUID, CourseEligibility> courses = new LinkedHashMap<>();
-        List<String> warnings = new ArrayList<>(List.of("a"));
+        List<PlanWarning> warnings = new ArrayList<>(List.of(A));
         CheckEligibilityOutputData data = new CheckEligibilityOutputData(PLAN, courses, warnings);
         CourseEligibility c = course("CSC148H1");
 
         courses.put(c.getPlannedCourseId(), c);
-        warnings.add("b");
+        warnings.add(RETAKE);
 
         assertTrue(data.getCourses().isEmpty());
-        assertEquals(List.of("a"), data.getPlanWarnings());
+        assertEquals(List.of(A), data.getPlanWarnings());
         assertThrows(UnsupportedOperationException.class, () -> data.getCourses().put(c.getPlannedCourseId(), c));
-        assertThrows(UnsupportedOperationException.class, () -> data.getPlanWarnings().add("c"));
+        assertThrows(UnsupportedOperationException.class, () -> data.getPlanWarnings().add(A));
     }
 
     @Test
@@ -84,8 +88,8 @@ class CheckEligibilityOutputDataTest {
     void toStringShowsFields() {
         CourseEligibility c = new CourseEligibility(UUID.randomUUID(), "CSC148H1", "Fall 2026", REVIEW, List.of(),
                 List.of());
-        String s = new CheckEligibilityOutputData(PLAN, Map.of(c.getPlannedCourseId(), c), List.of("warn"))
-                .toString();
+        String s = new CheckEligibilityOutputData(PLAN, Map.of(c.getPlannedCourseId(), c),
+                List.of(new PlanWarning("warn", List.of()))).toString();
 
         assertTrue(s.contains(PLAN.toString()));
         assertTrue(s.contains("CSC148H1"));

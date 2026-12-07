@@ -1,5 +1,6 @@
 package view.dgx;
 
+import interface_adapter.check_eligibility.EligibilityState;
 import interface_adapter.dgx.PlanController;
 import interface_adapter.dgx.PlannerTerm;
 import java.awt.BorderLayout;
@@ -13,6 +14,7 @@ import java.awt.GridBagLayout;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.UnsupportedFlavorException;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import javax.swing.BorderFactory;
@@ -25,6 +27,7 @@ import javax.swing.TransferHandler;
 import javax.swing.UIManager;
 import javax.swing.border.EmptyBorder;
 import view.ScrollSettings;
+import view.eligibility.EligibilityView;
 
 /** Term heading, fixed-height scroll list, and course-removal drop target. */
 final class TermSectionPanel extends JPanel {
@@ -34,6 +37,9 @@ final class TermSectionPanel extends JPanel {
 
     private final UUID planId;
     private final PlanController planController;
+    private final EligibilityView eligibility;
+    private final List<TermRowPanel> rows = new ArrayList<>();
+    private UnderlinedPanel columnHeader;
     private final JPanel termsPanel = new JPanel();
     private final JPanel removeDropZone = new JPanel(new FlowLayout(FlowLayout.CENTER, 6, 5));
     private final JPanel termsSection = new JPanel(new BorderLayout());
@@ -42,10 +48,11 @@ final class TermSectionPanel extends JPanel {
     private JScrollPane termsScrollPane;
     private int headingHeight;
 
-    TermSectionPanel(UUID planId, PlanController planController) {
+    TermSectionPanel(UUID planId, PlanController planController, EligibilityView eligibility) {
         super(new BorderLayout());
         this.planId = planId;
         this.planController = planController;
+        this.eligibility = eligibility;
         setOpaque(false);
 
         termsPanel.setLayout(new BoxLayout(termsPanel, BoxLayout.Y_AXIS));
@@ -53,15 +60,15 @@ final class TermSectionPanel extends JPanel {
 
         termsTopLayout = new CardLayout();
         termsTop = new JPanel(termsTopLayout);
-        JPanel termColumnHeader = columnHeader();
-        termsTop.add(termColumnHeader, HEADER_CARD);
+        columnHeader = columnHeader();
+        termsTop.add(columnHeader, HEADER_CARD);
         JLabel removeHint = new JLabel("--- Drop here to remove course ---");
         removeHint.setForeground(UIManager.getColor("Label.disabledForeground"));
         removeHint.setFont(removeHint.getFont().deriveFont(13f));
         removeDropZone.add(removeHint);
         removeDropZone.setOpaque(false);
         removeDropZone.setBorder(BorderFactory.createLineBorder(new Color(0xC9CDD3)));
-        removeDropZone.setPreferredSize(new Dimension(700, termColumnHeader.getPreferredSize().height));
+        removeDropZone.setPreferredSize(new Dimension(700, columnHeader.getPreferredSize().height));
         removeDropZone.setTransferHandler(createRemoveCourseDropHandler());
         removeHint.setTransferHandler(removeDropZone.getTransferHandler());
         termsTop.add(removeDropZone, REMOVE_CARD);
@@ -96,8 +103,11 @@ final class TermSectionPanel extends JPanel {
 
     void setTerms(List<PlannerTerm> terms) {
         termsPanel.removeAll();
+        rows.clear();
         for (PlannerTerm term : terms) {
-            termsPanel.add(new TermRowPanel(planId, term, planController, this::setCourseDragActive));
+            TermRowPanel row = new TermRowPanel(planId, term, planController, this::setCourseDragActive);
+            rows.add(row);
+            termsPanel.add(row);
         }
         if (terms.isEmpty()) {
             JPanel emptyState = new JPanel(new GridBagLayout());
@@ -108,8 +118,29 @@ final class TermSectionPanel extends JPanel {
             emptyState.setAlignmentX(Component.LEFT_ALIGNMENT);
             termsPanel.add(emptyState);
         }
+        showEligibility();
         termsPanel.revalidate();
         termsPanel.repaint();
+    }
+
+    void showEligibility() {
+        EligibilityState state = eligibility.getState();
+        if (!planId.equals(state.getPlanId())) {
+            state = new EligibilityState();
+        }
+        columnHeader.setWarnings(state.getPlanWarnings());
+        for (TermRowPanel row : rows) {
+            row.showEligibility(state);
+        }
+        repaint();
+    }
+
+    List<TermRowPanel> getRows() {
+        return rows;
+    }
+
+    UnderlinedPanel getColumnHeader() {
+        return columnHeader;
     }
 
     private void setCourseDragActive(boolean active) {
@@ -166,11 +197,9 @@ final class TermSectionPanel extends JPanel {
         };
     }
 
-    private JPanel columnHeader() {
-        JPanel header = new JPanel(new BorderLayout(8, 0));
+    private UnderlinedPanel columnHeader() {
+        UnderlinedPanel header = new UnderlinedPanel(new BorderLayout(8, 0), 4, 8, 5);
         header.setOpaque(false);
-        header.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(0xE5E5E5)), new EmptyBorder(4, 8, 5, 8)));
         JLabel semester = new JLabel("SEMESTER");
         JLabel courses = new JLabel("COURSES");
         Color heading = UIManager.getColor("Label.disabledForeground");

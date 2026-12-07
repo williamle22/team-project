@@ -31,7 +31,7 @@ public final class TermRow {
         for (AcademicTerm term : terms) {
             List<CourseRow> courses = new ArrayList<>();
             for (PlannedCourse course : plan.coursesIn(term)) {
-                courses.add(new CourseRow(course.getCode()));
+                courses.add(new CourseRow(course.getId(), course.getCode()));
             }
             rows.add(new TermRow(term.getYear(), term.getSeason(), courses));
         }

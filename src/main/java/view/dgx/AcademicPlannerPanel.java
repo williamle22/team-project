@@ -27,6 +27,7 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
+import view.eligibility.EligibilityView;
 
 /** Shows the planner heading, terms, and selected programs. */
 public class AcademicPlannerPanel extends JPanel implements PropertyChangeListener {
@@ -43,11 +44,12 @@ public class AcademicPlannerPanel extends JPanel implements PropertyChangeListen
     /** Creates a academic planner panel. */
     public AcademicPlannerPanel(UUID planId, DegreeType degreeType, AcademicPlannerViewModel viewModel,
             PlanController planController, SearchProgramsViewModel searchProgramsViewModel,
-            SearchProgramsController searchProgramsController, GraduationViewModel graduationViewModel) {
+            SearchProgramsController searchProgramsController, GraduationViewModel graduationViewModel,
+            EligibilityView eligibility) {
         super(new BorderLayout(8, 8));
         this.planId = planId;
         this.planController = planController;
-        this.termSection = new TermSectionPanel(planId, planController);
+        this.termSection = new TermSectionPanel(planId, planController, eligibility);
         this.degreeSection = new DegreeSectionPanel(degreeType, () -> seeDetails.run(), graduationViewModel);
         this.programSection = new ProgramSectionPanel(planId, viewModel, searchProgramsViewModel,
                 searchProgramsController, planController, graduationViewModel);
@@ -86,6 +88,10 @@ public class AcademicPlannerPanel extends JPanel implements PropertyChangeListen
 
     public void setRefreshGraduationAction(Runnable refreshGraduation) {
         this.refreshGraduation = refreshGraduation;
+    }
+
+    public void showEligibility() {
+        termSection.showEligibility();
     }
 
     /** Refreshes the graduation evaluation. */

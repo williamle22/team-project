@@ -3,7 +3,6 @@ package interface_adapter.dgx;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
-import use_case.CourseRow;
 import use_case.ProgramRow;
 import use_case.TermRow;
 import use_case.add_course_to_plan.AddCourseToPlanOutputBoundary;
@@ -45,7 +44,10 @@ public final class AcademicPlannerPresenter
                 rows.stream()
                         .map(row
                                 -> new PlannerTerm(row.getYear(), row.getSeason().name(),
-                                        row.getCourses().stream().map(CourseRow::getCode).collect(Collectors.toList())))
+                                        row.getCourses()
+                                                .stream()
+                                                .map(c -> new PlannerCourse(c.getPlannedCourseId(), c.getCode()))
+                                                .collect(Collectors.toList())))
                         .collect(Collectors.toList());
         AcademicPlannerState current = viewModel.getState();
         viewModel.setState(

@@ -25,6 +25,18 @@ class WarningListTest {
     }
 
     @Test
+    void tooltipHasABoldHeadingThenOneLinePerWarning() {
+        assertEquals("<html><b>Missing CSC108H1</b><br>• a<br>• b &lt; c</html>",
+                WarningList.tooltip("Missing CSC108H1", List.of("a", "b < c")));
+    }
+
+    @Test
+    void tooltipSkipsAnEmptyHeading() {
+        assertEquals("<html>• a</html>", WarningList.tooltip("", List.of("a")));
+        assertEquals("<html><b>Requirements met</b></html>", WarningList.tooltip("Requirements met", List.of()));
+    }
+
+    @Test
     void showsNothingForNoWarnings() {
         assertEquals("", WarningList.text(List.of()));
     }

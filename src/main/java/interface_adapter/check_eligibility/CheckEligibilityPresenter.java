@@ -1,6 +1,8 @@
 package interface_adapter.check_eligibility;
 
 import entity.evaluation.Status;
+import entity.term.AcademicTerm;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -13,6 +15,7 @@ import use_case.check_eligibility.CheckEligibilityOutputBoundary;
 import use_case.check_eligibility.CheckEligibilityOutputData;
 import use_case.check_eligibility.CourseEligibility;
 import use_case.check_eligibility.EligibilityLine;
+import use_case.check_eligibility.PlanWarning;
 
 /**
  * Turns Use Case 8's results into view lines and a one-line summary for each course. The summary names the deepest line
@@ -39,7 +42,21 @@ public final class CheckEligibilityPresenter implements CheckEligibilityOutputBo
         EligibilityState state = new EligibilityState();
         state.setPlanId(data.getPlanId());
         state.setCourses(courses);
-        state.setPlanWarnings(data.getPlanWarnings());
+        List<String> planWarnings = new ArrayList<>();
+        Map<String, List<String>> termWarnings = new LinkedHashMap<>();
+
+        for (PlanWarning w : data.getPlanWarnings()) {
+            if (w.getTerms().isEmpty()) {
+                planWarnings.add(w.getText());
+            }
+
+            for (AcademicTerm term : w.getTerms()) {
+                termWarnings.computeIfAbsent(term.toString(), t -> new ArrayList<>()).add(w.getText());
+            }
+        }
+
+        state.setPlanWarnings(planWarnings);
+        state.setTermWarnings(termWarnings);
 
         update(state);
     }

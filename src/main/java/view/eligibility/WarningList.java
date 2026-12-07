@@ -4,6 +4,7 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
+import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JTextArea;
 import javax.swing.UIManager;
@@ -43,6 +44,17 @@ public final class WarningList extends JTextArea {
             sb.append(sb.length() == 0 ? "" : "\n").append("• ").append(w);
         }
         return sb.toString();
+    }
+
+    public static String tooltip(String heading, List<String> warnings) {
+        List<String> lines = new ArrayList<>();
+        if (!heading.isEmpty()) {
+            lines.add("<b>" + escape(heading) + "</b>");
+        }
+        for (String w : warnings) {
+            lines.add("• " + escape(w));
+        }
+        return "<html>" + String.join("<br>", lines) + "</html>";
     }
 
     static String escape(String s) {
