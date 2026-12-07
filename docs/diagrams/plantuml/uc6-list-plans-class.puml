@@ -8,9 +8,8 @@ skinparam classBackgroundColor white
 hide empty members
 
 package "Frameworks & Drivers" as UI #D4E4F6 {
-  class PlannerWorkspacePanel
-  class AppBuilder {
-    + showPlan(planId)
+  class PlannerWorkspacePanel {
+    - planSelected : Consumer<UUID>
   }
 }
 
@@ -64,9 +63,6 @@ PlanRepository <|.. JsonPlanRepository
 PlanReader ..> Plan
 PlanRepository ..> PlanSummary
 ListPlansOutputBoundary ..> PlanSummary
-PlannerWorkspacePanel ..> AppBuilder : selection callback
-AppBuilder --> PlanRepository
-AppBuilder ..> PlanSelectionController : initial load
 
 legend bottom
 PlannerWorkspacePanel listens for plan selection state changes.

@@ -52,7 +52,7 @@ package "Frameworks & Drivers" as DATA #D4E4F6 {
   class JsonPlanRepository
 }
 
-TermRowPanel --> PlanController
+TermRowPanel ..> PlanController
 PlanController --> RemoveTermInputBoundary
 RemoveTermInputBoundary <|.. RemoveTermInteractor
 RemoveTermInteractor --> RemoveTermOutputBoundary

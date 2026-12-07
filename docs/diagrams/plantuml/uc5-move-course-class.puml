@@ -56,7 +56,7 @@ package "Frameworks & Drivers" as DATA #D4E4F6 {
   class LiveCatalogRepository
 }
 
-TermRowPanel --> PlanController
+TermRowPanel ..> PlanController
 PlanController --> AddCourseToPlanInputBoundary
 AddCourseToPlanInputBoundary <|.. AddCourseToPlanInteractor
 AddCourseToPlanInteractor --> AddCourseToPlanOutputBoundary

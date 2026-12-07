@@ -17,6 +17,9 @@ box "Interface Adapters" #D3EDD4
   participant PlanController as Controller
   participant AcademicPlannerPresenter as Presenter
   participant AcademicPlannerViewModel as ViewModel
+  participant RecordGradesController as Grades
+  participant GradesViewModel as GradesModel
+  participant CheckEligibilityController as Eligibility
 end box
 box "Application Business Rules" #F9D3CF
   participant AddProgramToPlanInteractor as Interactor
@@ -63,12 +66,12 @@ Interactor -> Interactor : Build updated rows with ProgramRow.fromPlan(plan, cat
 Interactor -> Presenter : prepareSuccessView(AddProgramToPlanOutputData)
 Presenter -> ViewModel : setState(AcademicPlannerState)
 Presenter -> ViewModel : firePropertyChanged()
+ViewModel -> Grades : show(planId) via planner state listener
+ref over Grades, GradesModel : UC9 loads grades and publishes grades state
+GradesModel -> Eligibility : execute(planId) (UC8) via grades state listener
 ViewModel -> Programs : propertyChange(event)
 Programs -> Programs : Redraw program cards and message
 ViewModel -> Planner : propertyChange(event)
 Planner -> Planner : Redraw term rows and message
-note over Planner, ViewModel
-  The state event also refreshes grades (UC9)
-  and graduation progress (UC10).
-end note
+Planner -> Planner : refreshGraduationEvaluation() (UC10)
 @enduml
