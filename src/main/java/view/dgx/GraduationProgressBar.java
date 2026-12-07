@@ -7,9 +7,11 @@ import interface_adapter.check_graduation.ProgramView;
 import java.awt.Dimension;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.util.List;
 import java.util.Objects;
 import javax.swing.JProgressBar;
 import javax.swing.SwingUtilities;
+import view.eligibility.WarningList;
 
 /** Compact progress bar for a degree or program, backed by the latest graduation evaluation. */
 final class GraduationProgressBar extends JProgressBar implements PropertyChangeListener {
@@ -80,8 +82,8 @@ final class GraduationProgressBar extends JProgressBar implements PropertyChange
         int percent = (int) Math.round(100.0 * counts[0] / counts[1]);
         setValue(percent);
         setString(percent + "%");
-        setToolTipText(title + ": " + counts[0] + " of " + counts[1]
-                + " evaluated requirement rows met; review rows count as incomplete.");
+        setToolTipText(WarningList.tooltip("", List.of(title + ": " + counts[0] + " of " + counts[1]
+                + " evaluated requirement rows met; review rows count as incomplete."), List.of()));
         getAccessibleContext().setAccessibleName(title + " " + percent + "%");
     }
 

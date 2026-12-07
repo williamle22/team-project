@@ -4,6 +4,7 @@ import interface_adapter.build_timetable.GridBlock;
 import interface_adapter.build_timetable.TermGrid;
 import java.awt.BasicStroke;
 import java.awt.Color;
+import java.awt.Cursor;
 import java.awt.Desktop;
 import java.awt.Dimension;
 import java.awt.Font;
@@ -11,6 +12,7 @@ import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Point;
+import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -21,45 +23,73 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import javax.swing.JComponent;
 import javax.swing.ToolTipManager;
 import javax.swing.UIManager;
+import view.CourseFocus;
 
 /**
  * Draws one term's meetings on a Monday-to-Friday grid. The grid shows 9:00-17:00, and grows to fit earlier or later
- * meetings. Overlapping meetings sit side by side, with a red outline if they conflict. Clicking a meeting opens its
- * building on the campus map. It doesn't show weekend meetings.
+ * meetings. Overlapping meetings sit side by side, with a red outline if they conflict. Clicking a meeting selects its
+ * course, and clicking its location opens the building on the campus map. It doesn't show weekend meetings.
  */
 public final class WeekGrid extends JComponent {
     private static final Color[] PALETTE = {new Color(0x90CAF9), new Color(0xA5D6A7), new Color(0xFFCC80),
             new Color(0xCE93D8), new Color(0x80CBC4), new Color(0xF48FB1), new Color(0xE6EE9C), new Color(0xBCAAA4)};
     private static final Color CONFLICT = new Color(0xC62828);
     private static final Color BLOCK_TEXT = new Color(0x212121);
+    private static final Color LINK = new Color(0x1A5FB4);
     private static final String[] DAYS = {"Mon", "Tue", "Wed", "Thu", "Fri"};
     private static final int GUTTER = 48;
     private static final int HEADER = 24;
+    private static final int BLOCK_PADDING = 10;
 
     private TermGrid grid = new TermGrid("", List.of());
     private int[] lane = new int[0];
     private int[] laneCount = new int[0];
+    private CourseFocus focus = new CourseFocus(code -> {}, () -> {});
+    private Consumer<String> mapOpener = WeekGrid::openMap;
+    private int active = -1;
 
     /** Creates a grid with no meetings. */
     public WeekGrid() {
-        addMouseListener(new MouseAdapter() {
+        MouseAdapter mouse = new MouseAdapter() {
             @Override
-            public void mouseClicked(MouseEvent e) {
-                blockAt(e.getPoint()).flatMap(GridBlock::getMapUrl).ifPresent(WeekGrid::openMap);
+            public void mousePressed(MouseEvent e) {
+                press(e.getPoint());
             }
-        });
+
+            @Override
+            public void mouseMoved(MouseEvent e) {
+                setCursor(linkAt(e.getPoint()).isPresent() ? Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)
+                        : Cursor.getDefaultCursor());
+            }
+        };
+        addMouseListener(mouse);
+        addMouseMotionListener(mouse);
 
         ToolTipManager.sharedInstance().registerComponent(this);
+    }
+
+    public void setCourseFocus(CourseFocus focus) {
+        this.focus = focus;
+    }
+
+    void setMapOpener(Consumer<String> mapOpener) {
+        this.mapOpener = mapOpener;
+    }
+
+    int getActive() {
+        return active;
     }
 
     /** Shows the meetings in {@code grid}. */
     public void setGrid(TermGrid grid) {
         this.grid = grid;
+        active = -1;
         assignLanes();
         repaint();
     }
@@ -70,12 +100,32 @@ public final class WeekGrid extends JComponent {
     }
 
     @Override
+    public Dimension getMinimumSize() {
+        FontMetrics fm = getFontMetrics(getFont().deriveFont(Font.BOLD));
+        int column = 0;
+        for (int i = 0; i < grid.getBlocks().size(); i++) {
+            GridBlock block = grid.getBlocks().get(i);
+            int text = fm.stringWidth(block.getSubtitle());
+            for (String word : block.getTitle().split(" ")) {
+                text = Math.max(text, fm.stringWidth(word));
+            }
+            column = Math.max(column, (text + BLOCK_PADDING) * laneCount[i]);
+        }
+        int hour = fm.getHeight() * 3 + BLOCK_PADDING;
+        return new Dimension(GUTTER + 5 * column, HEADER + (lastHour() - firstHour()) * hour);
+    }
+
+    @Override
     public String getToolTipText(MouseEvent e) {
-        return blockAt(e.getPoint())
-                .map(b
-                        -> b.getTitle() + (b.getSubtitle().isEmpty() ? "" : ", " + b.getSubtitle())
-                                + (b.getMapUrl().isPresent() ? " (click to open the campus map)" : ""))
-                .orElse(null);
+        if (linkAt(e.getPoint()).isPresent()) {
+            return "Open in the campus map";
+        }
+        int index = indexAt(e.getPoint());
+        if (index < 0) {
+            return null;
+        }
+        GridBlock b = grid.getBlocks().get(index);
+        return b.getTitle() + (b.getSubtitle().isEmpty() ? "" : ", " + b.getSubtitle());
     }
 
     @Override
@@ -128,22 +178,32 @@ public final class WeekGrid extends JComponent {
 
         g2.setColor(PALETTE[block.getColour() % PALETTE.length]);
         g2.fill(shape);
-        if (block.isConflicting()) {
-            g2.setColor(CONFLICT);
-            g2.setStroke(new BasicStroke(2));
+        if (block.isConflicting() || index == active) {
+            g2.setColor(block.isConflicting() ? CONFLICT : BLOCK_TEXT);
+            g2.setStroke(new BasicStroke(index == active ? 3 : 2));
             g2.draw(shape);
         }
 
         Graphics2D text = (Graphics2D) g2.create();
         text.clip(shape);
         text.setColor(BLOCK_TEXT);
-        text.setFont(text.getFont().deriveFont(Font.BOLD));
+        text.setFont(getFont().deriveFont(Font.BOLD));
         FontMetrics fm = text.getFontMetrics();
         int x = (int) shape.getX() + 4;
         int y = (int) shape.getY() + 2 + fm.getAscent();
-        text.drawString(block.getTitle(), x, y);
-        text.setFont(text.getFont().deriveFont(Font.PLAIN));
-        text.drawString(block.getSubtitle(), x, y + fm.getHeight());
+        for (String word : block.getTitle().split(" ")) {
+            text.drawString(word, x, y);
+            y += fm.getHeight();
+        }
+
+        Rectangle location = locationBounds(index);
+        text.setFont(getFont().deriveFont(Font.PLAIN));
+        int baseline = location.y + text.getFontMetrics().getAscent();
+        if (block.getMapUrl().isPresent()) {
+            text.setColor(LINK);
+            text.drawLine(location.x, baseline + 1, location.x + location.width, baseline + 1);
+        }
+        text.drawString(block.getSubtitle(), location.x, baseline);
         text.dispose();
     }
 
@@ -210,16 +270,51 @@ public final class WeekGrid extends JComponent {
         return new RoundRectangle2D.Double(x, y, width, height, 8, 8);
     }
 
-    private Optional<GridBlock> blockAt(Point point) {
-        List<GridBlock> blocks = grid.getBlocks();
+    private Rectangle locationBounds(int index) {
+        GridBlock block = grid.getBlocks().get(index);
+        RoundRectangle2D shape = bounds(index);
+        FontMetrics bold = getFontMetrics(getFont().deriveFont(Font.BOLD));
+        FontMetrics plain = getFontMetrics(getFont().deriveFont(Font.PLAIN));
+        int top = (int) shape.getY() + 2 + bold.getHeight() * block.getTitle().split(" ").length;
+        return new Rectangle((int) shape.getX() + 4, top, plain.stringWidth(block.getSubtitle()), plain.getHeight());
+    }
 
-        for (int i = blocks.size() - 1; i >= 0; i--) {
+    private Optional<String> linkAt(Point point) {
+        int index = indexAt(point);
+        if (index < 0 || !locationBounds(index).intersection(bounds(index).getBounds()).contains(point)) {
+            return Optional.empty();
+        }
+        return grid.getBlocks().get(index).getMapUrl();
+    }
+
+    private void press(Point point) {
+        Optional<String> link = linkAt(point);
+        if (link.isPresent()) {
+            mapOpener.accept(link.get());
+            return;
+        }
+        int index = indexAt(point);
+        if (index < 0) {
+            focus.deactivate();
+            return;
+        }
+        active = index;
+        String code = grid.getBlocks().get(index).getCourseCode();
+        focus.activate(this, code, code, () -> {
+            active = -1;
+            repaint();
+        });
+        repaint();
+    }
+
+    private int indexAt(Point point) {
+        for (int i = grid.getBlocks().size() - 1; i >= 0; i--) {
             if (bounds(i).contains(point)) {
-                return Optional.of(blocks.get(i));
+                return i;
             }
         }
 
-        return Optional.empty();
+        return -1;
     }
 
     private static void openMap(String url) {

@@ -43,27 +43,36 @@ class EligibilityLineTest {
     }
 
     @Test
+    void calendarTextDefaultsToEmpty() {
+        assertEquals("", CSC108.getCalendarText());
+        assertEquals("Prerequisite: CSC108H1",
+                new EligibilityLine("Prerequisites", MET, null, List.of(), "Prerequisite: CSC108H1").getCalendarText());
+    }
+
+    @Test
     void rejectsNulls() {
         assertThrows(NullPointerException.class, () -> new EligibilityLine(null, MET, null, List.of()));
         assertThrows(NullPointerException.class, () -> new EligibilityLine("a", null, null, List.of()));
         assertThrows(NullPointerException.class, () -> new EligibilityLine("a", MET, null, null));
+        assertThrows(NullPointerException.class, () -> new EligibilityLine("a", MET, null, List.of(), null));
     }
 
     @Test
     void equalsAndHashCode() {
         EqualsVerifier.forClass(EligibilityLine.class)
                 .withPrefabValues(EligibilityLine.class, CSC108, new EligibilityLine("b", NOT_MET, null, List.of()))
-                .withNonnullFields("text", "status", "children")
+                .withNonnullFields("text", "status", "children", "calendarText")
                 .verify();
     }
 
     @Test
     void toStringShowsFields() {
-        String s = new EligibilityLine("One of:", NOT_MET, "not taken", List.of(CSC108)).toString();
+        String s = new EligibilityLine("One of:", NOT_MET, "not taken", List.of(CSC108), "Prerequisite: X").toString();
 
         assertTrue(s.contains("One of:"));
         assertTrue(s.contains("NOT_MET"));
         assertTrue(s.contains("not taken"));
         assertTrue(s.contains("CSC108H1"));
+        assertTrue(s.contains("Prerequisite: X"));
     }
 }

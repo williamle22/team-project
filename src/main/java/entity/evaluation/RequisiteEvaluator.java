@@ -17,6 +17,7 @@ import entity.requirement.Requirement;
 import entity.requirement.RequirementPrinter;
 import entity.requirement.RequirementVisitor;
 import entity.requirement.RowRefReq;
+import entity.requirement.TextKind;
 import entity.requirement.TextReq;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -35,7 +36,8 @@ import java.util.stream.Collectors;
  * Evaluates a requisite against an {@link AcademicSnapshot}. Each node that isn't {@code MET} says what's missing, such
  * as "needs at least 60% in CSC148H1; you have 55%". Requirements that the app can't check, such as free text or a GPA
  * in a named subject, give {@code REVIEW}. An unspecified transfer credit that could be a required course, such as
- * {@code MAT1**} for {@code MAT135H1}, gives {@code REVIEW}.
+ * {@code MAT1**} for {@code MAT135H1}, gives {@code REVIEW}. A free-text requirement about transfer credits gives
+ * {@code MET} if the transcript has no transfer credits.
  */
 public final class RequisiteEvaluator implements RequirementVisitor<EvaluationNode> {
     private final AcademicSnapshot snapshot;
@@ -174,6 +176,8 @@ public final class RequisiteEvaluator implements RequirementVisitor<EvaluationNo
             counted.add(r.getCode());
         }
 
+        double found = yes;
+
         if (node.getMaxAmount().isPresent()) {
             yes = Math.min(yes, node.getMaxAmount().get());
             maybe = Math.min(maybe, node.getMaxAmount().get());
@@ -189,8 +193,10 @@ public final class RequisiteEvaluator implements RequirementVisitor<EvaluationNo
             s = Status.NOT_MET;
         }
 
-        return EvaluationNode.leaf(
-                node, s, s == Status.MET ? null : yes + " of " + node.getAmount() + " credits", counted);
+        boolean limit = node.getMaxAmount().isPresent() && node.getAmount() == 0;
+        String progress = limit ? String.format("%.1f/%.1f max", found, node.getMaxAmount().get())
+                                : String.format("%.1f/%.1f", yes, node.getAmount());
+        return EvaluationNode.leaf(node, s, progress, counted);
     }
 
     /**
@@ -240,12 +246,13 @@ public final class RequisiteEvaluator implements RequirementVisitor<EvaluationNo
             return EvaluationNode.leaf(node, Status.REVIEW, "needs a CGPA of " + node.getMinGpa() + "; CGPA unknown");
         }
 
+        String yours = String.format("%.2f", cgpa.getAsDouble());
+
         if (cgpa.getAsDouble() >= node.getMinGpa()) {
-            return EvaluationNode.leaf(node, Status.MET, null);
+            return EvaluationNode.leaf(node, Status.MET, "CGPA: " + yours);
         }
 
-        return EvaluationNode.leaf(
-                node, Status.NOT_MET, "needs a CGPA of " + node.getMinGpa() + "; you have " + cgpa.getAsDouble());
+        return EvaluationNode.leaf(node, Status.NOT_MET, "CGPA: " + yours + "; needs " + node.getMinGpa());
     }
 
     @Override
@@ -314,6 +321,11 @@ public final class RequisiteEvaluator implements RequirementVisitor<EvaluationNo
 
     @Override
     public EvaluationNode visitText(TextReq node) {
+        boolean aboutTransfer = node.getKind() == TextKind.OTHER
+                && node.getText().toLowerCase(Locale.ROOT).contains("transfer credit");
+        if (aboutTransfer && transcript.allRecords().stream().noneMatch(CourseRecord::isTransfer)) {
+            return EvaluationNode.leaf(node, Status.MET, null);
+        }
         return EvaluationNode.leaf(node, Status.REVIEW, node.getText());
     }
 

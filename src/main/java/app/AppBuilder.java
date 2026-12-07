@@ -5,13 +5,17 @@ import data_access.catalog.HttpCatalogDownloader;
 import data_access.catalog.LiveCatalogRepository;
 import data_access.catalog.SqliteCatalogLoader;
 import data_access.course_eval.SqliteCourseEvalReader;
-import data_access.plan.InMemoryPlanRepository;
 import data_access.degree.ResourceDegreeRepository;
 import data_access.plan.JsonPlanRepository;
+import data_access.timetable.EasiTimetableClient;
+import data_access.timetable.TtbJsonMapper;
 import entity.evaluation.EligibilityEvaluator;
 import entity.plan.CreditWeights;
 import entity.plan.GpaCalculator;
 import entity.plan.Plan;
+import interface_adapter.build_timetable.BuildTimetableController;
+import interface_adapter.build_timetable.BuildTimetablePresenter;
+import interface_adapter.build_timetable.TimetableViewModel;
 import interface_adapter.check_eligibility.CheckEligibilityController;
 import interface_adapter.check_eligibility.CheckEligibilityPresenter;
 import interface_adapter.check_eligibility.EligibilityViewModel;
@@ -40,19 +44,24 @@ import interface_adapter.view_course_details.ViewCourseDetailsViewModel;
 import interface_adapter.view_course_evals.ViewCourseEvalsController;
 import interface_adapter.view_course_evals.ViewCourseEvalsPresenter;
 import interface_adapter.view_course_evals.ViewCourseEvalsViewModel;
+import use_case.build_timetable.BuildTimetableInteractor;
 import use_case.view_course_details.ViewCourseDetailsInteractor;
-
-import java.awt.*;
+import java.awt.BorderLayout;
+import java.awt.Dimension;
+import java.awt.Frame;
+import java.awt.GraphicsEnvironment;
+import java.awt.Insets;
+import java.awt.Rectangle;
+import java.awt.Window;
 import java.time.Clock;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import javax.swing.JDialog;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
-import javax.swing.*;
-
+import javax.swing.SwingUtilities;
 import use_case.CurrentAcademicYear;
-import use_case.PlanReader;
 import use_case.PlanRepository;
 import use_case.ProgramRow;
 import use_case.SnapshotFactory;
@@ -82,11 +91,12 @@ import use_case.search_programs.SearchProgramsInteractor;
 import use_case.select_plan.SelectPlanInteractor;
 import use_case.sync_catalog.SyncCatalogInputBoundary;
 import use_case.sync_catalog.SyncCatalogInteractor;
-import use_case.TermRow;
 import use_case.view_course_evals.ViewCourseEvalsInteractor;
 import use_case.update_program_status.UpdateProgramStatusInputBoundary;
 import use_case.update_program_status.UpdateProgramStatusInteractor;
 import view.CatalogStatusBar;
+import view.CourseFocus;
+import view.ProportionalSplitPane;
 import view.SearchPanel;
 import view.dgx.AcademicPlannerPanel;
 import view.dgx.DgxPane;
@@ -94,7 +104,6 @@ import view.dgx.PlannerWorkspacePanel;
 import view.CourseDetailsPanel;
 import view.eligibility.EligibilityView;
 import view.CourseEvalsPanel;
-import view.graduation.GraduationPanel;
 import interface_adapter.import_export_plans.ImportExportPlansController;
 import interface_adapter.import_export_plans.ImportExportPlansPresenter;
 import interface_adapter.import_export_plans.ImportExportPlansViewModel;
@@ -107,6 +116,7 @@ import view.GradesPanel;
 import view.plan.ImportExportButtons;
 import data_access.plan.JsonPlanFiles;
 import data_access.plan.PlanJsonMapper;
+import view.timetable.TimetableView;
 
 /**
  * Builds the main window. Each {@code add} method connects one use case and its view. Pass {@code catalog} to every use
@@ -117,8 +127,30 @@ public final class AppBuilder {
     private final LiveCatalogRepository catalog = new LiveCatalogRepository();
     private final PlanRepository plans = new JsonPlanRepository(config.dataDirectory().resolve("plans.json"));
     // CENTER is free for main views (CardLayout + ViewManagerModel)
-    private final JPanel root = new JPanel(new BorderLayout());
+    private final JPanel root = new JPanel(new BorderLayout()) {
+        @Override
+        public void doLayout() {
+            super.doLayout();
+            Window window = SwingUtilities.getWindowAncestor(this);
+            if (window != null) {
+                Insets insets = window.getInsets();
+                Dimension min = getMinimumSize();
+                window.setMinimumSize(new Dimension(min.width + insets.left + insets.right,
+                        min.height + insets.top + insets.bottom));
+            }
+        }
+    };
     private Runnable refreshCurrentPrograms = () -> {};
+    private Runnable refreshEligibility = () -> {};
+    private final CourseFocus courseFocus = new CourseFocus(code -> {
+        if (this.courseDetailsController != null) {
+            this.courseDetailsController.execute(code);
+        }
+    }, () -> {
+        if (this.courseDetailsPanel != null) {
+            this.courseDetailsPanel.clear();
+        }
+    });
     private PlannerWorkspacePanel plannerWorkspace;
     private final SyncCatalogViewModel syncCatalogViewModel = new SyncCatalogViewModel();
 
@@ -134,6 +166,7 @@ public final class AppBuilder {
     private UUID currentPlanId;
     private RecordGradesController gradesController;
     private GradesPanel gradesPanel;
+    private TimetableView timetableView;
 
     /**
      * Adds Use Case 1 (Sync Catalog), with its status bar at the bottom of the window. After the window shows, call
@@ -169,8 +202,8 @@ public final class AppBuilder {
         return this;
     }
 
-    /** Sets up Use Case 8 (Check Eligibility), which reads plans from {@code plans}. */
-    public AppBuilder addEligibility(PlanReader plans) {
+    /** Sets up Use Case 8 (Check Eligibility). */
+    public AppBuilder addEligibility() {
         EligibilityViewModel viewModel = new EligibilityViewModel();
         CheckEligibilityInteractor interactor = new CheckEligibilityInteractor(plans, catalog,
                 new SnapshotFactory(catalog, new GpaCalculator(CreditWeights.FROM_CODE)),
@@ -179,6 +212,17 @@ public final class AppBuilder {
 
         checkEligibilityController = new CheckEligibilityController(interactor);
         eligibilityView = new EligibilityView(viewModel);
+        eligibilityView.addChangeListener(() -> refreshEligibility.run());
+
+        syncCatalogViewModel.addPropertyChangeListener(e -> {
+            if (!syncCatalogViewModel.getState().isLoading()) {
+                SwingUtilities.invokeLater(() -> {
+                    if (currentPlanId != null) {
+                        checkEligibilityController.execute(currentPlanId);
+                    }
+                });
+            }
+        });
 
         return this;
     }
@@ -190,9 +234,11 @@ public final class AppBuilder {
                 new ViewCourseDetailsInteractor(catalog, new ViewCourseDetailsPresenter(viewModel)));
         courseDetailsPanel = new CourseDetailsPanel(viewModel);
 
-        searchPanel.setOnCourseSelected(code -> courseDetailsController.execute(code));
+        searchPanel.setOnCourseSelected(
+                code -> courseFocus.activate(searchPanel, code, code, searchPanel::clearSelection));
+        courseFocus.setPicker(searchPanel::showCourse);
+        courseFocus.ignore(courseDetailsPanel);
 
-        root.add(courseDetailsPanel, BorderLayout.EAST);
         return this;
     }
 
@@ -228,6 +274,20 @@ public final class AppBuilder {
             }
         });
         gradesPanel = new GradesPanel(viewModel, gradesController);
+        gradesPanel.setCourseFocus(courseFocus);
+        return this;
+    }
+
+    /** Adds Use Case 11 (Build Timetable), shown as the Timetable tab. */
+    public AppBuilder addTimetable() {
+        TimetableViewModel viewModel = new TimetableViewModel();
+        BuildTimetablePresenter presenter = new BuildTimetablePresenter(viewModel);
+        BuildTimetableController controller = new BuildTimetableController(
+                new BuildTimetableInteractor(plans, new EasiTimetableClient(config.ttbUrl(), new TtbJsonMapper()),
+                        new CurrentAcademicYear(Clock.systemDefaultZone()), presenter),
+                presenter);
+        timetableView = new TimetableView(viewModel, controller);
+        timetableView.setCourseFocus(courseFocus);
         return this;
     }
 
@@ -245,7 +305,6 @@ public final class AppBuilder {
         plannerWorkspace = new PlannerWorkspacePanel(planSelectionViewModel, planSelectionController);
         plannerWorkspace.setPlanSelectedAction(this::showPlan);
         planSelectionController.load();
-        root.add(plannerWorkspace, BorderLayout.CENTER);
 
         syncCatalogViewModel.addPropertyChangeListener(e -> {
             if (!syncCatalogViewModel.getState().isLoading()) {
@@ -329,23 +388,28 @@ public final class AppBuilder {
         CheckGraduationController graduationController = new CheckGraduationController(
                 new CheckGraduationInteractor(plans, catalog, new ResourceDegreeRepository(),
                         new SnapshotFactory(catalog, new GpaCalculator(CreditWeights.FROM_CODE)), graduationPresenter));
-        GraduationPanel graduationPanel = new GraduationPanel(graduationViewModel, graduationController);
 
         AcademicPlannerPanel academicPlannerPanel = new AcademicPlannerPanel(plan.getId(),
                 plan.getDegree().orElseThrow(() -> new IllegalStateException("The temporary plan has no degree.")),
                 academicPlannerViewModel, planController, searchProgramsViewModel, searchProgramsController,
-                graduationViewModel);
-        return new DgxPane(plan.getId(), searchPanel, academicPlannerPanel, graduationPanel, gradesPanel);
+                graduationViewModel, graduationController, eligibilityView, courseFocus);
+        refreshEligibility = academicPlannerPanel::showEligibility;
+        return new DgxPane(plan.getId(), searchPanel, academicPlannerPanel, gradesPanel, timetableView);
     }
 
     /** Returns the main window. The caller makes it visible. */
     public JFrame build() {
         JFrame frame = new JFrame("Degree Explorer");
 
+        root.add(new ProportionalSplitPane(plannerWorkspace, courseDetailsPanel, 0.75), BorderLayout.CENTER);
+
+        Rectangle screen = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
         frame.setContentPane(root);
-        frame.setSize(1000, 700);
+        frame.setSize(Math.min(1440, screen.width), Math.min(900, screen.height));
+
         frame.setLocationRelativeTo(null);
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        courseFocus.install();
 
         return frame;
     }

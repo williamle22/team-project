@@ -1,7 +1,9 @@
 package interface_adapter.check_graduation;
 
 import entity.evaluation.Status;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.stream.Collectors;
 import use_case.check_graduation.CheckGraduationOutputBoundary;
 import use_case.check_graduation.CheckGraduationOutputData;
@@ -10,7 +12,8 @@ import use_case.check_graduation.RowLine;
 
 /**
  * Turns Use Case 10's results into view lines and a one-line summary. It drops a reason that repeats its line's text,
- * and explains that a CGPA requirement stays unknown until the student enters final grades.
+ * and explains that a CGPA requirement stays unknown until the student enters final grades. It splits the courses that
+ * a line counts into completed and planned courses, and adds each course's term.
  */
 public final class CheckGraduationPresenter implements CheckGraduationOutputBoundary {
     private static final String CGPA_UNKNOWN = "CGPA unknown";
@@ -29,11 +32,17 @@ public final class CheckGraduationPresenter implements CheckGraduationOutputBoun
         state.setProjected(data.isProjected());
         state.setStatus(status(data.getOverall()));
         state.setSummary(summary(data.getOverall(), data.isProjected()));
-        state.setDegree(lineView(data.getDegree()));
-        state.setCombination(lineView(data.getCombination()));
-        state.setNotes(data.getNotes());
+        List<String> completed = data.getCompleted();
+        Map<String, String> placements = data.getPlacements();
+        state.setDegree(lineView(data.getDegree(), completed, placements));
+        state.setCombination(lineView(data.getCombination(), completed, placements));
+        state.setWarnings(data.getWarnings());
+        state.setDegreeNotes(data.getDegreeNotes());
         state.setPrograms(
-                data.getPrograms().stream().map(CheckGraduationPresenter::programView).collect(Collectors.toList()));
+                data.getPrograms()
+                    .stream()
+                    .map(p -> programView(p, completed, placements))
+                    .collect(Collectors.toList()));
 
         update(state);
     }
@@ -51,15 +60,33 @@ public final class CheckGraduationPresenter implements CheckGraduationOutputBoun
         viewModel.firePropertyChanged();
     }
 
-    private static ProgramView programView(ProgramSummary p) {
+    private static ProgramView programView(ProgramSummary p, List<String> completed,
+            Map<String, String> placements) {
         return new ProgramView(p.getCode(), p.getTitle(), status(p.getCompletion().getStatus()),
-                lineView(p.getEnrolment()), lineView(p.getCompletion()), p.getNotes());
+                lineView(p.getEnrolment(), completed, placements), lineView(p.getCompletion(), completed, placements),
+                p.getNotes());
     }
 
-    private static GraduationLineView lineView(RowLine line) {
-        return new GraduationLineView(line.getLabel(), line.getText(), status(line.getStatus()), reason(line),
-                String.join(", ", line.getClaimed()),
-                line.getChildren().stream().map(CheckGraduationPresenter::lineView).collect(Collectors.toList()));
+    private static GraduationLineView lineView(RowLine line, List<String> completed, Map<String, String> placements) {
+        String metBy = line.getClaimed()
+                           .stream()
+                           .filter(completed::contains)
+                           .map(c -> placed(c, placements))
+                           .collect(Collectors.joining(", "));
+        String wouldBeMetBy = line.getClaimed()
+                                  .stream()
+                                  .filter(c -> !completed.contains(c))
+                                  .map(c -> placed(c, placements))
+                                  .collect(Collectors.joining(", "));
+        return new GraduationLineView(line.getLabel(), line.getText(), status(line.getStatus()), reason(line), metBy,
+                wouldBeMetBy, line.getChildren()
+                                  .stream()
+                                  .map(c -> lineView(c, completed, placements))
+                                  .collect(Collectors.toList()));
+    }
+
+    private static String placed(String code, Map<String, String> placements) {
+        return placements.containsKey(code) ? code + " (" + placements.get(code) + ")" : code;
     }
 
     private static String reason(RowLine line) {

@@ -7,7 +7,6 @@ import interface_adapter.manage_plans.PlanSelectionState;
 import interface_adapter.manage_plans.PlanSelectionViewModel;
 import java.awt.BorderLayout;
 import java.awt.Component;
-import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
@@ -24,6 +23,7 @@ import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 import javax.swing.JComponent;
+import view.WrapPanel;
 
 /** Owns the plan selector and the active academic planner workspace. */
 public final class PlannerWorkspacePanel extends JPanel implements PropertyChangeListener {
@@ -37,7 +37,7 @@ public final class PlannerWorkspacePanel extends JPanel implements PropertyChang
     private final JPanel content = new JPanel(new BorderLayout());
     private Consumer<UUID> planSelected = ignored -> {};
     private boolean updatingChoices;
-    private final JPanel selector = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 6));
+    private final JPanel selector = new WrapPanel(8, 6);
 
     /** Creates a planner workspace panel. */
     public PlannerWorkspacePanel(PlanSelectionViewModel viewModel, PlanSelectionController controller) {

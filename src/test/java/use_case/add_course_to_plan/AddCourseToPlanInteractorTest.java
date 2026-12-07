@@ -53,7 +53,7 @@ class AddCourseToPlanInteractorTest {
         assertEquals(1, stored.getCourses().size());
         assertEquals(Placement.fallWinter(2026, F), stored.getCourses().get(0).getPlacement());
         assertEquals(List.of(new TermRow(2026, Season.FALL,
-                        List.of(new CourseRow("CSC148H1")))),
+                        List.of(new CourseRow(stored.getCourses().get(0).getId(), "CSC148H1")))),
                 presenter.data.getTerms());
     }
 

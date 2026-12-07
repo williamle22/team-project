@@ -7,10 +7,10 @@ import java.util.Objects;
 public final class PlannerTerm {
     private final int year;
     private final String season;
-    private final List<String> courses;
+    private final List<PlannerCourse> courses;
 
     /** Creates a planner term. */
-    public PlannerTerm(int year, String season, List<String> courses) {
+    public PlannerTerm(int year, String season, List<PlannerCourse> courses) {
         this.year = year;
         this.season = Objects.requireNonNull(season, "season");
         this.courses = List.copyOf(Objects.requireNonNull(courses, "courses"));
@@ -24,7 +24,7 @@ public final class PlannerTerm {
         return season;
     }
 
-    public List<String> getCourses() {
+    public List<PlannerCourse> getCourses() {
         return courses;
     }
 

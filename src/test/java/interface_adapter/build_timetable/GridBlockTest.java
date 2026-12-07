@@ -26,6 +26,12 @@ class GridBlockTest {
     }
 
     @Test
+    void courseCodeIsTheFirstWordOfTheTitle() {
+        assertEquals("CSC148H1", new GridBlock(1, 600, 660, "CSC148H1 TUT0101", "", null, 0, false).getCourseCode());
+        assertEquals("CSC148H1", new GridBlock(1, 600, 660, "CSC148H1", "", null, 0, false).getCourseCode());
+    }
+
+    @Test
     void missingMapUrlIsEmpty() {
         assertTrue(new GridBlock(1, 600, 660, "a", "", null, 0, false).getMapUrl().isEmpty());
     }
