@@ -417,9 +417,7 @@ PlantUML sources are in [`docs/diagrams/plantuml`](docs/diagrams/plantuml).
 <details>
 <summary>Show diagram</summary>
 
-_Not added yet._
-
-<!-- ![Use Case 3 class diagram](docs/diagrams/images/uc3-view-course-details-class.png) -->
+![Use Case 3 class diagram](docs/diagrams/images/uc3-view-course-details-class.png)
 
 </details>
 
@@ -428,9 +426,7 @@ _Not added yet._
 <details>
 <summary>Show diagram</summary>
 
-_Not added yet._
-
-<!-- ![Use Case 4 class diagram](docs/diagrams/images/uc4-view-course-evaluations-class.png) -->
+![Use Case 4 class diagram](docs/diagrams/images/uc4-view-course-evals-class.png)
 
 </details>
 
