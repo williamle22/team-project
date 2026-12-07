@@ -1,15 +1,116 @@
 @startuml
-'https://plantuml.com/sequence-diagram
+skinparam ParticipantBackgroundColor white
+skinparam ParticipantBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam maxMessageSize 100
+title Use Case 7: Import and Export Plans
 
-autonumber
+actor Student
+box "Frameworks & Drivers" #D4E4F6
+  participant ImportExportButtons as Buttons
+  participant AppBuilder
+end box
+box "Interface Adapters" #D3EDD4
+  participant ImportExportPlansController as Controller
+  participant ImportExportPlansPresenter as Presenter
+  participant ImportExportPlansViewModel as ViewModel
+end box
+box "Application Business Rules" #F9D3CF
+  participant ImportExportPlansInteractor as Interactor
+end box
+box "Frameworks & Drivers" #D4E4F6
+  participant JsonPlanRepository as Repo
+  participant JsonPlanFiles as Files
+  participant PlanJsonMapper as Mapper
+end box
 
-== Initialization ==
+alt Student clicks Export...
+  Student -> Buttons : clicks Export...
+  activate Buttons
+  opt no plan is open
+    Buttons --> Student : "No plan is currently open"
+  end
+  Buttons -> Student : file chooser
+  Student --> Buttons : chosen file
+  opt file already exists
+    Buttons -> Student : "Overwrite it?"
+    Student --> Buttons : Yes (No stops here)
+  end
+  Buttons -> Controller : exportPlan(planId, file)
+  activate Controller
+  Controller -> Interactor : executeExport(inputData)
+  activate Interactor
+  Controller --> Buttons
+  deactivate Controller
+  deactivate Buttons
 
-Alice -> Bob: Authentication Request
-Bob --> Alice: Authentication Response
+  Interactor -> Repo : findPlan(planId)
+  Repo --> Interactor : Optional<Plan>
+  alt plan not found
+    Interactor -> Presenter : prepareFailView(message)
+  else plan found
+    Interactor -> Files : writePlanFile(plan, path)
+    activate Files
+    Files -> Mapper : toJson(plan)
+    Mapper --> Files : JSONObject
+    alt write succeeds
+      Files --> Interactor
+      deactivate Files
+      Interactor -> Presenter : prepareSuccessView(outputData)
+    else PlanStorageException
+      Files --> Interactor : PlanStorageException
+      deactivate Files
+      Interactor -> Presenter : prepareFailView(message)
+    end
+  end
+else Student clicks Import...
+  Student -> Buttons : clicks Import...
+  activate Buttons
+  Buttons -> Student : file chooser
+  Student --> Buttons : chosen file
+  Buttons -> Controller : importPlan(file)
+  activate Controller
+  Controller -> Interactor : executeImport(inputData)
+  activate Interactor
+  Controller --> Buttons
+  deactivate Controller
+  deactivate Buttons
 
-== Repetition ==
+  Interactor -> Files : readPlanFile(path)
+  activate Files
+  Files -> Mapper : fromJson(json)
+  Mapper --> Files : Plan or PlanFormatException
+  alt PlanFormatException or PlanStorageException
+    Files --> Interactor : exception
+    deactivate Files
+    Interactor -> Presenter : prepareFailView(message)
+  else file read and parsed
+    Files --> Interactor : Plan
+    deactivate Files
+    Interactor -> Repo : findPlan(importedPlan.getId())
+    Repo --> Interactor : Optional<Plan>
+    opt same id as a saved plan
+      Interactor -> Interactor : copyWithNewId(), newId = true
+    end
+    Interactor -> Repo : save(plan)
+    Repo --> Interactor
+    Interactor -> Presenter : prepareSuccessView(outputData)
+  end
+end
 
-Alice -> Bob: Another authentication Request
-Alice <-- Bob: another authentication Response
+activate Presenter
+Presenter -> ViewModel : setState(ImportExportPlansState)
+activate ViewModel
+ViewModel -> AppBuilder : propertyChange(evt)
+opt importedPlanId is not null
+  AppBuilder -> AppBuilder : planSelectionController.load()\nthen select(importedPlanId)
+end
+ViewModel -> Buttons : propertyChange(evt)
+Buttons --> Student : message dialog
+ViewModel --> Presenter
+deactivate ViewModel
+Presenter --> Interactor
+deactivate Presenter
+deactivate Interactor
 @enduml

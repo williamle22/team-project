@@ -1,15 +1,113 @@
 @startuml
-'https://plantuml.com/sequence-diagram
+skinparam dpi 150
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 10
+skinparam ranksep 30
+skinparam wrapWidth 220
+skinparam maxMessageSize 100
 
-autonumber
+skinparam package {
+  FontColor black
+  BorderColor white
+  TitleAlignment right
+}
+skinparam class {
+  BackgroundColor white
+  FontColor black
+  BorderColor black
+}
 
-== Initialization ==
+hide empty members
+title Use Case 7: Import and Export Plans
 
-Alice -> Bob: Authentication Request
-Bob --> Alice: Authentication Response
+package "Frameworks & Drivers" as FD2 #D4E4F6 {
+  class ImportExportButtons {
+    + propertyChange(evt) : void
+  }
+}
 
-== Repetition ==
+package "Interface Adapters" as IA #D3EDD4 {
+  class ImportExportPlansController {
+    + exportPlan(planId, file) : void
+    + importPlan(file) : void
+  }
+  class ImportExportPlansPresenter {
+    + prepareSuccessView(data) : void
+    + prepareFailView(message) : void
+  }
+  class ImportExportPlansViewModel {
+    + getState() : State
+    + setState(state) : void
+  }
+  class ImportExportPlansState {
+    - message : String
+    - importedPlanId : UUID
+  }
+}
 
-Alice -> Bob: Another authentication Request
-Alice <-- Bob: another authentication Response
+package "Application Business Rules" as ABR #F9D3CF {
+  interface ImportExportPlansInputBoundary {
+    + executeExport(data) : void
+    + executeImport(data) : void
+  }
+  class ImportExportPlansInteractor {
+    + executeExport(data) : void
+    + executeImport(data) : void
+  }
+  interface ImportExportPlansOutputBoundary {
+    + prepareSuccessView(data) : void
+    + prepareFailView(message) : void
+  }
+  class ImportExportPlansInputData {
+    - planId : UUID
+    - filePath : Path
+  }
+  class ImportExportPlansOutputData {
+    - planName : String
+    - action : String
+    - newId : boolean
+  }
+  interface PlanRepository {
+    + listPlans() : List
+    + save(plan) : void
+    + delete(id) : void
+  }
+  interface PlanFileGateway {
+    + readPlanFile(file) : Plan
+    + writePlanFile(plan, file) : void
+  }
+}
+
+package "Enterprise Business Rules" as EBR #FFF1BF {
+  class Plan {
+    + copyWithNewId() : Plan
+  }
+}
+
+package "Frameworks & Drivers" as FD #D4E4F6 {
+  class JsonPlanRepository
+  class JsonPlanFiles
+  class PlanJsonMapper {
+    + toJson(plan) : JSONObject
+    + fromJson(json) : Plan
+  }
+}
+
+ImportExportButtons -down-> ImportExportPlansController
+ImportExportPlansController -down-> ImportExportPlansInputBoundary
+ImportExportPlansController .down.> ImportExportPlansInputData
+ImportExportPlansInputBoundary <|.down. ImportExportPlansInteractor
+ImportExportPlansInteractor -down-> ImportExportPlansOutputBoundary
+ImportExportPlansOutputBoundary <|.up. ImportExportPlansPresenter
+ImportExportPlansPresenter -down-> ImportExportPlansViewModel
+ImportExportPlansViewModel -down-> ImportExportPlansState
+ImportExportPlansInteractor .down.> ImportExportPlansOutputData
+ImportExportPlansInteractor -down-> PlanRepository
+ImportExportPlansInteractor -down-> PlanFileGateway
+ImportExportPlansInteractor ..> Plan
+PlanRepository <|.down. JsonPlanRepository
+PlanFileGateway <|.down. JsonPlanFiles
+JsonPlanFiles -down-> PlanJsonMapper
+PlanJsonMapper ..> Plan
 @enduml

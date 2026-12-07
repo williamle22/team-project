@@ -1,15 +1,104 @@
 @startuml
-'https://plantuml.com/sequence-diagram
+skinparam ParticipantBackgroundColor white
+skinparam ParticipantBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam maxMessageSize 100
+title Use Case 9: Record Grades and Calculate CGPA
 
-autonumber
+actor Student
+box "Frameworks & Drivers" #D4E4F6
+  participant GradesPanel as Panel
+  participant AppBuilder
+end box
+box "Interface Adapters" #D3EDD4
+  participant RecordGradesController as Controller
+  participant RecordGradesPresenter as Presenter
+  participant GradesViewModel as ViewModel
+end box
+box "Application Business Rules" #F9D3CF
+  participant RecordGradesInteractor as Interactor
+  participant CurrentAcademicYear as Year
+end box
+box "Enterprise Business Rules" #FFF1BF
+  participant GpaCalculator as Gpa
+  participant CreditSummary as Credits
+end box
+box "Frameworks & Drivers" #D4E4F6
+  participant JsonPlanRepository as Repo
+end box
 
-== Initialization ==
+alt a plan is opened or the planner changes
+  AppBuilder -> Controller : show(planId)
+  activate Controller
+  Controller -> Interactor : show(planId)
+  activate Interactor
+  Controller --> AppBuilder
+  deactivate Controller
+else Student edits a Grade cell
+  Student -> Panel : types a grade
+  activate Panel
+  Panel -> Controller : recordGrade(planId, courseId, text)
+  activate Controller
+  Controller -> Interactor : recordGrade(planId, courseId, text)
+  activate Interactor
+  Controller --> Panel
+  deactivate Controller
+  deactivate Panel
+else Student ticks CR/NCR
+  Student -> Panel : ticks the box
+  activate Panel
+  Panel -> Controller : setCrNcr(planId, courseId, crNcr)
+  activate Controller
+  Controller -> Interactor : setCrNcr(planId, courseId, crNcr)
+  activate Interactor
+  Controller --> Panel
+  deactivate Controller
+  deactivate Panel
+end
 
-Alice -> Bob: Authentication Request
-Bob --> Alice: Authentication Response
+Interactor -> Repo : findPlan(planId)
+Repo --> Interactor : Optional<Plan>
 
-== Repetition ==
+alt plan or course missing
+  Interactor -> Presenter : prepareFailView("That plan no longer exists." or\n"That course is no longer in the plan.")
+else text is not a whole number from 0 to 100
+  Interactor -> Presenter : prepareFailView("Enter a whole number from 0 to 100.")
+else valid
+  opt recordGrade or setCrNcr
+    Interactor -> Interactor : plan.replaceCourse(course with new grade or CR/NCR)
+    Interactor -> Repo : save(plan)
+    Repo --> Interactor
+  end
+  Interactor -> Interactor : toOutput(plan):\nsort courses, build letter per course
+  Interactor -> Gpa : cgpa(plan)
+  Gpa --> Interactor : OptionalDouble
+  Interactor -> Year : currentTerm()
+  Year --> Interactor : AcademicTerm
+  Interactor -> Credits : of(plan, weights, term).getCompleted()
+  Credits --> Interactor : double
+  Interactor -> Presenter : prepareSuccessView(GradesOutputData)
+end
 
-Alice -> Bob: Another authentication Request
-Alice <-- Bob: another authentication Response
+activate Presenter
+alt success
+  Presenter -> Presenter : rows and summary\n("CGPA 3.42 · 7.5 credits completed"), error ""
+else fail
+  Presenter -> Presenter : copy previous state, set error
+end
+Presenter -> ViewModel : setState(GradesState)
+Presenter -> ViewModel : firePropertyChanged()
+activate ViewModel
+ViewModel -> Panel : propertyChange(evt)
+Panel -> Panel : redraw summary, error and table rows
+Panel --> Student : updated letter, CGPA, credits (or red error)
+opt UC8 is wired and planId is not null
+  ViewModel -> AppBuilder : propertyChange(evt)
+  AppBuilder -> AppBuilder : checkEligibilityController.execute(planId)
+end
+ViewModel --> Presenter
+deactivate ViewModel
+Presenter --> Interactor
+deactivate Presenter
+deactivate Interactor
 @enduml

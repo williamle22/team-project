@@ -1,15 +1,151 @@
 @startuml
-'https://plantuml.com/sequence-diagram
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 15
+skinparam ranksep 35
 
-autonumber
+skinparam package {
+  FontColor black
+  BorderColor white
+  TitleAlignment right
+}
+skinparam class {
+  BackgroundColor white
+  FontColor black
+  BorderColor black
+}
 
-== Initialization ==
+hide empty members
+title Use Case 9: Record Grades and Calculate CGPA
 
-Alice -> Bob: Authentication Request
-Bob --> Alice: Authentication Response
+package "Frameworks & Drivers" as FD2 #D4E4F6 {
+  class GradesPanel {
+    - currentPlanId : UUID
+    + propertyChange(evt) : void
+  }
+}
 
-== Repetition ==
+package "Interface Adapters" as IA #D3EDD4 {
+  class RecordGradesController {
+    + show(planId) : void
+    + recordGrade(planId, courseId, grade) : void
+    + setCrNcr(planId, courseId, crNcr) : void
+  }
+  class RecordGradesPresenter {
+    + prepareSuccessView(data) : void
+    + prepareFailView(message) : void
+  }
+  class GradesViewModel {
+    - support : PropertyChangeSupport
+    + getState() : GradesState
+    + setState(state) : void
+    + firePropertyChanged() : void
+  }
+  class GradesState {
+    - planId : UUID
+    - summary : String
+    - error : String
+    + copy() : GradesState
+  }
+  class GradeRow {
+    - id : UUID
+    - code : String
+    - term : String
+    - grade : String
+    - letter : String
+    - crNcr : boolean
+  }
+}
 
-Alice -> Bob: Another authentication Request
-Alice <-- Bob: another authentication Response
+package "Application Business Rules" as ABR #F9D3CF {
+  interface RecordGradesInputBoundary {
+    + show(planId) : void
+    + recordGrade(planId, courseId, grade) : void
+    + setCrNcr(planId, courseId, crNcr) : void
+  }
+  class RecordGradesInteractor {
+    - plans : PlanRepository
+    - gpa : GpaCalculator
+    - currentYear : CurrentAcademicYear
+    - presenter : RecordGradesOutputBoundary
+  }
+  interface RecordGradesOutputBoundary {
+    + prepareSuccessView(data) : void
+    + prepareFailView(message) : void
+  }
+  class GradesOutputData {
+    - planId : UUID
+    - cgpa : OptionalDouble
+    - creditsCompleted : double
+  }
+  class CourseGradeData {
+    - id : UUID
+    - code : String
+    - term : String
+    - grade : Integer
+    - letter : String
+    - crNcr : boolean
+  }
+  interface PlanRepository {
+    + findPlan(id) : Optional<Plan>
+    + save(plan) : void
+  }
+  class CurrentAcademicYear {
+    + currentTerm() : AcademicTerm
+  }
+}
+
+package "Enterprise Business Rules" as EBR #FFF1BF {
+  class Plan {
+    + findCourse(id) : Optional<PlannedCourse>
+    + replaceCourse(course) : void
+  }
+  class PlannedCourse {
+    + withGrade(grade) : PlannedCourse
+    + withCrNcr(crNcr) : PlannedCourse
+  }
+  class GpaCalculator {
+    + cgpa(plan) : OptionalDouble
+  }
+  class CreditSummary {
+    + of(plan, weights, term) : CreditSummary
+    + getCompleted() : double
+  }
+  class LetterGrade {
+    + fromPercent(percent) : LetterGrade
+    + getDisplay() : String
+  }
+}
+
+package "Frameworks & Drivers" as FD #D4E4F6 {
+  class JsonPlanRepository
+}
+
+GradesPanel -down-> RecordGradesController
+GradesPanel .up.> GradesViewModel
+RecordGradesController -down-> RecordGradesInputBoundary
+RecordGradesInputBoundary <|.down. RecordGradesInteractor
+RecordGradesInteractor -down-> RecordGradesOutputBoundary
+RecordGradesOutputBoundary <|.up. RecordGradesPresenter
+RecordGradesInteractor .down.> GradesOutputData
+GradesOutputData --> CourseGradeData
+RecordGradesPresenter -down-> GradesViewModel
+RecordGradesPresenter .down.> GradeRow
+GradesViewModel -down-> GradesState
+GradesState --> GradeRow
+
+RecordGradesInteractor -down-> PlanRepository
+RecordGradesInteractor -down-> CurrentAcademicYear
+RecordGradesInteractor -down-> GpaCalculator
+RecordGradesInteractor ..> CreditSummary
+RecordGradesInteractor ..> LetterGrade
+RecordGradesInteractor ..> Plan
+Plan o-- PlannedCourse
+GpaCalculator ..> LetterGrade
+PlanRepository <|.down. JsonPlanRepository
+
+FD2 -[hidden]down- IA
+IA -[hidden]down- ABR
+ABR -[hidden]down- EBR
+EBR -[hidden]down- FD
 @enduml
