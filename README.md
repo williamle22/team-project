@@ -621,7 +621,7 @@ PlantUML sources are in [`docs/diagrams/plantuml`](docs/diagrams/plantuml).
 <details>
 <summary>Show diagram</summary>
 
-![Use Case 4 sequence diagram](docs/diagrams/images/uc4-view-course-evaluations-sequence.png)
+![Use Case 4 sequence diagram](docs/diagrams/images/uc4-view-course-evals-sequence.png)
 
 </details>
 
