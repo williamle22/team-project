@@ -13,6 +13,7 @@ public final class EligibilityLineView {
     private final String reason;
     private final List<EligibilityLineView> children;
 
+    /** Creates a line and its children. */
     public EligibilityLineView(String text, String status, String reason, List<EligibilityLineView> children) {
         this.text = Objects.requireNonNull(text, "text");
         this.status = Objects.requireNonNull(status, "status");
@@ -45,9 +46,7 @@ public final class EligibilityLineView {
             return false;
         }
         EligibilityLineView that = (EligibilityLineView) o;
-        return text.equals(that.text)
-                && status.equals(that.status)
-                && reason.equals(that.reason)
+        return text.equals(that.text) && status.equals(that.status) && reason.equals(that.reason)
                 && children.equals(that.children);
     }
 
@@ -58,7 +57,6 @@ public final class EligibilityLineView {
 
     @Override
     public String toString() {
-        return "EligibilityLineView{" + status + " \"" + text + "\", reason=" + reason + ", children=" + children
-                + "}";
+        return "EligibilityLineView{" + status + " \"" + text + "\", reason=" + reason + ", children=" + children + "}";
     }
 }

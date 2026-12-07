@@ -5,10 +5,12 @@ package use_case.sync_catalog;
  * the server returned an error.
  */
 public class CatalogUnavailableException extends Exception {
+    /** Creates an exception with {@code message}. */
     public CatalogUnavailableException(String message) {
         super(message);
     }
 
+    /** Creates an exception with {@code message}, caused by {@code cause}. */
     public CatalogUnavailableException(String message, Throwable cause) {
         super(message, cause);
     }

@@ -15,10 +15,12 @@ import java.util.Set;
 public final class TimetableChoice {
     private final Map<ActivityType, String> chosen;
 
+    /** Creates a choice that maps each activity type to its chosen activity code. */
     public TimetableChoice(Map<ActivityType, String> chosen) {
         this.chosen = Map.copyOf(Objects.requireNonNull(chosen, "chosen"));
     }
 
+    /** Returns a choice with no activities chosen. */
     public static TimetableChoice empty() {
         return new TimetableChoice(Map.of());
     }
@@ -28,20 +30,24 @@ public final class TimetableChoice {
         return Optional.ofNullable(chosen.get(type));
     }
 
+    /** Returns the activity types with a chosen code. */
     public Set<ActivityType> chosenTypes() {
         return chosen.keySet();
     }
 
+    /** Returns the choice as a read-only map from activity type to activity code. */
     public Map<ActivityType, String> asMap() {
         return chosen;
     }
 
+    /** Returns a copy with {@code activityCode} chosen for {@code type}, replacing any earlier choice. */
     public TimetableChoice with(ActivityType type, String activityCode) {
         Map<ActivityType, String> map = new HashMap<>(chosen);
         map.put(type, activityCode);
         return new TimetableChoice(map);
     }
 
+    /** Returns a copy with no code chosen for {@code type}. */
     public TimetableChoice without(ActivityType type) {
         Map<ActivityType, String> map = new HashMap<>(chosen);
         map.remove(type);

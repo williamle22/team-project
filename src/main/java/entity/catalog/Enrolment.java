@@ -2,7 +2,6 @@ package entity.catalog;
 
 import entity.requirement.ProgramReq;
 import entity.requirement.Requirement;
-
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -17,15 +16,17 @@ public final class Enrolment {
     private final String raw;
 
     /**
+     * Creates a program's enrolment rules.
+     *
      * @throws IllegalArgumentException if {@code req} is {@code null} for a kind other than {@code SUSPENDED}, or
      *     non-null for {@code SUSPENDED}
      */
-    public Enrolment(EnrolmentKind kind, Requirement req, List<ProgramReq> exclusions,
-                     boolean firstRoundOnly, List<String> notes, String raw) {
+    public Enrolment(EnrolmentKind kind, Requirement req, List<ProgramReq> exclusions, boolean firstRoundOnly,
+            List<String> notes, String raw) {
         this.kind = Objects.requireNonNull(kind, "kind");
         if ((kind == EnrolmentKind.SUSPENDED) != (req == null)) {
-            throw new IllegalArgumentException("req must be null exactly when kind is SUSPENDED, was "
-                    + kind + " with req " + req);
+            throw new IllegalArgumentException(
+                    "req must be null exactly when kind is SUSPENDED, was " + kind + " with req " + req);
         }
         this.req = req;
         this.exclusions = List.copyOf(Objects.requireNonNull(exclusions, "exclusions"));
@@ -70,12 +71,8 @@ public final class Enrolment {
             return false;
         }
         Enrolment that = (Enrolment) o;
-        return firstRoundOnly == that.firstRoundOnly
-                && kind == that.kind
-                && Objects.equals(req, that.req)
-                && exclusions.equals(that.exclusions)
-                && notes.equals(that.notes)
-                && raw.equals(that.raw);
+        return firstRoundOnly == that.firstRoundOnly && kind == that.kind && Objects.equals(req, that.req)
+                && exclusions.equals(that.exclusions) && notes.equals(that.notes) && raw.equals(that.raw);
     }
 
     @Override

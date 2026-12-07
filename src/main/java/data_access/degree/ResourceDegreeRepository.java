@@ -6,10 +6,6 @@ import entity.catalog.ProgramType;
 import entity.degree.Degree;
 import entity.degree.DegreeType;
 import entity.degree.ProgramCombinationRule;
-import org.json.JSONArray;
-import org.json.JSONObject;
-import use_case.DegreeReader;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
@@ -19,6 +15,9 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import use_case.DegreeReader;
 
 /**
  * Reads degree rules from JSON files on the classpath. Each file holds one degree's completion rows, in the catalog's
@@ -28,6 +27,7 @@ import java.util.Optional;
 public final class ResourceDegreeRepository implements DegreeReader {
     private final Map<DegreeType, Degree> degrees = new EnumMap<>(DegreeType.class);
 
+    /** Creates a repository with the HBA, HBSc, and BCom rules from {@code /degrees} on the classpath. */
     public ResourceDegreeRepository() {
         this("/degrees/hba.json", "/degrees/hbsc.json", "/degrees/bcom.json");
     }

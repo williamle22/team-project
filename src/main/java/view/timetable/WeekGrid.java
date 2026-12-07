@@ -2,9 +2,16 @@ package view.timetable;
 
 import interface_adapter.build_timetable.GridBlock;
 import interface_adapter.build_timetable.TermGrid;
-
-import javax.swing.*;
-import java.awt.*;
+import java.awt.BasicStroke;
+import java.awt.Color;
+import java.awt.Desktop;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.FontMetrics;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.Point;
+import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.RoundRectangle2D;
@@ -16,6 +23,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import javax.swing.JComponent;
+import javax.swing.ToolTipManager;
+import javax.swing.UIManager;
 
 /**
  * Draws one term's meetings on a Monday-to-Friday grid. The grid shows 9:00-17:00, and grows to fit earlier or later
@@ -23,9 +33,8 @@ import java.util.stream.IntStream;
  * building on the campus map. It doesn't show weekend meetings.
  */
 public final class WeekGrid extends JComponent {
-    private static final Color[] PALETTE = {
-            new Color(0x90CAF9), new Color(0xA5D6A7), new Color(0xFFCC80), new Color(0xCE93D8),
-            new Color(0x80CBC4), new Color(0xF48FB1), new Color(0xE6EE9C), new Color(0xBCAAA4)};
+    private static final Color[] PALETTE = {new Color(0x90CAF9), new Color(0xA5D6A7), new Color(0xFFCC80),
+            new Color(0xCE93D8), new Color(0x80CBC4), new Color(0xF48FB1), new Color(0xE6EE9C), new Color(0xBCAAA4)};
     private static final Color CONFLICT = new Color(0xC62828);
     private static final Color BLOCK_TEXT = new Color(0x212121);
     private static final String[] DAYS = {"Mon", "Tue", "Wed", "Thu", "Fri"};
@@ -36,6 +45,7 @@ public final class WeekGrid extends JComponent {
     private int[] lane = new int[0];
     private int[] laneCount = new int[0];
 
+    /** Creates a grid with no meetings. */
     public WeekGrid() {
         addMouseListener(new MouseAdapter() {
             @Override
@@ -47,6 +57,7 @@ public final class WeekGrid extends JComponent {
         ToolTipManager.sharedInstance().registerComponent(this);
     }
 
+    /** Shows the meetings in {@code grid}. */
     public void setGrid(TermGrid grid) {
         this.grid = grid;
         assignLanes();
@@ -61,8 +72,9 @@ public final class WeekGrid extends JComponent {
     @Override
     public String getToolTipText(MouseEvent e) {
         return blockAt(e.getPoint())
-                .map(b -> b.getTitle() + (b.getSubtitle().isEmpty() ? "" : ", " + b.getSubtitle())
-                        + (b.getMapUrl().isPresent() ? " (click to open the campus map)" : ""))
+                .map(b
+                        -> b.getTitle() + (b.getSubtitle().isEmpty() ? "" : ", " + b.getSubtitle())
+                                + (b.getMapUrl().isPresent() ? " (click to open the campus map)" : ""))
                 .orElse(null);
     }
 
@@ -86,7 +98,6 @@ public final class WeekGrid extends JComponent {
         int last = lastHour();
         double columnWidth = (getWidth() - GUTTER) / 5.0;
         double pixelsPerHour = (getHeight() - HEADER) / (double) (last - first);
-        FontMetrics fm = g2.getFontMetrics();
 
         g2.setColor(UIManager.getColor("Separator.foreground"));
         for (int h = first; h <= last; h++) {
@@ -99,6 +110,7 @@ public final class WeekGrid extends JComponent {
         }
 
         g2.setColor(UIManager.getColor("Label.foreground"));
+        FontMetrics fm = g2.getFontMetrics();
         for (int h = first; h < last; h++) {
             int y = (int) Math.round(HEADER + (h - first) * pixelsPerHour) + fm.getAscent() + 2;
             g2.drawString(h + ":00", 4, y);
@@ -147,10 +159,11 @@ public final class WeekGrid extends JComponent {
         List<GridBlock> blocks = grid.getBlocks();
         lane = new int[blocks.size()];
         laneCount = new int[blocks.size()];
-        List<Integer> order = IntStream.range(0, blocks.size()).boxed()
-                .sorted(Comparator.<Integer>comparingInt(i -> blocks.get(i).getDay())
-                        .thenComparingInt(i -> blocks.get(i).getStartMinute()))
-                .collect(Collectors.toList());
+        List<Integer> order = IntStream.range(0, blocks.size())
+                                      .boxed()
+                                      .sorted(Comparator.<Integer>comparingInt(i -> blocks.get(i).getDay())
+                                                      .thenComparingInt(i -> blocks.get(i).getStartMinute()))
+                                      .collect(Collectors.toList());
 
         List<Integer> cluster = new ArrayList<>();
         List<Integer> laneEnds = new ArrayList<>();

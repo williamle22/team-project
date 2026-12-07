@@ -5,7 +5,10 @@ package entity.catalog;
  * {@link #fromString(String)}.
  */
 public enum EnrolmentKind {
-    OPEN("open"), LIMITED("limited"), FOCUS("focus"), SUSPENDED("suspended");
+    OPEN("open"),
+    LIMITED("limited"),
+    FOCUS("focus"),
+    SUSPENDED("suspended");
 
     private final String value;
 
@@ -17,6 +20,11 @@ public enum EnrolmentKind {
         return this.value;
     }
 
+    /**
+     * Returns the kind whose backend string is {@code value}, such as {@code "limited"}.
+     *
+     * @throws IllegalArgumentException if no kind matches {@code value}
+     */
     public static EnrolmentKind fromString(String value) throws IllegalArgumentException {
         for (EnrolmentKind e : values()) {
             if (e.value.equals(value)) {

@@ -1,12 +1,5 @@
 package interface_adapter.build_timetable;
 
-import use_case.build_timetable.ActivityChoice;
-import use_case.build_timetable.BuildTimetableOutputBoundary;
-import use_case.build_timetable.BuildTimetableOutputData;
-import use_case.build_timetable.CourseSections;
-import use_case.build_timetable.MeetingBlock;
-import use_case.build_timetable.SectionOption;
-
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.util.ArrayList;
@@ -15,6 +8,12 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
+import use_case.build_timetable.ActivityChoice;
+import use_case.build_timetable.BuildTimetableOutputBoundary;
+import use_case.build_timetable.BuildTimetableOutputData;
+import use_case.build_timetable.CourseSections;
+import use_case.build_timetable.MeetingBlock;
+import use_case.build_timetable.SectionOption;
 
 /**
  * Turns Use Case 11's results into week grids, section dropdowns, and warnings. Each course code gets its own colour,
@@ -22,11 +21,12 @@ import java.util.stream.Collectors;
  */
 public final class BuildTimetablePresenter implements BuildTimetableOutputBoundary {
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("H:mm");
-    private static final String DOT = " \u00b7 ";
-    private static final String DASH = "\u2013";
+    private static final String DOT = " · ";
+    private static final String DASH = "–";
 
     private final TimetableViewModel viewModel;
 
+    /** Creates a presenter that updates {@code viewModel}. */
     public BuildTimetablePresenter(TimetableViewModel viewModel) {
         this.viewModel = viewModel;
     }
@@ -47,11 +47,15 @@ public final class BuildTimetablePresenter implements BuildTimetableOutputBounda
 
         data.getCourses().forEach(c -> colours.putIfAbsent(c.getCode(), colours.size()));
 
-        List<TermGrid> terms = data.getTerms().stream()
-                .map(t -> new TermGrid(t.getTermLabel(), t.getMeetings().stream()
-                        .map(b -> gridBlock(b, colours.get(b.getCourseCode())))
-                        .collect(Collectors.toList())))
-                .collect(Collectors.toList());
+        List<TermGrid> terms = data.getTerms()
+                                       .stream()
+                                       .map(t
+                                               -> new TermGrid(t.getTermLabel(),
+                                                       t.getMeetings()
+                                                               .stream()
+                                                               .map(b -> gridBlock(b, colours.get(b.getCourseCode())))
+                                                               .collect(Collectors.toList())))
+                                       .collect(Collectors.toList());
         List<SectionDropdown> dropdowns = new ArrayList<>();
         data.getCourses().forEach(c -> c.getActivities().forEach(a -> dropdowns.add(dropdown(c, a))));
         List<String> warnings = new ArrayList<>(data.getWarnings());
@@ -89,20 +93,14 @@ public final class BuildTimetablePresenter implements BuildTimetableOutputBounda
     }
 
     private static GridBlock gridBlock(MeetingBlock block, int colour) {
-        return new GridBlock(
-                block.getDay().getValue() - 1,
-                block.getStart().toSecondOfDay() / 60,
-                block.getEnd().toSecondOfDay() / 60,
-                block.getCourseCode() + " " + block.getActivityCode(),
-                block.getLocation().orElse(""),
-                block.getMapUrl().orElse(null),
-                colour, block.isConflicting()
-        );
+        return new GridBlock(block.getDay().getValue() - 1, block.getStart().toSecondOfDay() / 60,
+                block.getEnd().toSecondOfDay() / 60, block.getCourseCode() + " " + block.getActivityCode(),
+                block.getLocation().orElse(""), block.getMapUrl().orElse(null), colour, block.isConflicting());
     }
 
     private static SectionDropdown dropdown(CourseSections course, ActivityChoice choice) {
-        List<SectionItem> items = new ArrayList<>(
-                List.of(new SectionItem(null, "Choose a " + choice.getActivityType())));
+        List<SectionItem> items =
+                new ArrayList<>(List.of(new SectionItem(null, "Choose a " + choice.getActivityType())));
 
         choice.getOptions().forEach(so -> items.add(new SectionItem(so.getCode(), optionLabel(so))));
 
@@ -126,18 +124,18 @@ public final class BuildTimetablePresenter implements BuildTimetableOutputBounda
         if (option.getMeetings().isEmpty()) {
             parts.add("asynchronous");
         } else {
-            parts.add(option.getMeetings().stream()
-                    .map(BuildTimetablePresenter::meetingLabel)
-                    .distinct()
-                    .collect(Collectors.joining(", ")));
+            parts.add(option.getMeetings()
+                            .stream()
+                            .map(BuildTimetablePresenter::meetingLabel)
+                            .distinct()
+                            .collect(Collectors.joining(", ")));
         }
 
         return String.join(DOT, parts);
     }
 
     private static String meetingLabel(MeetingBlock block) {
-        return block.getDay().getDisplayName(TextStyle.SHORT, Locale.ENGLISH) + " "
-                + TIME.format(block.getStart()) + DASH + TIME.format(block.getEnd());
+        return block.getDay().getDisplayName(TextStyle.SHORT, Locale.ENGLISH) + " " + TIME.format(block.getStart())
+                + DASH + TIME.format(block.getEnd());
     }
-
 }

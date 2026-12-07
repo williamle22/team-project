@@ -16,6 +16,7 @@ public final class CheckEligibilityOutputData {
     private final Map<UUID, CourseEligibility> courses;
     private final List<String> planWarnings;
 
+    /** Creates the results for one plan. It keeps the iteration order of {@code courses}. */
     public CheckEligibilityOutputData(UUID planId, Map<UUID, CourseEligibility> courses, List<String> planWarnings) {
         this.planId = Objects.requireNonNull(planId, "planId");
         this.courses = Collections.unmodifiableMap(new LinkedHashMap<>(Objects.requireNonNull(courses, "courses")));
@@ -53,7 +54,7 @@ public final class CheckEligibilityOutputData {
 
     @Override
     public String toString() {
-        return "CheckEligibilityOutputData{" + planId + ", courses=" + courses.values() + ", planWarnings="
-                + planWarnings + "}";
+        return "CheckEligibilityOutputData{" + planId + ", courses=" + courses.values()
+                + ", planWarnings=" + planWarnings + "}";
     }
 }

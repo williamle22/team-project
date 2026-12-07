@@ -1,7 +1,6 @@
 package use_case.check_graduation;
 
 import entity.evaluation.Status;
-
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -18,8 +17,9 @@ public final class RowLine {
     private final List<String> claimed;
     private final List<RowLine> children;
 
-    public RowLine(String label, String text, Status status, String reason, List<String> claimed,
-                   List<RowLine> children) {
+    /** Creates a line. {@code reason} is {@code null} if there's nothing to explain. */
+    public RowLine(
+            String label, String text, Status status, String reason, List<String> claimed, List<RowLine> children) {
         this.label = Objects.requireNonNull(label, "label");
         this.text = Objects.requireNonNull(text, "text");
         this.status = Objects.requireNonNull(status, "status");
@@ -61,11 +61,8 @@ public final class RowLine {
             return false;
         }
         RowLine that = (RowLine) o;
-        return label.equals(that.label)
-                && text.equals(that.text)
-                && status == that.status
-                && Objects.equals(reason, that.reason)
-                && claimed.equals(that.claimed)
+        return label.equals(that.label) && text.equals(that.text) && status == that.status
+                && Objects.equals(reason, that.reason) && claimed.equals(that.claimed)
                 && children.equals(that.children);
     }
 

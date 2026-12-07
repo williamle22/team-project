@@ -1,7 +1,6 @@
 package use_case.check_eligibility;
 
 import entity.evaluation.Status;
-
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -18,8 +17,9 @@ public final class CourseEligibility {
     private final List<EligibilityLine> sections;
     private final List<String> warnings;
 
+    /** Creates the result for one planned course. */
     public CourseEligibility(UUID plannedCourseId, String code, String placementLabel, Status overall,
-                             List<EligibilityLine> sections, List<String> warnings) {
+            List<EligibilityLine> sections, List<String> warnings) {
         this.plannedCourseId = Objects.requireNonNull(plannedCourseId, "plannedCourseId");
         this.code = Objects.requireNonNull(code, "code");
         this.placementLabel = Objects.requireNonNull(placementLabel, "placementLabel");
@@ -61,12 +61,9 @@ public final class CourseEligibility {
             return false;
         }
         CourseEligibility that = (CourseEligibility) o;
-        return plannedCourseId.equals(that.plannedCourseId)
-                && code.equals(that.code)
-                && placementLabel.equals(that.placementLabel)
-                && overall == that.overall
-                && sections.equals(that.sections)
-                && warnings.equals(that.warnings);
+        return plannedCourseId.equals(that.plannedCourseId) && code.equals(that.code)
+                && placementLabel.equals(that.placementLabel) && overall == that.overall
+                && sections.equals(that.sections) && warnings.equals(that.warnings);
     }
 
     @Override

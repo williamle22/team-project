@@ -6,7 +6,9 @@ import java.util.List;
  * The result of checking a requirement. {@code REVIEW} means the app can't decide, so the student checks it manually.
  */
 public enum Status {
-    MET, NOT_MET, REVIEW;
+    MET,
+    NOT_MET,
+    REVIEW;
 
     /**
      * Returns {@code NOT_MET} if any status is {@code NOT_MET}, otherwise {@code REVIEW} if any is {@code REVIEW},

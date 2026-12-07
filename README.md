@@ -83,22 +83,23 @@ Our version improves on the original in a number of ways:
 
 **Main flow:**
 1. From a course's detail view, the student opens its evaluations.
-2. The app fetches and shows past course evaluation results for that course.
+2. The app shows the course's past evaluation results: the average for each question, and a table with one row for each 
+evaluated section and instructor, giving the term, section, instructor, number of responses, and the "recommend" score.
 
 **Alternative flows:**
 - No evaluation data exists for the course: the app says so.
-- The evaluation source can't be reached: the app shows an error, and the rest of the course details still work.
-
-_The data source is still to be decided; see [API Usage](#api-usage)._
+- The evaluation data can't be read (for example, data/dgx.db is missing or damaged): the app shows an error, 
+and the rest of the course details still work.
 
 ### Use Case 5: Edit a Plan (User Story 3)
 **Actor:** Student
 
 **Main flow:**
-1. With a plan open, the student adds as many sessions as they need where they are able to choose which term and academic year to add
-2. The app picks the section (Y for full-year courses, F/S from the term, F for every summer course); the student only picks the term
-3. The app adds the course and re-checks eligibility for the whole plan (Use Case 8).
-4. The student can also move a course to another placement, remove it, or remove an empty session.
+1. With a plan open, the student adds as many sessions as they need where they are able to choose which term and academic year to add.
+2. With a plan open, the student is able to add as many programs as they need and indicate the status of the program.
+3. The app picks the section (Y for full-year courses, F/S from the term, F for every summer course); the student only picks the term.
+4. The app adds the course and re-checks eligibility for the whole plan (Use Case 8).
+5. The student can also move a course to another placement, remove it, or remove an empty session.
 
 **Alternative flows:**
 - The course code isn't in the catalog: the app shows an error and doesn't add it.
@@ -114,7 +115,9 @@ _The data source is still to be decided; see [API Usage](#api-usage)._
 2. The student creates, renames, duplicates, or deletes a plan, or opens one to edit.
 3. The app saves every change automatically.
 
-**Alternative flow:** The student deletes a plan: the app asks for confirmation first.
+**Alternative flow:** 
+- When there are no plans available, the duplicate button and the modify plan button is hidden.
+- The student deletes a plan: the app asks for confirmation first.
 
 ### Use Case 7: Import and Export Plans (User Story 5)
 **Actor:** Student
@@ -132,7 +135,8 @@ _The data source is still to be decided; see [API Usage](#api-usage)._
 **Actor:** Student (runs automatically whenever the plan changes)
 
 **Main flow:**
-1. For each course in the plan, the app builds a snapshot of the student's record as of that course's term. Courses that ended before it count as taken, and courses running at the same time count as concurrent. A Summer F course counts as taken for a Summer S course in the same year. Failed courses don't count, a retaken course counts once with its best grade, and transfer credits count as taken.
+1. For each course in the plan, the app builds a snapshot of the student's record as of that course's term. Courses that ended before it count as taken, and courses running at the same time count as concurrent. Failed courses don't count, a retaken course counts once with its best grade, and transfer credits count as taken.
+A Summer F course counts as taken for a Summer S course in the same year.
 2. The app checks the course's prerequisites against taken courses, and its corequisites against taken and concurrent courses. It checks exclusions against taken courses, and against concurrent courses for exclusions that say "not concurrently with".
 3. For courses in the current academic year, the app checks that the course is offered in the chosen term and section.
 4. Each course shows Met, Not Met, or Review, with a reason for every requirement that isn't met.
@@ -140,7 +144,7 @@ _The data source is still to be decided; see [API Usage](#api-usage)._
 
 **Alternative flows:**
 - A requirement needs a minimum grade in a course with no recorded grade yet: Review.
-- A requirement needs human judgement (for example, instructor permission): Review.
+- A requirement needs human judgment (for example, instructor permission): Review.
 - A course the student has taken excludes this one: Not Met.
 - An exclusion is free text, or has a qualifying note: Review.
 - The course isn't offered in the chosen term and section: Not Met.
@@ -176,7 +180,7 @@ _The data source is still to be decided; see [API Usage](#api-usage)._
 - The student has completed a program they intend to enter but aren't enrolled in: Review, because they still need to be admitted.
 - The plan's degree is a BCom: only the Specialists in Accounting, Finance and Economics, and Management count toward the combination.
 - A limited-enrolment program whose requirements the student meets: Met, with a reason saying that admission isn't guaranteed.
-- A requirement needs human judgement: Review, with a note.
+- A requirement needs human judgment: Review, with a note.
 - Two requirements could use the same course: the app counts the course toward only one of them, unless the calendar lets them share it. If a different choice of courses might meet a requirement, Review.
 - The plan has more than 10.0 transfer credits, or more than 15.0 credits with one designator: the extra credits don't count toward the degree's 20.0 credits.
 - The plan has transfer credits from a University of Toronto exchange program: the app treats them like other transfer credits, and shows the calendar's note that they count toward the 10.0 Faculty of Arts & Science credits.
@@ -353,9 +357,9 @@ _The data source is still to be decided; see [API Usage](#api-usage)._
 
 ### Course evaluations
 
-**Documentation:** To be decided.
+**Documentation:** github.com/kam-eeel/dgx-backend 
 
-**How it's used:** Shows past evaluation results for a course (Use Case 4). dgx-backend doesn't provide this data, so we still need to choose a source, and decide whether the app calls it directly or the backend adds an endpoint for it.
+**How it's used:** Shows past evaluation results for a course (Use Case 4). The data comes from dgx-backend's GET /db, in the course_evals and eval_items tables, which Use Case 1 downloads to data/dgx.db. The app reads those tables locally, so no extra network call is needed.
 
 ---
 
@@ -629,9 +633,16 @@ To see graduation checking without the planner, run its demo the same way. It sh
 mvn -q test-compile exec:java -Dexec.mainClass=demo.GraduationDemo -Dexec.classpathScope=test
 ```
 
-The first launch needs an internet connection to download the catalog, which is saved to `data/dgx.db` in the folder the app runs from (the repo root when run from IntelliJ). The `data/` folder is in `.gitignore`. After that, the app works offline, except for course evaluations.
+The first launch needs an internet connection to download the catalog, which is saved to `data/dgx.db` in the folder the app runs from (the repo root when run from IntelliJ). The `data/` folder is in `.gitignore`. After that, the app works offline.
 
 To use a different server or data folder, pass system properties to the JVM. In IntelliJ, add them in the run configuration's **VM options** field. `-Ddgx.url=http://localhost:8080` points the app at another dgx-backend server, and `-Ddgx.data=/some/folder` stores the catalog cache and plans there instead of in `data/`.
+
+### Checkstyle
+
+Every Maven build checks `src/main/java` against Google Java Style, using `checkstyle/google_checks.xml`. It's the course's copy of Checkstyle 10.26.1's `google_checks.xml`, with three changes to match this project: 4-space indents, 120-character lines, and underscores in package names, such as `use_case`. The build lists each violation as a warning, but doesn't fail.
+
+- To check without building, run `mvn validate`. The full report is in `target/checkstyle-result.xml`.
+- To see violations as you type in IntelliJ, install the **CheckStyle-IDEA** plugin. In **Settings > Tools > Checkstyle**, set the Checkstyle version to 10.26.1, add `checkstyle/google_checks.xml` as a configuration file, and make it active.
 
 ---
 

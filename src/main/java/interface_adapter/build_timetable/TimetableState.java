@@ -16,9 +16,10 @@ public final class TimetableState {
     private List<String> warnings = List.of();
     private String message = "";
 
-    public TimetableState() {
-    }
+    /** Creates a state with no plan, empty lists, and an empty message. */
+    public TimetableState() {}
 
+    /** Creates a copy of {@code other}. */
     public TimetableState(TimetableState other) {
         this.planId = other.planId;
         this.loading = other.loading;

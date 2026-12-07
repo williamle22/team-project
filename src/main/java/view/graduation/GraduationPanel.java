@@ -5,19 +5,32 @@ import interface_adapter.check_graduation.GraduationLineView;
 import interface_adapter.check_graduation.GraduationState;
 import interface_adapter.check_graduation.GraduationViewModel;
 import interface_adapter.check_graduation.ProgramView;
-import view.eligibility.StatusBadge;
-import view.eligibility.StatusIcon;
-import view.eligibility.WarningList;
-
-import javax.swing.*;
-import javax.swing.tree.DefaultMutableTreeNode;
-import javax.swing.tree.DefaultTreeCellRenderer;
-import javax.swing.tree.DefaultTreeModel;
-import java.awt.*;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.FlowLayout;
+import java.awt.Font;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.List;
 import java.util.UUID;
+import javax.swing.BorderFactory;
+import javax.swing.ButtonGroup;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JRadioButton;
+import javax.swing.JScrollPane;
+import javax.swing.JTree;
+import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
+import javax.swing.tree.DefaultMutableTreeNode;
+import javax.swing.tree.DefaultTreeCellRenderer;
+import javax.swing.tree.DefaultTreeModel;
+import view.eligibility.StatusBadge;
+import view.eligibility.StatusIcon;
+import view.eligibility.WarningList;
 
 /**
  * Shows a plan's graduation check: the overall status and summary, a toggle between completed courses only and the
@@ -27,6 +40,7 @@ public final class GraduationPanel extends JPanel implements PropertyChangeListe
     private static final int ICON_SIZE = 10;
 
     private final CheckGraduationController controller;
+    private Runnable back;
     private final StatusBadge badge = new StatusBadge();
     private final JLabel summary = new JLabel();
     private final JRadioButton completedOnly = new JRadioButton("Completed only", true);
@@ -35,9 +49,16 @@ public final class GraduationPanel extends JPanel implements PropertyChangeListe
     private final JTree tree = new JTree(new DefaultTreeModel(new DefaultMutableTreeNode()));
     private UUID planId;
 
+    /** Creates a panel that shows {@code viewModel}'s current state and listens for changes. */
     public GraduationPanel(GraduationViewModel viewModel, CheckGraduationController controller) {
+        this(viewModel, controller, () -> {});
+    }
+
+    /** Creates a graduation panel. */
+    public GraduationPanel(GraduationViewModel viewModel, CheckGraduationController controller, Runnable back) {
         super(new BorderLayout(0, 8));
         this.controller = controller;
+        this.back = back;
 
         summary.setFont(summary.getFont().deriveFont(Font.BOLD, summary.getFont().getSize2D() + 2f));
 
@@ -48,6 +69,9 @@ public final class GraduationPanel extends JPanel implements PropertyChangeListe
         wholePlan.addActionListener(e -> recheck());
 
         JPanel heading = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        JButton backButton = new JButton("Back to planner");
+        backButton.addActionListener(e -> this.back.run());
+        heading.add(backButton);
         heading.add(badge);
         heading.add(summary);
         heading.add(completedOnly);
@@ -71,8 +95,21 @@ public final class GraduationPanel extends JPanel implements PropertyChangeListe
 
     /** Checks the plan, and checks it again whenever the student changes the toggle. */
     public void check(UUID planId) {
-        this.planId = planId;
+        setPlanId(planId);
         recheck();
+    }
+
+    public void setPlanId(UUID planId) {
+        this.planId = planId;
+    }
+
+    /** Rechecks the current plan using the mode currently selected on this panel. */
+    public void refresh() {
+        recheck();
+    }
+
+    public void setBackAction(Runnable back) {
+        this.back = back;
     }
 
     @Override
@@ -153,16 +190,20 @@ public final class GraduationPanel extends JPanel implements PropertyChangeListe
 
     static String html(GraduationLineView line, Color grey) {
         String colour = String.format("#%06x", grey.getRGB() & 0xFFFFFF);
-        StringBuilder sb = new StringBuilder("<html><b>").append(escape(line.getLabel())).append("</b> ")
-                .append(escape(line.getText()));
+        StringBuilder sb = new StringBuilder("<html><b>")
+                                   .append(escape(line.getLabel()))
+                                   .append("</b> ")
+                                   .append(escape(line.getText()));
 
         if (!line.getReason().isEmpty()) {
-            sb.append(" <font color='").append(colour).append("'>").append(escape(line.getReason()))
-                    .append("</font>");
+            sb.append(" <font color='").append(colour).append("'>").append(escape(line.getReason())).append("</font>");
         }
 
         if (!line.getClaimed().isEmpty()) {
-            sb.append(" <font color='").append(colour).append("'>(").append(escape(line.getClaimed()))
+            sb.append(" <font color='")
+                    .append(colour)
+                    .append("'>(")
+                    .append(escape(line.getClaimed()))
                     .append(")</font>");
         }
 
@@ -180,8 +221,8 @@ public final class GraduationPanel extends JPanel implements PropertyChangeListe
 
     private static final class LineRenderer extends DefaultTreeCellRenderer {
         @Override
-        public Component getTreeCellRendererComponent(JTree tree, Object value, boolean selected, boolean expanded,
-                                                      boolean leaf, int row, boolean hasFocus) {
+        public Component getTreeCellRendererComponent(
+                JTree tree, Object value, boolean selected, boolean expanded, boolean leaf, int row, boolean hasFocus) {
             super.getTreeCellRendererComponent(tree, value, selected, expanded, leaf, row, hasFocus);
 
             Object item = ((DefaultMutableTreeNode) value).getUserObject();

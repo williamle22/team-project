@@ -1,7 +1,6 @@
 package entity.plan;
 
 import entity.term.AcademicTerm;
-
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -17,8 +16,8 @@ public final class CreditSummary {
     private final double inProgress;
     private final double planned;
 
-    private CreditSummary(double completed, double transfer, double failed, double awaitingGrade,
-                          double inProgress, double planned) {
+    private CreditSummary(
+            double completed, double transfer, double failed, double awaitingGrade, double inProgress, double planned) {
         this.completed = completed;
         this.transfer = transfer;
         this.failed = failed;
@@ -29,9 +28,8 @@ public final class CreditSummary {
 
     /** Calculates the totals for {@code plan}, with {@code current} as the current term. */
     public static CreditSummary of(Plan plan, CreditWeights weights, AcademicTerm current) {
-        List<PlannedCourse> graded = plan.getCourses().stream()
-                .filter(c -> c.getGrade().hasFinalGrade())
-                .collect(Collectors.toList());
+        List<PlannedCourse> graded =
+                plan.getCourses().stream().filter(c -> c.getGrade().hasFinalGrade()).collect(Collectors.toList());
         Set<UUID> extras = GpaCalculator.extraAttempts(graded, GpaCalculator::finalGrade, weights);
         double transfer = plan.getTransferCredits().stream().mapToDouble(TransferCredit::getWeight).sum();
         double completed = transfer;
@@ -120,7 +118,7 @@ public final class CreditSummary {
 
     @Override
     public String toString() {
-        return "CreditSummary{completed " + completed + ", transfer " + transfer + ", failed " + failed
-                + ", awaiting " + awaitingGrade + ", in progress " + inProgress + ", planned " + planned + "}";
+        return "CreditSummary{completed " + completed + ", transfer " + transfer + ", failed " + failed + ", awaiting "
+                + awaitingGrade + ", in progress " + inProgress + ", planned " + planned + "}";
     }
 }

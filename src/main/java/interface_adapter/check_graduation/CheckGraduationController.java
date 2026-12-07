@@ -1,14 +1,14 @@
 package interface_adapter.check_graduation;
 
+import java.util.UUID;
 import use_case.check_graduation.CheckGraduationInputBoundary;
 import use_case.check_graduation.CheckGraduationInputData;
-
-import java.util.UUID;
 
 /** Starts Use Case 10. The check runs on the calling thread. */
 public final class CheckGraduationController {
     private final CheckGraduationInputBoundary interactor;
 
+    /** Creates a controller. */
     public CheckGraduationController(CheckGraduationInputBoundary interactor) {
         this.interactor = interactor;
     }

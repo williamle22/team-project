@@ -2,7 +2,6 @@ package entity.evaluation;
 
 import entity.catalog.Course;
 import entity.requirement.CourseFilter;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -22,7 +21,7 @@ public final class CourseMatcher {
 
         if (!f.matchesAnyCourse()
                 && !(f.getCourses().contains(c.getCode()) || f.getCourses().stream().anyMatch(r::couldBe)
-                || f.getDesignators().contains(c.getDesignator()))) {
+                        || f.getDesignators().contains(c.getDesignator()))) {
             checks.add(Match.NO);
         } else {
             checks.add(Match.YES);

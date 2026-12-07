@@ -8,6 +8,10 @@ import java.util.Optional;
  * downloaded a new copy.
  */
 public final class FetchResult {
+    /**
+     * The kind of result: {@code NOT_MODIFIED} if the server's catalog hasn't changed, or {@code DOWNLOADED} if the
+     * source downloaded a new copy.
+     */
     public enum Kind { NOT_MODIFIED, DOWNLOADED }
 
     private final Kind kind;
@@ -18,10 +22,12 @@ public final class FetchResult {
         this.download = download;
     }
 
+    /** Returns a result that says the server's catalog hasn't changed. */
     public static FetchResult notModified() {
         return new FetchResult(Kind.NOT_MODIFIED, null);
     }
 
+    /** Returns a result that holds {@code download}. */
     public static FetchResult downloaded(DownloadedCatalog download) {
         return new FetchResult(Kind.DOWNLOADED, Objects.requireNonNull(download, "download"));
     }

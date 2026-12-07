@@ -9,6 +9,7 @@ public final class ScheduledMeeting {
     private final ActivityType type;
     private final MeetingTime time;
 
+    /** Creates a scheduled meeting. */
     public ScheduledMeeting(String courseCode, String activityCode, ActivityType type, MeetingTime time) {
         this.courseCode = Objects.requireNonNull(courseCode, "courseCode");
         this.activityCode = Objects.requireNonNull(activityCode, "activityCode");

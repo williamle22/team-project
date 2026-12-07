@@ -31,10 +31,9 @@ public final class Course {
      * @throws IllegalArgumentException if {@code level} is not one of [100, 200, 300, 400] or {@code weight} isn't
      *     {@code 0.5} or {@code 1.0}
      */
-    public Course(String code, String designator, String number, int level, double weight,
-                  Campus campus, String title, String description,
-                  Requisite prerequisites, Requisite corequisites, Exclusions exclusions,
-                  List<BreadthCategory> breadth, Sessions sessions) {
+    public Course(String code, String designator, String number, int level, double weight, Campus campus, String title,
+            String description, Requisite prerequisites, Requisite corequisites, Exclusions exclusions,
+            List<BreadthCategory> breadth, Sessions sessions) {
         this.code = Objects.requireNonNull(code, "code");
         this.designator = Objects.requireNonNull(designator, "designator");
         this.number = Objects.requireNonNull(number, "number");

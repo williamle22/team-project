@@ -16,8 +16,9 @@ public final class CourseEligibilityView {
     private final List<EligibilityLineView> lines;
     private final List<String> warnings;
 
+    /** Creates a course's eligibility view. */
     public CourseEligibilityView(UUID plannedCourseId, String code, String status, String summary,
-                                 List<EligibilityLineView> lines, List<String> warnings) {
+            List<EligibilityLineView> lines, List<String> warnings) {
         this.plannedCourseId = Objects.requireNonNull(plannedCourseId, "plannedCourseId");
         this.code = Objects.requireNonNull(code, "code");
         this.status = Objects.requireNonNull(status, "status");
@@ -59,12 +60,8 @@ public final class CourseEligibilityView {
             return false;
         }
         CourseEligibilityView that = (CourseEligibilityView) o;
-        return plannedCourseId.equals(that.plannedCourseId)
-                && code.equals(that.code)
-                && status.equals(that.status)
-                && summary.equals(that.summary)
-                && lines.equals(that.lines)
-                && warnings.equals(that.warnings);
+        return plannedCourseId.equals(that.plannedCourseId) && code.equals(that.code) && status.equals(that.status)
+                && summary.equals(that.summary) && lines.equals(that.lines) && warnings.equals(that.warnings);
     }
 
     @Override

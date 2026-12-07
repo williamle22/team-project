@@ -12,7 +12,10 @@ package entity.catalog;
  * </ul>
  */
 public enum RowKind {
-    ALLOCATION("allocation"), CONSTRAINT("constraint"), LIMIT("limit"), CHOICE("choice");
+    ALLOCATION("allocation"),
+    CONSTRAINT("constraint"),
+    LIMIT("limit"),
+    CHOICE("choice");
 
     private final String value;
 
@@ -24,6 +27,11 @@ public enum RowKind {
         return this.value;
     }
 
+    /**
+     * Returns the kind whose backend string is {@code value}, such as {@code "allocation"}.
+     *
+     * @throws IllegalArgumentException if no kind matches {@code value}
+     */
     public static RowKind fromString(String value) throws IllegalArgumentException {
         for (RowKind r : values()) {
             if (r.value.equals(value)) {

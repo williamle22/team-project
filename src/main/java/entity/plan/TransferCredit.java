@@ -10,7 +10,11 @@ public final class TransferCredit {
     private final String code;
     private final double weight;
 
-    /** @throws IllegalArgumentException if {@code weight}, in credits, isn't finite and greater than 0 */
+    /**
+     * Creates a transfer credit. {@code weight} is in credits.
+     *
+     * @throws IllegalArgumentException if {@code weight} isn't finite and greater than 0
+     */
     public TransferCredit(String code, double weight) {
         this.code = Objects.requireNonNull(code, "code");
         if (!Double.isFinite(weight) || weight <= 0) {

@@ -13,7 +13,7 @@ public final class EligibilityResult {
     private final List<String> warnings;
 
     private EligibilityResult(String courseCode, EvaluationNode prerequisites, EvaluationNode corequisites,
-                              ExclusionOutcome exclusions, OfferingStatus offering, List<String> warnings) {
+            ExclusionOutcome exclusions, OfferingStatus offering, List<String> warnings) {
         this.courseCode = Objects.requireNonNull(courseCode, "courseCode");
         this.prerequisites = Objects.requireNonNull(prerequisites, "prerequisites");
         this.corequisites = Objects.requireNonNull(corequisites, "corequisites");
@@ -22,8 +22,9 @@ public final class EligibilityResult {
         this.warnings = List.copyOf(Objects.requireNonNull(warnings, "warnings"));
     }
 
+    /** Creates the eligibility result for course {@code courseCode}. */
     public static EligibilityResult of(String courseCode, EvaluationNode prerequisites, EvaluationNode corequisites,
-                                       ExclusionOutcome exclusions, OfferingStatus offering, List<String> warnings) {
+            ExclusionOutcome exclusions, OfferingStatus offering, List<String> warnings) {
         return new EligibilityResult(courseCode, prerequisites, corequisites, exclusions, offering, warnings);
     }
 
@@ -59,8 +60,8 @@ public final class EligibilityResult {
     public Status getOverall() {
         Status offered = offering == OfferingStatus.NOT_OFFERED ? Status.NOT_MET : Status.MET;
 
-        return Status.allOf(List.of(prerequisites.getStatus(), corequisites.getStatus(),
-                exclusions.getResult().toStatus(), offered));
+        return Status.allOf(List.of(
+                prerequisites.getStatus(), corequisites.getStatus(), exclusions.getResult().toStatus(), offered));
     }
 
     @Override
@@ -72,12 +73,9 @@ public final class EligibilityResult {
             return false;
         }
         EligibilityResult that = (EligibilityResult) o;
-        return courseCode.equals(that.courseCode)
-                && prerequisites.equals(that.prerequisites)
-                && corequisites.equals(that.corequisites)
-                && exclusions.equals(that.exclusions)
-                && offering == that.offering
-                && warnings.equals(that.warnings);
+        return courseCode.equals(that.courseCode) && prerequisites.equals(that.prerequisites)
+                && corequisites.equals(that.corequisites) && exclusions.equals(that.exclusions)
+                && offering == that.offering && warnings.equals(that.warnings);
     }
 
     @Override

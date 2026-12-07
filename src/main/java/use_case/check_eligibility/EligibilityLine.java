@@ -1,7 +1,6 @@
 package use_case.check_eligibility;
 
 import entity.evaluation.Status;
-
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -16,6 +15,7 @@ public final class EligibilityLine {
     private final String reason;
     private final List<EligibilityLine> children;
 
+    /** Creates a line. {@code reason} is {@code null} if there's nothing to explain. */
     public EligibilityLine(String text, Status status, String reason, List<EligibilityLine> children) {
         this.text = Objects.requireNonNull(text, "text");
         this.status = Objects.requireNonNull(status, "status");
@@ -48,9 +48,7 @@ public final class EligibilityLine {
             return false;
         }
         EligibilityLine that = (EligibilityLine) o;
-        return text.equals(that.text)
-                && status == that.status
-                && Objects.equals(reason, that.reason)
+        return text.equals(that.text) && status == that.status && Objects.equals(reason, that.reason)
                 && children.equals(that.children);
     }
 

@@ -7,6 +7,7 @@ public final class ExclusionReason {
     private final String text;
     private final ExclusionResult result;
 
+    /** Creates an exclusion reason. */
     public ExclusionReason(String text, ExclusionResult result) {
         this.text = Objects.requireNonNull(text, "text");
         this.result = Objects.requireNonNull(result, "result");

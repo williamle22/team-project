@@ -13,6 +13,7 @@ public final class ScheduledCourse {
     private final CourseOffering offering;
     private final TimetableChoice choice;
 
+    /** Creates a scheduled course. */
     public ScheduledCourse(CourseOffering offering, TimetableChoice choice) {
         this.offering = Objects.requireNonNull(offering, "offering");
         this.choice = Objects.requireNonNull(choice, "choice");
@@ -28,7 +29,8 @@ public final class ScheduledCourse {
 
     /** Returns the chosen activities, in offering order. */
     public List<Activity> chosenActivities() {
-        return offering.getActivities().stream()
+        return offering.getActivities()
+                .stream()
                 .filter(a -> choice.get(a.getType()).equals(Optional.of(a.getCode())))
                 .collect(Collectors.toUnmodifiableList());
     }

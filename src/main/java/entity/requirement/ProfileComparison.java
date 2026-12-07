@@ -13,13 +13,29 @@ package entity.requirement;
  * Prefixes take precedence over the suffix.
  */
 public enum ProfileComparison {
-    EQUALS, HAS, MIN, MAX, BY;
+    EQUALS,
+    HAS,
+    MIN,
+    MAX,
+    BY;
 
+    /**
+     * Returns the comparison that the prefix or suffix of {@code attr} selects, or {@link #EQUALS} if neither
+     * applies.
+     */
     public static ProfileComparison forAttribute(String attr) {
-        if (attr.startsWith("has_")) return HAS;
-        if (attr.startsWith("min_")) return MIN;
-        if (attr.startsWith("max_")) return MAX;
-        if (attr.endsWith("_by")) return BY;
+        if (attr.startsWith("has_")) {
+            return HAS;
+        }
+        if (attr.startsWith("min_")) {
+            return MIN;
+        }
+        if (attr.startsWith("max_")) {
+            return MAX;
+        }
+        if (attr.endsWith("_by")) {
+            return BY;
+        }
         return EQUALS;
     }
 }

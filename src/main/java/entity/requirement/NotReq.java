@@ -6,6 +6,7 @@ import java.util.Objects;
 public final class NotReq extends Requirement {
     private final Requirement item;
 
+    /** Creates a {@code not} node that negates {@code item}. */
     public NotReq(Requirement item, boolean concurrent) {
         super(concurrent);
         this.item = Objects.requireNonNull(item, "item");

@@ -3,7 +3,6 @@ package entity.plan;
 import entity.grades.CourseGrade;
 import entity.term.Placement;
 import entity.timetable.TimetableChoice;
-
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -22,8 +21,8 @@ public final class PlannedCourse {
     private final TimetableChoice timetable;
 
     /** Creates an entry. {@code timetable} is {@code null} when the student hasn't chosen a timetable. */
-    public PlannedCourse(UUID id, String code, Placement placement, boolean crNcr,
-                         CourseGrade grade, TimetableChoice timetable) {
+    public PlannedCourse(
+            UUID id, String code, Placement placement, boolean crNcr, CourseGrade grade, TimetableChoice timetable) {
         this.id = Objects.requireNonNull(id, "id");
         this.code = Objects.requireNonNull(code, "code");
         this.placement = Objects.requireNonNull(placement, "placement");
@@ -63,14 +62,17 @@ public final class PlannedCourse {
         return Optional.ofNullable(timetable);
     }
 
+    /** Returns a copy moved to {@code placement}. */
     public PlannedCourse withPlacement(Placement placement) {
         return new PlannedCourse(id, code, placement, crNcr, grade, timetable);
     }
 
+    /** Returns a copy with the CR/NCR option set to {@code crNcr}. */
     public PlannedCourse withCrNcr(boolean crNcr) {
         return new PlannedCourse(id, code, placement, crNcr, grade, timetable);
     }
 
+    /** Returns a copy with {@code grade} as its grade record. */
     public PlannedCourse withGrade(CourseGrade grade) {
         return new PlannedCourse(id, code, placement, crNcr, grade, timetable);
     }
@@ -89,8 +91,8 @@ public final class PlannedCourse {
             return false;
         }
         PlannedCourse that = (PlannedCourse) o;
-        return id.equals(that.id) && code.equals(that.code) && placement.equals(that.placement)
-                && crNcr == that.crNcr && grade.equals(that.grade) && Objects.equals(timetable, that.timetable);
+        return id.equals(that.id) && code.equals(that.code) && placement.equals(that.placement) && crNcr == that.crNcr
+                && grade.equals(that.grade) && Objects.equals(timetable, that.timetable);
     }
 
     @Override

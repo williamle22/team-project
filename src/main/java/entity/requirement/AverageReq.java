@@ -16,11 +16,13 @@ public final class AverageReq extends Requirement {
     private final List<Requirement> items;
 
     /**
+     * Creates an {@code average} node. {@code amount} is {@code null} to average all matching courses.
+     *
      * @throws IllegalArgumentException if {@code minGrade} is outside 0-100, {@code filter} sets {@code minGrade}, or
      *     {@code amount} is negative or not finite
      */
     public AverageReq(int minGrade, Double amount, boolean best, CourseFilter filter, List<Requirement> items,
-                      boolean concurrent) {
+            boolean concurrent) {
         super(concurrent);
         if (minGrade < 0 || minGrade > 100) {
             throw new IllegalArgumentException("minGrade must be 0-100, was " + minGrade);
@@ -87,6 +89,7 @@ public final class AverageReq extends Requirement {
     @Override
     public String toString() {
         return "AverageReq{min " + minGrade + (amount == null ? "" : ", amount " + amount) + (best ? ", best" : "")
-                + ", " + filter + (items.isEmpty() ? "" : ", items " + items) + (isConcurrent() ? ", concurrent" : "") + "}";
+                + ", " + filter + (items.isEmpty() ? "" : ", items " + items) + (isConcurrent() ? ", concurrent" : "")
+                + "}";
     }
 }

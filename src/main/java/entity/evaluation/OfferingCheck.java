@@ -3,9 +3,9 @@ package entity.evaluation;
 import entity.catalog.Course;
 import entity.catalog.Sessions;
 import entity.term.Placement;
-
 import java.util.Optional;
 
+/** Checks whether a course is offered in a placement's period and section. */
 public final class OfferingCheck {
     private OfferingCheck() {}
 
@@ -24,7 +24,7 @@ public final class OfferingCheck {
             return OfferingStatus.NOT_OFFERED;
         }
 
-        return sessions.get().offers(placement.getPeriod(), placement.getSection())
-                ? OfferingStatus.OFFERED : OfferingStatus.NOT_OFFERED;
+        return sessions.get().offers(placement.getPeriod(), placement.getSection()) ? OfferingStatus.OFFERED
+                                                                                    : OfferingStatus.NOT_OFFERED;
     }
 }

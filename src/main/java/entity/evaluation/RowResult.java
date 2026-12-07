@@ -1,7 +1,6 @@
 package entity.evaluation;
 
 import entity.catalog.CompletionRow;
-
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -20,8 +19,12 @@ public final class RowResult {
     private final EvaluationNode detail;
     private final List<String> claimed;
 
-    public RowResult(CompletionRow row, boolean applicable, Status status, String reason,
-                     EvaluationNode detail, List<String> claimed) {
+    /**
+     * Creates a row result. {@code detail} is {@code null} for a limit row or a row without a requirement, and
+     * {@code reason} is {@code null} if there's nothing to explain.
+     */
+    public RowResult(CompletionRow row, boolean applicable, Status status, String reason, EvaluationNode detail,
+            List<String> claimed) {
         this.row = Objects.requireNonNull(row, "row");
         this.applicable = applicable;
         this.status = Objects.requireNonNull(status, "status");
@@ -67,11 +70,8 @@ public final class RowResult {
             return false;
         }
         RowResult that = (RowResult) o;
-        return applicable == that.applicable
-                && row.equals(that.row)
-                && status == that.status
-                && Objects.equals(reason, that.reason)
-                && Objects.equals(detail, that.detail)
+        return applicable == that.applicable && row.equals(that.row) && status == that.status
+                && Objects.equals(reason, that.reason) && Objects.equals(detail, that.detail)
                 && claimed.equals(that.claimed);
     }
 
