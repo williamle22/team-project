@@ -91,11 +91,22 @@ import view.SearchPanel;
 import view.dgx.AcademicPlannerPanel;
 import view.dgx.DgxPane;
 import view.dgx.PlannerWorkspacePanel;
-import view.SearchPanel;
 import view.CourseDetailsPanel;
 import view.eligibility.EligibilityView;
 import view.CourseEvalsPanel;
 import view.graduation.GraduationPanel;
+import interface_adapter.import_export_plans.ImportExportPlansController;
+import interface_adapter.import_export_plans.ImportExportPlansPresenter;
+import interface_adapter.import_export_plans.ImportExportPlansViewModel;
+import interface_adapter.record_grades.GradesViewModel;
+import interface_adapter.record_grades.RecordGradesController;
+import interface_adapter.record_grades.RecordGradesPresenter;
+import use_case.import_export_plans.ImportExportPlansInteractor;
+import use_case.record_grades.RecordGradesInteractor;
+import view.GradesPanel;
+import view.plan.ImportExportButtons;
+import data_access.plan.JsonPlanFiles;
+import data_access.plan.PlanJsonMapper;
 
 /**
  * Builds the main window. Each {@code add} method connects one use case and its view. Pass {@code catalog} to every use
@@ -118,6 +129,11 @@ public final class AppBuilder {
 
     private ViewCourseDetailsController courseDetailsController;
     private CourseDetailsPanel courseDetailsPanel;
+
+    private PlanSelectionController planSelectionController;
+    private UUID currentPlanId;
+    private RecordGradesController gradesController;
+    private GradesPanel gradesPanel;
 
     /**
      * Adds Use Case 1 (Sync Catalog), with its status bar at the bottom of the window. After the window shows, call
@@ -198,11 +214,28 @@ public final class AppBuilder {
         return this;
     }
 
+    /** Adds Use Case 9 (Record Grades), shown as the Grades tab */
+    public AppBuilder addGrades() {
+        GradesViewModel viewModel = new GradesViewModel();
+        gradesController = new RecordGradesController(new RecordGradesInteractor(plans,
+                new GpaCalculator(CreditWeights.FROM_CODE), new CurrentAcademicYear(Clock.systemDefaultZone()),
+                new RecordGradesPresenter(viewModel)));
+
+        viewModel.addPropertyChangeListener(e -> {
+            UUID planId = viewModel.getState().getPlanId();
+            if (planId != null && checkEligibilityController != null) {
+                checkEligibilityController.execute(planId);
+            }
+        });
+        gradesPanel = new GradesPanel(viewModel, gradesController);
+        return this;
+    }
+
     /** Updates the plan view. */
     public AppBuilder addDgxPane() {
         PlanSelectionViewModel planSelectionViewModel = new PlanSelectionViewModel();
         PlanSelectionPresenter planSelectionPresenter = new PlanSelectionPresenter(planSelectionViewModel);
-        PlanSelectionController planSelectionController =
+        planSelectionController =
                 new PlanSelectionController(new ListPlansInteractor(plans, planSelectionPresenter),
                         new CreatePlanInteractor(plans, planSelectionPresenter),
                         new SelectPlanInteractor(plans, planSelectionPresenter),
@@ -222,6 +255,28 @@ public final class AppBuilder {
         return this;
     }
 
+    /** Adds Use Case 7 (Import and Export Plans) */
+    public AppBuilder addImportExport() {
+        ImportExportPlansViewModel viewModel = new ImportExportPlansViewModel();
+        ImportExportPlansController controller = new ImportExportPlansController(
+                new ImportExportPlansInteractor(plans, new JsonPlanFiles(new PlanJsonMapper()),
+                        new ImportExportPlansPresenter(viewModel)));
+
+        viewModel.addPropertyChangeListener(e -> {
+            UUID imported = viewModel.getState().getImportedPlanId();
+            if (imported != null) {
+                planSelectionController.load();
+                planSelectionController.select(imported);
+            }
+        });
+
+        plannerWorkspace.addToToolbar(new ImportExportButtons(controller, viewModel,
+                () -> currentPlanId,
+                () -> currentPlanId == null ? "plan"
+                        : plans.findPlan(currentPlanId).map(Plan::getName).orElse("plan")));
+        return this;
+    }
+
     private void showPlan(UUID planId) {
         Plan plan = plans.findPlan(planId).orElse(null);
         if (plan == null) {
@@ -233,6 +288,9 @@ public final class AppBuilder {
                         .map(program -> new PlannerProgram(program.getCode(), program.getName(), program.getStatus()))
                         .collect(Collectors.toList());
         AcademicPlannerViewModel academicPlannerViewModel = new AcademicPlannerViewModel(initialPrograms);
+        currentPlanId = planId;
+        academicPlannerViewModel.addPropertyChangeListener(e -> gradesController.show(planId));
+        gradesController.show(planId);
         AcademicPlannerPresenter plannerPresenter = new AcademicPlannerPresenter(academicPlannerViewModel,
                 new AddCourseToPlanOutputData(
                         TermRow.fromPlan(plan), "Drag courses into term rows to add them to your planner!"));
@@ -277,7 +335,7 @@ public final class AppBuilder {
                 plan.getDegree().orElseThrow(() -> new IllegalStateException("The temporary plan has no degree.")),
                 academicPlannerViewModel, planController, searchProgramsViewModel, searchProgramsController,
                 graduationViewModel);
-        return new DgxPane(plan.getId(), searchPanel, academicPlannerPanel, graduationPanel);
+        return new DgxPane(plan.getId(), searchPanel, academicPlannerPanel, graduationPanel, gradesPanel);
     }
 
     /** Returns the main window. The caller makes it visible. */

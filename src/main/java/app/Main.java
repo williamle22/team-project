@@ -16,6 +16,9 @@ public final class Main {
                 .addCourseDetails()
                     .addCourseEvals()
                 .addDgxPane();
+                .addGrades()
+                .addDgxPane()
+                .addImportExport();
             JFrame frame = builder.build();
             frame.setVisible(true);
             builder.startCatalogSync();
