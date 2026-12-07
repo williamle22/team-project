@@ -43,12 +43,18 @@ import interface_adapter.view_course_details.ViewCourseDetailsViewModel;
 import use_case.build_timetable.BuildTimetableInteractor;
 import use_case.view_course_details.ViewCourseDetailsInteractor;
 import java.awt.BorderLayout;
+import java.awt.Dimension;
+import java.awt.GraphicsEnvironment;
+import java.awt.Insets;
+import java.awt.Rectangle;
+import java.awt.Window;
 import java.time.Clock;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
 import use_case.CurrentAcademicYear;
 import use_case.PlanReader;
 import use_case.PlanRepository;
@@ -83,6 +89,7 @@ import use_case.sync_catalog.SyncCatalogInteractor;
 import use_case.update_program_status.UpdateProgramStatusInputBoundary;
 import use_case.update_program_status.UpdateProgramStatusInteractor;
 import view.CatalogStatusBar;
+import view.ProportionalSplitPane;
 import view.SearchPanel;
 import view.dgx.AcademicPlannerPanel;
 import view.dgx.DgxPane;
@@ -113,7 +120,19 @@ public final class AppBuilder {
     private final LiveCatalogRepository catalog = new LiveCatalogRepository();
     private final PlanRepository plans = new JsonPlanRepository(config.dataDirectory().resolve("plans.json"));
     // CENTER is free for main views (CardLayout + ViewManagerModel)
-    private final JPanel root = new JPanel(new BorderLayout());
+    private final JPanel root = new JPanel(new BorderLayout()) {
+        @Override
+        public void doLayout() {
+            super.doLayout();
+            Window window = SwingUtilities.getWindowAncestor(this);
+            if (window != null) {
+                Insets insets = window.getInsets();
+                Dimension min = getMinimumSize();
+                window.setMinimumSize(new Dimension(min.width + insets.left + insets.right,
+                        min.height + insets.top + insets.bottom));
+            }
+        }
+    };
     private Runnable refreshCurrentPrograms = () -> {};
     private PlannerWorkspacePanel plannerWorkspace;
     private final SyncCatalogViewModel syncCatalogViewModel = new SyncCatalogViewModel();
@@ -189,7 +208,6 @@ public final class AppBuilder {
 
         searchPanel.setOnCourseSelected(code -> courseDetailsController.execute(code));
 
-        root.add(courseDetailsPanel, BorderLayout.EAST);
         return this;
     }
 
@@ -235,7 +253,6 @@ public final class AppBuilder {
         plannerWorkspace = new PlannerWorkspacePanel(planSelectionViewModel, planSelectionController);
         plannerWorkspace.setPlanSelectedAction(this::showPlan);
         planSelectionController.load();
-        root.add(plannerWorkspace, BorderLayout.CENTER);
 
         syncCatalogViewModel.addPropertyChangeListener(e -> {
             if (!syncCatalogViewModel.getState().isLoading()) {
@@ -333,8 +350,12 @@ public final class AppBuilder {
     public JFrame build() {
         JFrame frame = new JFrame("Degree Explorer");
 
+        root.add(new ProportionalSplitPane(plannerWorkspace, courseDetailsPanel, 0.75), BorderLayout.CENTER);
+
+        Rectangle screen = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
         frame.setContentPane(root);
-        frame.setSize(1000, 700);
+        frame.setSize(Math.min(1440, screen.width), Math.min(900, screen.height));
+
         frame.setLocationRelativeTo(null);
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 

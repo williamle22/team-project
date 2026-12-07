@@ -19,9 +19,9 @@ public final class CourseDetailsPanel extends JPanel implements PropertyChangeLi
 
     private final ViewCourseDetailsViewModel viewModel;
 
-    private final JLabel heading = new JLabel();
-    private final JLabel facts = new JLabel();
-    private final JLabel sessions = new JLabel();
+    private final JTextArea heading = wrappedText();
+    private final JTextArea facts = wrappedText();
+    private final JTextArea sessions = wrappedText();
     private final JTextArea description = wrappedText();
     private final JPanel requirements = new JPanel();
     private final JLabel message = new JLabel("Select a course to see its details.", SwingConstants.CENTER);
@@ -34,9 +34,6 @@ public final class CourseDetailsPanel extends JPanel implements PropertyChangeLi
         this.viewModel = viewModel;
 
         heading.setFont(heading.getFont().deriveFont(Font.BOLD, heading.getFont().getSize2D() + 4f));
-        heading.setAlignmentX(Component.LEFT_ALIGNMENT);
-        facts.setAlignmentX(Component.LEFT_ALIGNMENT);
-        sessions.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         requirements.setLayout(new BoxLayout(requirements, BoxLayout.Y_AXIS));
         requirements.setAlignmentX(Component.LEFT_ALIGNMENT);

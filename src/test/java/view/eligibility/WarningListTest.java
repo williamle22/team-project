@@ -2,7 +2,11 @@ package view.eligibility;
 
 import org.junit.jupiter.api.Test;
 
+import java.awt.BorderLayout;
+import java.awt.event.ComponentEvent;
 import java.util.List;
+import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -17,7 +21,12 @@ class WarningListTest {
 
     @Test
     void showsOneLinePerWarning() {
-        assertEquals("<html>&#8226; a<br>&#8226; b &lt; c<br></html>", WarningList.html(List.of("a", "b < c")));
+        assertEquals("• a\n• b < c", WarningList.text(List.of("a", "b < c")));
+    }
+
+    @Test
+    void showsNothingForNoWarnings() {
+        assertEquals("", WarningList.text(List.of()));
     }
 
     @Test
@@ -29,5 +38,37 @@ class WarningListTest {
 
         list.setWarnings(List.of());
         assertFalse(list.isVisible());
+    }
+
+    @Test
+    void relaysOutParentWhenResized() throws Exception {
+        WarningList list = new WarningList();
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.add(list, BorderLayout.NORTH);
+        panel.addNotify();
+        panel.setSize(500, 500);
+        panel.validate();
+        SwingUtilities.invokeAndWait(() -> { });
+        panel.validate();
+        assertTrue(panel.isValid());
+
+        ComponentEvent resized = new ComponentEvent(list, ComponentEvent.COMPONENT_RESIZED);
+        SwingUtilities.invokeAndWait(() -> list.dispatchEvent(resized));
+
+        assertFalse(panel.isValid());
+    }
+
+    @Test
+    void canShrinkBelowItsCurrentWidth() {
+        WarningList list = new WarningList();
+        list.setWarnings(List.of("a long warning that wraps ".repeat(10)));
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.add(list, BorderLayout.NORTH);
+        panel.addNotify();
+
+        panel.setSize(800, 500);
+        panel.validate();
+
+        assertEquals(0, list.getMinimumSize().width);
     }
 }

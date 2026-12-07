@@ -21,7 +21,6 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.ScrollPaneConstants;
-import javax.swing.SwingConstants;
 import javax.swing.TransferHandler;
 import javax.swing.UIManager;
 import javax.swing.border.EmptyBorder;
@@ -104,7 +103,7 @@ final class TermSectionPanel extends JPanel {
             JPanel emptyState = new JPanel(new GridBagLayout());
             emptyState.setOpaque(false);
             emptyState.add(new JLabel("No terms in this plan."));
-            emptyState.setPreferredSize(new Dimension(700, 54));
+            emptyState.setPreferredSize(new Dimension(0, 54));
             emptyState.setMaximumSize(new Dimension(Integer.MAX_VALUE, 54));
             emptyState.setAlignmentX(Component.LEFT_ALIGNMENT);
             termsPanel.add(emptyState);
@@ -173,7 +172,7 @@ final class TermSectionPanel extends JPanel {
         header.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(0xE5E5E5)), new EmptyBorder(4, 8, 5, 8)));
         JLabel semester = new JLabel("SEMESTER");
-        JLabel courses = new JLabel("COURSES", SwingConstants.CENTER);
+        JLabel courses = new JLabel("COURSES");
         Color heading = UIManager.getColor("Label.disabledForeground");
         semester.setForeground(heading);
         courses.setForeground(heading);

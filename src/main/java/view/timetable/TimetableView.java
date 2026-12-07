@@ -11,6 +11,7 @@ import java.awt.CardLayout;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.Insets;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.List;
@@ -27,6 +28,7 @@ import javax.swing.JTabbedPane;
 import javax.swing.ScrollPaneConstants;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
+import view.ProportionalSplitPane;
 import view.eligibility.WarningList;
 
 /**
@@ -58,14 +60,19 @@ public final class TimetableView extends JPanel implements PropertyChangeListene
 
         centre.add(tabs, "grid");
         centre.add(message, "message");
-        add(centre, BorderLayout.CENTER);
 
         sections.setLayout(new BoxLayout(sections, BoxLayout.Y_AXIS));
         sections.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
-        JScrollPane scroll = new JScrollPane(sections);
+        JScrollPane scroll = new JScrollPane(sections) {
+            @Override
+            public Dimension getMinimumSize() {
+                Insets insets = getInsets();
+                return new Dimension(sections.getMinimumSize().width + getVerticalScrollBar().getPreferredSize().width
+                        + insets.left + insets.right, 0);
+            }
+        };
         scroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
-        scroll.setPreferredSize(new Dimension(400, 0));
-        add(scroll, BorderLayout.EAST);
+        add(new ProportionalSplitPane(centre, scroll, 0.6), BorderLayout.CENTER);
 
         viewModel.addPropertyChangeListener(this);
         redraw(viewModel.getState());
@@ -142,9 +149,10 @@ public final class TimetableView extends JPanel implements PropertyChangeListene
             box.setEnabled(enabled);
             box.setToolTipText(d.getItems().get(d.getSelected()).getLabel());
             box.setAlignmentX(Component.LEFT_ALIGNMENT);
-            int height = box.getPreferredSize().height;
-            box.setPreferredSize(new Dimension(0, height));
-            box.setMaximumSize(new Dimension(Integer.MAX_VALUE, height));
+            Dimension natural = box.getPreferredSize();
+            box.setMinimumSize(natural);
+            box.setPreferredSize(new Dimension(0, natural.height));
+            box.setMaximumSize(new Dimension(Integer.MAX_VALUE, natural.height));
             box.addActionListener(e -> choose(d, (SectionItem) box.getSelectedItem()));
             sections.add(Box.createVerticalStrut(4));
             sections.add(box);

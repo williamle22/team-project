@@ -12,7 +12,6 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Dimension;
-import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -32,9 +31,12 @@ import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import javax.swing.border.EmptyBorder;
+import view.WrapPanel;
 
 /** Displays selected programs by name and provides program search. */
 final class ProgramSectionPanel extends JPanel implements PropertyChangeListener {
+    private static final int MIN_NAME_WIDTH = 100;
+
     private final UUID planId;
     private final PlanController planController;
     private final GraduationViewModel graduationViewModel;
@@ -51,7 +53,7 @@ final class ProgramSectionPanel extends JPanel implements PropertyChangeListener
         setOpaque(false);
         setBorder(new EmptyBorder(8, 8, 6, 8));
 
-        JPanel heading = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 4));
+        JPanel heading = new WrapPanel(0, 4);
         heading.setOpaque(false);
         JLabel title = new JLabel("Programs");
         title.setFont(title.getFont().deriveFont(Font.BOLD, 16f));
@@ -171,6 +173,9 @@ final class ProgramSectionPanel extends JPanel implements PropertyChangeListener
                     BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(0xE5E5E5)), new EmptyBorder(4, 0, 4, 0)));
         }
         cell.add(component, BorderLayout.CENTER);
+        Dimension size = cell.getPreferredSize();
+        cell.setMinimumSize(new Dimension(weightx == 0 ? size.width : Math.min(size.width, MIN_NAME_WIDTH),
+                size.height));
         GridBagConstraints constraints = new GridBagConstraints();
         constraints.gridx = column;
         constraints.gridy = row;

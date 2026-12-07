@@ -1,33 +1,48 @@
 package view.eligibility;
 
 import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.util.List;
-import javax.swing.JLabel;
+import javax.swing.JTextArea;
+import javax.swing.UIManager;
 
 /** Shows warnings, one per line, each with a bullet. It hides itself when there are no warnings. */
-public final class WarningList extends JLabel {
+public final class WarningList extends JTextArea {
     private static final Color WARNING_COLOUR = new Color(0xB26A00);
 
     /** Creates an empty, hidden list. */
     public WarningList() {
         setForeground(WARNING_COLOUR);
+        setFont(UIManager.getFont("Label.font"));
+        setLineWrap(true);
+        setWrapStyleWord(true);
+        setEditable(false);
+        setFocusable(false);
+        setOpaque(false);
         setVisible(false);
+        setMinimumSize(new Dimension(0, 0));
+        addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent e) {
+                revalidate();
+            }
+        });
     }
 
     /** Shows {@code warnings}, one per line. Hides the list when {@code warnings} is empty. */
     public void setWarnings(List<String> warnings) {
-        setText(html(warnings));
+        setText(text(warnings));
         setVisible(!warnings.isEmpty());
     }
 
-    static String html(List<String> warnings) {
-        StringBuilder sb = new StringBuilder("<html>");
-
+    static String text(List<String> warnings) {
+        StringBuilder sb = new StringBuilder();
         for (String w : warnings) {
-            sb.append("&#8226; ").append(escape(w)).append("<br>");
+            sb.append(sb.length() == 0 ? "" : "\n").append("• ").append(w);
         }
-
-        return sb.append("</html>").toString();
+        return sb.toString();
     }
 
     static String escape(String s) {

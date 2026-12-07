@@ -3,7 +3,7 @@ package view.dgx;
 import java.awt.CardLayout;
 import java.util.UUID;
 import javax.swing.JPanel;
-import javax.swing.JSplitPane;
+import view.ProportionalSplitPane;
 import view.SearchPanel;
 import view.graduation.GraduationPanel;
 import javax.swing.JTabbedPane;
@@ -12,7 +12,7 @@ import view.timetable.TimetableView;
 
 // Split pane with course search and a planner/graduation card stack.
 /** Represents data used by this part of the application. */
-public class DgxPane extends JSplitPane {
+public class DgxPane extends ProportionalSplitPane {
     private final SearchPanel searchPanel;
     private final AcademicPlannerPanel academicPlannerPanel;
     private final GraduationPanel graduationPanel;
@@ -22,7 +22,7 @@ public class DgxPane extends JSplitPane {
     /** Creates a dgx pane. */
     public DgxPane(UUID planId, SearchPanel searchPanel, AcademicPlannerPanel academicPlannerPanel,
             GraduationPanel graduationPanel, GradesPanel gradesPanel, TimetableView timetableView) {
-        super(JSplitPane.HORIZONTAL_SPLIT);
+        super(0.22);
 
         this.searchPanel = searchPanel;
         this.planId = planId;
@@ -53,8 +53,6 @@ public class DgxPane extends JSplitPane {
         setLeftComponent(searchPanel);
         setRightComponent(tabs);
 
-        setResizeWeight(0.25);
-        setDividerLocation(250);
         setDividerSize(8);
     }
 

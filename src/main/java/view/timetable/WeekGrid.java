@@ -40,6 +40,7 @@ public final class WeekGrid extends JComponent {
     private static final String[] DAYS = {"Mon", "Tue", "Wed", "Thu", "Fri"};
     private static final int GUTTER = 48;
     private static final int HEADER = 24;
+    private static final int BLOCK_PADDING = 10;
 
     private TermGrid grid = new TermGrid("", List.of());
     private int[] lane = new int[0];
@@ -67,6 +68,22 @@ public final class WeekGrid extends JComponent {
     @Override
     public Dimension getPreferredSize() {
         return new Dimension(700, 500);
+    }
+
+    @Override
+    public Dimension getMinimumSize() {
+        FontMetrics fm = getFontMetrics(getFont().deriveFont(Font.BOLD));
+        int column = 0;
+        for (int i = 0; i < grid.getBlocks().size(); i++) {
+            GridBlock block = grid.getBlocks().get(i);
+            int text = fm.stringWidth(block.getSubtitle());
+            for (String word : block.getTitle().split(" ")) {
+                text = Math.max(text, fm.stringWidth(word));
+            }
+            column = Math.max(column, (text + BLOCK_PADDING) * laneCount[i]);
+        }
+        int hour = fm.getHeight() * 3 + BLOCK_PADDING;
+        return new Dimension(GUTTER + 5 * column, HEADER + (lastHour() - firstHour()) * hour);
     }
 
     @Override
@@ -141,9 +158,12 @@ public final class WeekGrid extends JComponent {
         FontMetrics fm = text.getFontMetrics();
         int x = (int) shape.getX() + 4;
         int y = (int) shape.getY() + 2 + fm.getAscent();
-        text.drawString(block.getTitle(), x, y);
+        for (String word : block.getTitle().split(" ")) {
+            text.drawString(word, x, y);
+            y += fm.getHeight();
+        }
         text.setFont(text.getFont().deriveFont(Font.PLAIN));
-        text.drawString(block.getSubtitle(), x, y + fm.getHeight());
+        text.drawString(block.getSubtitle(), x, y);
         text.dispose();
     }
 

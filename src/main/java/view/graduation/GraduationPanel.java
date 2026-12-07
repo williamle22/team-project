@@ -8,7 +8,6 @@ import interface_adapter.check_graduation.ProgramView;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
-import java.awt.FlowLayout;
 import java.awt.Font;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
@@ -28,6 +27,7 @@ import javax.swing.UIManager;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeCellRenderer;
 import javax.swing.tree.DefaultTreeModel;
+import view.WrapPanel;
 import view.eligibility.StatusBadge;
 import view.eligibility.StatusIcon;
 import view.eligibility.WarningList;
@@ -68,7 +68,7 @@ public final class GraduationPanel extends JPanel implements PropertyChangeListe
         completedOnly.addActionListener(e -> recheck());
         wholePlan.addActionListener(e -> recheck());
 
-        JPanel heading = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        JPanel heading = new WrapPanel(6, 0);
         JButton backButton = new JButton("Back to planner");
         backButton.addActionListener(e -> this.back.run());
         heading.add(backButton);

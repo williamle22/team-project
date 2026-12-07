@@ -23,9 +23,12 @@ import javax.swing.JPanel;
 import javax.swing.TransferHandler;
 import javax.swing.UIManager;
 import javax.swing.border.EmptyBorder;
+import view.WrapPanel;
 
 /** A single academic-term drop target with its planned courses. */
 public final class TermRowPanel extends JPanel {
+    private static final int ROW_HEIGHT = 54;
+
     /** Creates a term row panel. */
     public TermRowPanel(UUID planId, PlannerTerm term, PlanController controller, Consumer<Boolean> dragStateChanged) {
         super(new BorderLayout(0, 0));
@@ -62,7 +65,7 @@ public final class TermRowPanel extends JPanel {
 
         TransferHandler dropHandler = createDropHandler(planId, term, controller);
         setTransferHandler(dropHandler);
-        JPanel courses = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 2));
+        JPanel courses = new WrapPanel(6, 2);
         courses.setOpaque(false);
         courses.setTransferHandler(dropHandler);
         if (term.getCourses().isEmpty()) {
@@ -75,8 +78,16 @@ public final class TermRowPanel extends JPanel {
         }
         row.add(courses, BorderLayout.CENTER);
         add(row, BorderLayout.CENTER);
-        setPreferredSize(new Dimension(700, 54));
-        setMaximumSize(new Dimension(Integer.MAX_VALUE, 54));
+    }
+
+    @Override
+    public Dimension getPreferredSize() {
+        return new Dimension(0, Math.max(ROW_HEIGHT, super.getPreferredSize().height));
+    }
+
+    @Override
+    public Dimension getMaximumSize() {
+        return new Dimension(Integer.MAX_VALUE, getPreferredSize().height);
     }
 
     private TransferHandler createDropHandler(UUID planId, PlannerTerm term, PlanController controller) {
