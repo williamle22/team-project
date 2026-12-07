@@ -59,6 +59,7 @@ package "Interface Adapters" as IA #D3EDD4 {
     - planId : UUID
     - courses : Map<UUID, CourseEligibilityView>
     - planWarnings : List<String>
+    - termWarnings : Map<String, List<String>>
     - error : String
   }
 }
@@ -91,7 +92,7 @@ package "Application Business Rules" as ABR #F9D3CF {
   class CheckEligibilityOutputData {
     - planId : UUID
     - courses : Map<UUID, CourseEligibility>
-    - planWarnings : List<String>
+    - planWarnings : List<PlanWarning>
   }
 
   interface PlanReader {

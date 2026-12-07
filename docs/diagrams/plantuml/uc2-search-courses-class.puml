@@ -27,6 +27,8 @@ package "Frameworks & Drivers" as FD2 #D4E4F6 {
     - controller : SearchCoursesController
     + propertyChange(evt : PropertyChangeEvent) : void
     + refresh() : void
+    + clearSelection() : void
+    + showCourse(code : String, onUnfill : Runnable) : void
   }
 }
 

@@ -34,9 +34,13 @@ package "Interface Adapters" #D3EDD4 {
     SyncCatalogController
     SearchCoursesController
     SearchProgramsController
-    AddTermToPlanController
-    AddCourseToPlanController
+    ViewCourseDetailsController
+    ViewCourseEvalsController
+    PlanController
+    PlanSelectionController
+    ImportExportPlansController
     CheckEligibilityController
+    RecordGradesController
     CheckGraduationController
     BuildTimetableController
   }
@@ -45,8 +49,13 @@ package "Interface Adapters" #D3EDD4 {
     SyncCatalogPresenter
     SearchCoursesPresenter
     SearchProgramsPresenter
+    ViewCourseDetailsPresenter
+    ViewCourseEvalsPresenter
     AcademicPlannerPresenter
+    PlanSelectionPresenter
+    ImportExportPlansPresenter
     CheckEligibilityPresenter
+    RecordGradesPresenter
     CheckGraduationPresenter
     BuildTimetablePresenter
   }
@@ -54,8 +63,13 @@ package "Interface Adapters" #D3EDD4 {
     SyncCatalogViewModel
     SearchCoursesViewModel
     SearchProgramsViewModel
+    ViewCourseDetailsViewModel
+    ViewCourseEvalsViewModel
     AcademicPlannerViewModel
+    PlanSelectionViewModel
+    ImportExportPlansViewModel
     EligibilityViewModel
+    GradesViewModel
     GraduationViewModel
     TimetableViewModel
   }
@@ -65,10 +79,15 @@ package "Frameworks\n&\nDrivers" as "FD2" #D4E4F6 {
   class "View" {
     CatalogStatusBar
     SearchPanel
+    CourseDetailsPanel
+    CourseEvalsPanel
+    PlannerWorkspacePanel
+    ImportExportButtons
     DgxPane
     AcademicPlannerPanel
     EligibilityView
-    GraduationPanel
+    DegreeSectionPanel
+    GradesPanel
     TimetableView
   }
 }
@@ -85,9 +104,17 @@ package "Application Business Rules" as ABR #F9D3CF {
     SyncCatalogInteractor
     SearchCoursesInteractor
     SearchProgramsInteractor
-    AddTermToPlanInteractor
-    AddCourseToPlanInteractor
+    ViewCourseDetailsInteractor
+    ViewCourseEvalsInteractor
+    AddCourseToPlanInteractor, AddTermToPlanInteractor,
+    RemoveTermInteractor, RemoveCourseFromPlanInteractor,
+    AddProgramToPlanInteractor, RemoveProgramFromPlanInteractor,
+    UpdateProgramStatusInteractor
+    ListPlansInteractor, CreatePlanInteractor, SelectPlanInteractor,
+    DuplicatePlanInteractor, RenamePlanInteractor, DeletePlanInteractor
+    ImportExportPlansInteractor
     CheckEligibilityInteractor
+    RecordGradesInteractor
     CheckGraduationInteractor
     BuildTimetableInteractor
   }
@@ -96,9 +123,17 @@ package "Application Business Rules" as ABR #F9D3CF {
     SyncCatalogInputBoundary
     SearchCoursesInputBoundary
     SearchProgramsInputBoundary
-    AddTermToPlanInputBoundary
-    AddCourseToPlanInputBoundary
+    ViewCourseDetailsInputBoundary
+    ViewCourseEvalsInputBoundary
+    AddCourseToPlanInputBoundary, AddTermToPlanInputBoundary,
+    RemoveTermInputBoundary, RemoveCourseFromPlanInputBoundary,
+    AddProgramToPlanInputBoundary, RemoveProgramFromPlanInputBoundary,
+    UpdateProgramStatusInputBoundary
+    ListPlansInputBoundary, CreatePlanInputBoundary, SelectPlanInputBoundary,
+    DuplicatePlanInputBoundary, RenamePlanInputBoundary, DeletePlanInputBoundary
+    ImportExportPlansInputBoundary
     CheckEligibilityInputBoundary
+    RecordGradesInputBoundary
     CheckGraduationInputBoundary
     BuildTimetableInputBoundary
   }
@@ -106,8 +141,15 @@ package "Application Business Rules" as ABR #F9D3CF {
   class "Input Data" {
     SearchCoursesInputData
     SearchProgramsInputData
-    AddTermToPlanInputData
-    AddCourseToPlanInputData
+    ViewCourseDetailsInputData
+    ViewCourseEvalsInputData
+    AddCourseToPlanInputData, AddTermToPlanInputData,
+    RemoveTermInputData, RemoveCourseFromPlanInputData,
+    AddProgramToPlanInputData, RemoveProgramFromPlanInputData,
+    UpdateProgramStatusInputData
+    CreatePlanInputData, SelectPlanInputData,
+    DuplicatePlanInputData, RenamePlanInputData, DeletePlanInputData
+    ImportExportPlansInputData
     CheckEligibilityInputData
     CheckGraduationInputData
     BuildTimetableInputData
@@ -117,9 +159,17 @@ package "Application Business Rules" as ABR #F9D3CF {
     SyncCatalogOutputBoundary
     SearchCoursesOutputBoundary
     SearchProgramsOutputBoundary
-    AddTermToPlanOutputBoundary
-    AddCourseToPlanOutputBoundary
+    ViewCourseDetailsOutputBoundary
+    ViewCourseEvalsOutputBoundary
+    AddCourseToPlanOutputBoundary, AddTermToPlanOutputBoundary,
+    RemoveTermOutputBoundary, RemoveCourseFromPlanOutputBoundary,
+    AddProgramToPlanOutputBoundary, RemoveProgramFromPlanOutputBoundary,
+    UpdateProgramStatusOutputBoundary
+    ListPlansOutputBoundary, CreatePlanOutputBoundary, SelectPlanOutputBoundary,
+    DuplicatePlanOutputBoundary, RenamePlanOutputBoundary, DeletePlanOutputBoundary
+    ImportExportPlansOutputBoundary
     CheckEligibilityOutputBoundary
+    RecordGradesOutputBoundary
     CheckGraduationOutputBoundary
     BuildTimetableOutputBoundary
   }
@@ -127,9 +177,15 @@ package "Application Business Rules" as ABR #F9D3CF {
     SyncCatalogOutputData
     SearchCoursesOutputData
     SearchProgramsOutputData
-    AddTermToPlanOutputData
-    AddCourseToPlanOutputData
+    ViewCourseDetailsOutputData
+    ViewCourseEvalsOutputData
+    AddCourseToPlanOutputData, AddTermToPlanOutputData,
+    RemoveTermOutputData, RemoveCourseFromPlanOutputData,
+    AddProgramToPlanOutputData, RemoveProgramFromPlanOutputData,
+    UpdateProgramStatusOutputData
+    ImportExportPlansOutputData
     CheckEligibilityOutputData
+    GradesOutputData
     CheckGraduationOutputData
     BuildTimetableOutputData
   }
@@ -137,12 +193,14 @@ package "Application Business Rules" as ABR #F9D3CF {
     CatalogReader
     PlanReader
     PlanRepository
+    PlanFileGateway
     DegreeReader
     CatalogSource
     CatalogCache
     LiveCatalog
     SearchCoursesDataAccessInterface
     SearchProgramsDataAccessInterface
+    CourseEvalReader
     TimetableSource
   }
 }
@@ -157,6 +215,7 @@ package "Enterprise              \nBusiness                \nRules              
     evaluation : EligibilityEvaluator, CompletionEvaluator, DegreeEvaluator
     grades : CourseGrade, LetterGrade
     timetable : Timetable, CourseOffering, MeetingTime
+    course_eval : CourseEvals, SectionEval, EvalItem
   }
 }
 
@@ -168,11 +227,15 @@ package "Frameworks\n&\nDrivers" as FD #D4E4F6 {
     SqliteCatalogLoader
     LiveCatalogRepository
     InMemoryCatalogRepository
+    JsonPlanRepository
     InMemoryPlanRepository
+    JsonPlanFiles
     ResourceDegreeRepository
+    SqliteCourseEvalReader
     EasiTimetableClient
   }
   database "data/dgx.db" as DB
+  database "data/plans.json" as PJ
 }
 
 "Use Case Interactor" .[norank].> "Input Data"
@@ -185,6 +248,8 @@ package "Frameworks\n&\nDrivers" as FD #D4E4F6 {
 "View" .up.> "View Model"
 '"Data Access" .up..> "Entities"
 "Data Access" .[norank]...> DB
+"Data Access" .[norank]...> PJ
+DB -[hidden]down- PJ
 'STEP 4 Data Access to Database
 "Data Access" .up.|> "Data Access Interface"
 "View" -up-----> "Controller"

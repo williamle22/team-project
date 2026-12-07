@@ -26,7 +26,9 @@ package "Frameworks & Drivers" as FD2 #D4E4F6 {
   class TimetableView {
     - controller : BuildTimetableController
     - planId : UUID
+    - focus : CourseFocus
     + open(planId : UUID) : void
+    + setCourseFocus(focus : CourseFocus) : void
     + propertyChange(evt : PropertyChangeEvent) : void
   }
 }
