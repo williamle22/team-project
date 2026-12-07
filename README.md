@@ -450,9 +450,7 @@ _Not added yet._
 <details>
 <summary>Show diagram</summary>
 
-_Not added yet._
-
-<!-- ![Use Case 7 class diagram](docs/diagrams/images/uc7-import-export-plans-class.png) -->
+![Use Case 7 class diagram](docs/diagrams/images/uc7-import-export-plans-class.png)
 
 </details>
 
@@ -470,9 +468,7 @@ _Not added yet._
 <details>
 <summary>Show diagram</summary>
 
-_Not added yet._
-
-<!-- ![Use Case 9 class diagram](docs/diagrams/images/uc9-record-grades-class.png) -->
+![Use Case 9 class diagram](docs/diagrams/images/uc9-record-grades-class.png)
 
 </details>
 
@@ -563,9 +559,7 @@ _Not added yet._
 <details>
 <summary>Show diagram</summary>
 
-_Not added yet._
-
-<!-- ![Use Case 7 sequence diagram](docs/diagrams/images/uc7-import-export-plans-sequence.png) -->
+![Use Case 7 sequence diagram](docs/diagrams/images/uc7-import-export-plans-sequence.png)
 
 </details>
 
@@ -583,9 +577,7 @@ _Not added yet._
 <details>
 <summary>Show diagram</summary>
 
-_Not added yet._
-
-<!-- ![Use Case 9 sequence diagram](docs/diagrams/images/uc9-record-grades-sequence.png) -->
+![Use Case 9 sequence diagram](docs/diagrams/images/uc9-record-grades-sequence.png)
 
 </details>
 
