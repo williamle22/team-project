@@ -50,6 +50,11 @@ public final class GridBlock {
         return subtitle;
     }
 
+    public String getCourseCode() {
+        int space = title.indexOf(' ');
+        return space < 0 ? title : title.substring(0, space);
+    }
+
     public Optional<String> getMapUrl() {
         return Optional.ofNullable(mapUrl);
     }

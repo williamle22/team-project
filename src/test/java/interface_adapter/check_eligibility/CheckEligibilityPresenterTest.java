@@ -62,6 +62,39 @@ class CheckEligibilityPresenterTest {
         assertEquals(List.of("Not offered in Winter 2027"), present(c).getWarnings());
     }
 
+    @Test
+    void headlineCountsTheSectionsNotMet() {
+        CourseEligibilityView v = present(course(NOT_MET,
+                new EligibilityLine("Prerequisites", NOT_MET, null, List.of(),
+                        "Prerequisite: CSC110Y1 (70% or higher)"),
+                new EligibilityLine("Corequisites", MET, null, List.of()),
+                new EligibilityLine("Exclusions", NOT_MET, null, List.of(), "Exclusion: CSC148H1"),
+                line("Not offered in Summer 2027", NOT_MET, null)));
+
+        assertEquals("3 of 4 requirements not met", v.getHeadline());
+        assertEquals(List.of("Prerequisite: CSC110Y1 (70% or higher)", "Exclusion: CSC148H1",
+                "Not offered in Summer 2027"), v.getRequirements());
+    }
+
+    @Test
+    void headlineCountsTheSectionsNeedingReview() {
+        CourseEligibilityView v = present(course(REVIEW,
+                new EligibilityLine("Prerequisites", REVIEW, null, List.of(),
+                        "Prerequisite: CSC108H1 / equivalent programming experience"),
+                line("Corequisites", MET, null), line("Exclusions", MET, null)));
+
+        assertEquals("1 of 3 requirements need review", v.getHeadline());
+        assertEquals(List.of("Prerequisite: CSC108H1 / equivalent programming experience"), v.getRequirements());
+    }
+
+    @Test
+    void metCourseUsesTheSummaryAsHeadline() {
+        CourseEligibilityView v = present(course(MET, line("Prerequisites", MET, null)));
+
+        assertEquals("Requirements met", v.getHeadline());
+        assertTrue(v.getRequirements().isEmpty());
+    }
+
     private static CourseEligibility course(Status overall, EligibilityLine... sections) {
         return new CourseEligibility(UUID.randomUUID(), "CSC207H1", "Fall 2026", overall, List.of(sections),
                 List.of());

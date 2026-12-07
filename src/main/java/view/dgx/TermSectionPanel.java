@@ -26,6 +26,7 @@ import javax.swing.ScrollPaneConstants;
 import javax.swing.TransferHandler;
 import javax.swing.UIManager;
 import javax.swing.border.EmptyBorder;
+import view.CourseFocus;
 import view.ScrollSettings;
 import view.eligibility.EligibilityView;
 
@@ -38,6 +39,7 @@ final class TermSectionPanel extends JPanel {
     private final UUID planId;
     private final PlanController planController;
     private final EligibilityView eligibility;
+    private final CourseFocus focus;
     private final List<TermRowPanel> rows = new ArrayList<>();
     private UnderlinedPanel columnHeader;
     private final JPanel termsPanel = new JPanel();
@@ -48,11 +50,12 @@ final class TermSectionPanel extends JPanel {
     private JScrollPane termsScrollPane;
     private int headingHeight;
 
-    TermSectionPanel(UUID planId, PlanController planController, EligibilityView eligibility) {
+    TermSectionPanel(UUID planId, PlanController planController, EligibilityView eligibility, CourseFocus focus) {
         super(new BorderLayout());
         this.planId = planId;
         this.planController = planController;
         this.eligibility = eligibility;
+        this.focus = focus;
         setOpaque(false);
 
         termsPanel.setLayout(new BoxLayout(termsPanel, BoxLayout.Y_AXIS));
@@ -105,10 +108,15 @@ final class TermSectionPanel extends JPanel {
         termsPanel.removeAll();
         rows.clear();
         for (PlannerTerm term : terms) {
-            TermRowPanel row = new TermRowPanel(planId, term, planController, this::setCourseDragActive);
+            TermRowPanel row = new TermRowPanel(planId, term, planController, this::setCourseDragActive, focus);
             rows.add(row);
             termsPanel.add(row);
         }
+        rows.stream()
+                .flatMap(row -> row.getCourseBoxes().stream())
+                .filter(box -> focus.isActive(box.getPlannedCourseId()))
+                .findFirst()
+                .ifPresent(CourseBox::reattach);
         if (terms.isEmpty()) {
             JPanel emptyState = new JPanel(new GridBagLayout());
             emptyState.setOpaque(false);

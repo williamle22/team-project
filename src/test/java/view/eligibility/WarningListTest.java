@@ -31,6 +31,14 @@ class WarningListTest {
     }
 
     @Test
+    void tooltipPutsDetailsBeforeTheBullets() {
+        assertEquals("<html><b>1 of 3 requirements not met</b><br>Prerequisite: CSC110Y1 (70% or higher)"
+                        + "<br>• Not offered in Summer</html>",
+                WarningList.tooltip("1 of 3 requirements not met", List.of("Prerequisite: CSC110Y1 (70% or higher)"),
+                        List.of("Not offered in Summer")));
+    }
+
+    @Test
     void tooltipSkipsAnEmptyHeading() {
         assertEquals("<html>• a</html>", WarningList.tooltip("", List.of("a")));
         assertEquals("<html><b>Requirements met</b></html>", WarningList.tooltip("Requirements met", List.of()));

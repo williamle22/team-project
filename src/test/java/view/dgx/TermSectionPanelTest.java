@@ -7,10 +7,13 @@ import interface_adapter.dgx.PlanController;
 import interface_adapter.dgx.PlannerCourse;
 import interface_adapter.dgx.PlannerTerm;
 import org.junit.jupiter.api.Test;
+import view.CourseFocus;
 import view.eligibility.EligibilityView;
 import view.eligibility.StatusBadge;
 
 import java.awt.Color;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseListener;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -18,7 +21,9 @@ import javax.swing.SwingUtilities;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TermSectionPanelTest {
     private static final PlanController CONTROLLER = new PlanController(input -> { }, input -> { }, input -> { },
@@ -28,9 +33,10 @@ class TermSectionPanelTest {
     private static final List<PlannerTerm> TERMS = List.of(new PlannerTerm(2026, "FALL", List.of(CSC148)));
 
     private final EligibilityViewModel viewModel = new EligibilityViewModel();
+    private final CourseFocus focus = new CourseFocus(code -> { }, () -> { });
 
     private TermSectionPanel section() {
-        TermSectionPanel section = new TermSectionPanel(PLAN, CONTROLLER, new EligibilityView(viewModel));
+        TermSectionPanel section = new TermSectionPanel(PLAN, CONTROLLER, new EligibilityView(viewModel), focus);
         section.setTerms(TERMS);
         return section;
     }
@@ -58,6 +64,22 @@ class TermSectionPanelTest {
         assertEquals(StatusBadge.colourFor("not met"), TermRowPanelTest.outline(box(section)));
         assertEquals(StatusBadge.colourFor("review"), TermRowPanelTest.underline(section.getRows().get(0)));
         assertEquals(StatusBadge.colourFor("review"), TermRowPanelTest.underline(section.getColumnHeader()));
+    }
+
+    @Test
+    void redrawingKeepsTheActiveCourse() {
+        TermSectionPanel section = section();
+        CourseBox before = box(section);
+        for (MouseListener l : before.getMouseListeners()) {
+            l.mousePressed(new MouseEvent(before, MouseEvent.MOUSE_PRESSED, 0, 0, 2, 2, 1, false, MouseEvent.BUTTON1));
+        }
+
+        section.setTerms(TERMS);
+
+        CourseBox after = box(section);
+        assertTrue(after != before && after.isActive());
+        focus.deactivate();
+        assertFalse(after.isActive());
     }
 
     @Test

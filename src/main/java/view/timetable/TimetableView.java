@@ -28,6 +28,7 @@ import javax.swing.JTabbedPane;
 import javax.swing.ScrollPaneConstants;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
+import view.CourseFocus;
 import view.ProportionalSplitPane;
 import view.eligibility.WarningList;
 
@@ -45,6 +46,7 @@ public final class TimetableView extends JPanel implements PropertyChangeListene
     private final JPanel centre = new JPanel(cards);
     private final JPanel sections = new JPanel();
     private UUID planId;
+    private CourseFocus focus = new CourseFocus(code -> {}, () -> {});
 
     /** Creates a view that shows {@code viewModel}'s current state and listens for changes. */
     public TimetableView(TimetableViewModel viewModel, BuildTimetableController controller) {
@@ -87,6 +89,13 @@ public final class TimetableView extends JPanel implements PropertyChangeListene
         controller.open(planId);
     }
 
+    public void setCourseFocus(CourseFocus focus) {
+        this.focus = focus;
+        for (Component tab : tabs.getComponents()) {
+            ((WeekGrid) tab).setCourseFocus(focus);
+        }
+    }
+
     @Override
     public void propertyChange(PropertyChangeEvent evt) {
         if (!SwingUtilities.isEventDispatchThread()) {
@@ -120,6 +129,7 @@ public final class TimetableView extends JPanel implements PropertyChangeListene
         for (TermGrid term : terms) {
             WeekGrid grid = new WeekGrid();
             grid.setGrid(term);
+            grid.setCourseFocus(focus);
             tabs.addTab(term.getLabel(), grid);
         }
 

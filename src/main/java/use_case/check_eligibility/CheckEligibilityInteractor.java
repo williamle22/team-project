@@ -1,6 +1,8 @@
 package use_case.check_eligibility;
 
 import entity.catalog.Course;
+import entity.catalog.Exclusions;
+import entity.catalog.Requisite;
 import entity.evaluation.EligibilityEvaluator;
 import entity.evaluation.EligibilityResult;
 import entity.evaluation.EvaluationNode;
@@ -108,9 +110,12 @@ public final class CheckEligibilityInteractor implements CheckEligibilityInputBo
                 evaluator.evaluate(course, placement, snapshots.forCourse(plan, c), currentYear.isCurrent(placement));
 
         List<EligibilityLine> sections = new ArrayList<>();
-        sections.add(section("Prerequisites", result.getPrerequisites()));
-        sections.add(section("Corequisites", result.getCorequisites()));
-        sections.add(exclusions(result.getExclusions()));
+        sections.add(section("Prerequisites", result.getPrerequisites(),
+                calendarText("Prerequisite", course.getPrerequisites().map(Requisite::getRaw))));
+        sections.add(section("Corequisites", result.getCorequisites(),
+                calendarText("Corequisite", course.getCorequisites().map(Requisite::getRaw))));
+        sections.add(exclusions(result.getExclusions(),
+                calendarText("Exclusion", course.getExclusions().map(Exclusions::getRaw))));
 
         if (result.getOffering() == OfferingStatus.OFFERED) {
             sections.add(new EligibilityLine("Offered in " + placement, Status.MET, null, List.of()));
@@ -128,11 +133,15 @@ public final class CheckEligibilityInteractor implements CheckEligibilityInputBo
                 c.getId(), c.getCode(), placement.toString(), result.getOverall(), sections, warnings);
     }
 
-    private EligibilityLine section(String title, EvaluationNode node) {
-        return new EligibilityLine(title, node.getStatus(), null, List.of(toLine(node)));
+    private static String calendarText(String label, Optional<String> raw) {
+        return raw.filter(r -> !r.isBlank()).map(r -> label + ": " + r).orElse("");
     }
 
-    private static EligibilityLine exclusions(ExclusionOutcome outcome) {
+    private EligibilityLine section(String title, EvaluationNode node, String calendarText) {
+        return new EligibilityLine(title, node.getStatus(), null, List.of(toLine(node)), calendarText);
+    }
+
+    private static EligibilityLine exclusions(ExclusionOutcome outcome, String calendarText) {
         List<EligibilityLine> reasons = new ArrayList<>();
 
         for (ExclusionReason reason : outcome.getReasons()) {
@@ -140,7 +149,7 @@ public final class CheckEligibilityInteractor implements CheckEligibilityInputBo
                     new EligibilityLine(capitalize(reason.getText()), reason.getResult().toStatus(), null, List.of()));
         }
 
-        return new EligibilityLine("Exclusions", outcome.getResult().toStatus(), null, reasons);
+        return new EligibilityLine("Exclusions", outcome.getResult().toStatus(), null, reasons, calendarText);
     }
 
     private EligibilityLine toLine(EvaluationNode node) {

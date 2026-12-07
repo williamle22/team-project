@@ -27,6 +27,7 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
+import view.CourseFocus;
 import view.eligibility.EligibilityView;
 
 /** Shows the planner heading, terms, and selected programs. */
@@ -45,11 +46,11 @@ public class AcademicPlannerPanel extends JPanel implements PropertyChangeListen
     public AcademicPlannerPanel(UUID planId, DegreeType degreeType, AcademicPlannerViewModel viewModel,
             PlanController planController, SearchProgramsViewModel searchProgramsViewModel,
             SearchProgramsController searchProgramsController, GraduationViewModel graduationViewModel,
-            EligibilityView eligibility) {
+            EligibilityView eligibility, CourseFocus focus) {
         super(new BorderLayout(8, 8));
         this.planId = planId;
         this.planController = planController;
-        this.termSection = new TermSectionPanel(planId, planController, eligibility);
+        this.termSection = new TermSectionPanel(planId, planController, eligibility, focus);
         this.degreeSection = new DegreeSectionPanel(degreeType, () -> seeDetails.run(), graduationViewModel);
         this.programSection = new ProgramSectionPanel(planId, viewModel, searchProgramsViewModel,
                 searchProgramsController, planController, graduationViewModel);

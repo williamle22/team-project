@@ -391,6 +391,25 @@ class CheckEligibilityInteractorTest {
     }
 
     @Test
+    void sectionsCarryTheCalendarText() {
+        InMemoryCatalogRepository catalog = new InMemoryCatalogRepository(List.of(course("CSC207H1",
+                new Requisite(req("CSC148H1"), List.of(), "CSC148H1 (60% or higher)"),
+                new Requisite(req("CSC165H1"), List.of(), " "),
+                new Exclusions(List.of(excludesCourses("CSC111H1")), List.of(), "CSC111H1"), List.of(),
+                FALL_AND_WINTER)), List.of(), VERSION);
+        Plan p = plan();
+        PlannedCourse csc207 = p.addCourse("CSC207H1", FALL_2026);
+        plans.save(p);
+
+        interactor(catalog).execute(new CheckEligibilityInputData(p.getId()));
+
+        CourseEligibility c = presenter.data.getCourses().get(csc207.getId());
+        assertEquals("Prerequisite: CSC148H1 (60% or higher)", section(c, "Prerequisites").getCalendarText());
+        assertEquals("", section(c, "Corequisites").getCalendarText());
+        assertEquals("Exclusion: CSC111H1", section(c, "Exclusions").getCalendarText());
+    }
+
+    @Test
     void singleChildAndCollapses() {
         Plan p = plan();
         add(p, "CSC108H1", FALL_2025, 70);

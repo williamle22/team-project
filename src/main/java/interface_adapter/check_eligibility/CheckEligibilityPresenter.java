@@ -76,9 +76,30 @@ public final class CheckEligibilityPresenter implements CheckEligibilityOutputBo
 
     private static CourseEligibilityView toView(CourseEligibility c) {
         List<EligibilityLineView> lines = toViews(c.getSections());
+        String summary = summary(c.getOverall(), lines);
 
-        return new CourseEligibilityView(c.getPlannedCourseId(), c.getCode(), status(c.getOverall()),
-                summary(c.getOverall(), lines), lines, c.getWarnings());
+        return new CourseEligibilityView(c.getPlannedCourseId(), c.getCode(), status(c.getOverall()), summary, lines,
+                c.getWarnings(), headline(c.getSections(), summary), requirements(c.getSections()));
+    }
+
+    private static String headline(List<EligibilityLine> sections, String summary) {
+        long notMet = sections.stream().filter(s -> s.getStatus() == Status.NOT_MET).count();
+        long review = sections.stream().filter(s -> s.getStatus() == Status.REVIEW).count();
+
+        if (notMet > 0) {
+            return notMet + " of " + sections.size() + " requirements not met";
+        }
+        if (review > 0) {
+            return review + " of " + sections.size() + " requirements need review";
+        }
+        return summary;
+    }
+
+    private static List<String> requirements(List<EligibilityLine> sections) {
+        return sections.stream()
+                .filter(s -> s.getStatus() != Status.MET)
+                .map(s -> s.getCalendarText().isEmpty() ? s.getText() : s.getCalendarText())
+                .collect(Collectors.toList());
     }
 
     private static List<EligibilityLineView> toViews(List<EligibilityLine> lines) {

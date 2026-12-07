@@ -88,6 +88,7 @@ import use_case.sync_catalog.SyncCatalogInteractor;
 import use_case.update_program_status.UpdateProgramStatusInputBoundary;
 import use_case.update_program_status.UpdateProgramStatusInteractor;
 import view.CatalogStatusBar;
+import view.CourseFocus;
 import view.ProportionalSplitPane;
 import view.SearchPanel;
 import view.dgx.AcademicPlannerPanel;
@@ -134,6 +135,15 @@ public final class AppBuilder {
     };
     private Runnable refreshCurrentPrograms = () -> {};
     private Runnable refreshEligibility = () -> {};
+    private final CourseFocus courseFocus = new CourseFocus(code -> {
+        if (this.courseDetailsController != null) {
+            this.courseDetailsController.execute(code);
+        }
+    }, () -> {
+        if (this.courseDetailsPanel != null) {
+            this.courseDetailsPanel.clear();
+        }
+    });
     private PlannerWorkspacePanel plannerWorkspace;
     private final SyncCatalogViewModel syncCatalogViewModel = new SyncCatalogViewModel();
 
@@ -217,7 +227,9 @@ public final class AppBuilder {
                 new ViewCourseDetailsInteractor(catalog, new ViewCourseDetailsPresenter(viewModel)));
         courseDetailsPanel = new CourseDetailsPanel(viewModel);
 
-        searchPanel.setOnCourseSelected(code -> courseDetailsController.execute(code));
+        searchPanel.setOnCourseSelected(
+                code -> courseFocus.activate(searchPanel, code, code, searchPanel::clearSelection));
+        courseFocus.ignore(courseDetailsPanel);
 
         return this;
     }
@@ -236,6 +248,7 @@ public final class AppBuilder {
             }
         });
         gradesPanel = new GradesPanel(viewModel, gradesController);
+        gradesPanel.setCourseFocus(courseFocus);
         return this;
     }
 
@@ -247,6 +260,7 @@ public final class AppBuilder {
                         new CurrentAcademicYear(Clock.systemDefaultZone()), presenter),
                 presenter);
         timetableView = new TimetableView(viewModel, controller);
+        timetableView.setCourseFocus(courseFocus);
         return this;
     }
 
@@ -352,7 +366,7 @@ public final class AppBuilder {
         AcademicPlannerPanel academicPlannerPanel = new AcademicPlannerPanel(plan.getId(),
                 plan.getDegree().orElseThrow(() -> new IllegalStateException("The temporary plan has no degree.")),
                 academicPlannerViewModel, planController, searchProgramsViewModel, searchProgramsController,
-                graduationViewModel, eligibilityView);
+                graduationViewModel, eligibilityView, courseFocus);
         refreshEligibility = academicPlannerPanel::showEligibility;
         return new DgxPane(plan.getId(), searchPanel, academicPlannerPanel, graduationPanel, gradesPanel,
                 timetableView);
@@ -370,6 +384,7 @@ public final class AppBuilder {
 
         frame.setLocationRelativeTo(null);
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        courseFocus.install();
 
         return frame;
     }

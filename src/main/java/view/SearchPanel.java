@@ -177,6 +177,10 @@ public final class SearchPanel extends JPanel implements PropertyChangeListener 
         onCourseActivated = listener;
     }
 
+    public void clearSelection() {
+        list.clearSelection();
+    }
+
     /** Runs the current search again on the event dispatch thread. Call it when the catalog changes. */
     public void refresh() {
         SwingUtilities.invokeLater(this::search);

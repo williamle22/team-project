@@ -25,6 +25,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.TransferHandler;
 import javax.swing.UIManager;
+import view.CourseFocus;
 import view.WrapPanel;
 
 /** A single academic-term drop target with its planned courses. */
@@ -35,7 +36,8 @@ public final class TermRowPanel extends UnderlinedPanel {
     private final List<CourseBox> boxes = new ArrayList<>();
 
     /** Creates a term row panel. */
-    public TermRowPanel(UUID planId, PlannerTerm term, PlanController controller, Consumer<Boolean> dragStateChanged) {
+    public TermRowPanel(UUID planId, PlannerTerm term, PlanController controller, Consumer<Boolean> dragStateChanged,
+            CourseFocus focus) {
         super(new BorderLayout(0, 0), 6, 8, 6);
         label = term.getLabel();
         setOpaque(false);
@@ -74,13 +76,13 @@ public final class TermRowPanel extends UnderlinedPanel {
         courses.setTransferHandler(dropHandler);
         if (term.getCourses().isEmpty()) {
             Dimension courseBoxSize =
-                    new CourseBox(null, "", term.getSeason(), term.getYear(), dropHandler, dragStateChanged)
+                    new CourseBox(null, "", term.getSeason(), term.getYear(), dropHandler, dragStateChanged, focus)
                             .getPreferredSize();
             courses.add(Box.createRigidArea(new Dimension(1, courseBoxSize.height)));
         }
         for (PlannerCourse course : term.getCourses()) {
             CourseBox box = new CourseBox(course.getPlannedCourseId(), course.getCode(), term.getSeason(),
-                    term.getYear(), dropHandler, dragStateChanged);
+                    term.getYear(), dropHandler, dragStateChanged, focus);
             boxes.add(box);
             courses.add(box);
         }
@@ -131,6 +133,9 @@ public final class TermRowPanel extends UnderlinedPanel {
                     if (payload.startsWith("MOVE|")) {
                         String[] parts = payload.split("\\|", 4);
                         if (parts.length != 4 || parts[3].isBlank()) {
+                            return false;
+                        }
+                        if (Integer.parseInt(parts[1]) == term.getYear() && parts[2].equals(term.getSeason())) {
                             return false;
                         }
                         controller.moveCourse(planId, parts[3], Integer.parseInt(parts[1]), parts[2], term.getYear(),

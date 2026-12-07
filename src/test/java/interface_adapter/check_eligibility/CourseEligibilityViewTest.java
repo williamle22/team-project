@@ -26,6 +26,25 @@ class CourseEligibilityViewTest {
         assertEquals("Missing CSC108H1", v.getSummary());
         assertEquals(List.of(LINE), v.getLines());
         assertEquals(List.of("Not offered in Winter 2027"), v.getWarnings());
+        assertEquals("Missing CSC108H1", v.getHeadline());
+        assertEquals(List.of(), v.getRequirements());
+    }
+
+    @Test
+    void keepsHeadlineAndRequirements() {
+        List<String> requirements = new ArrayList<>(List.of("Prerequisite: CSC108H1"));
+        CourseEligibilityView v = new CourseEligibilityView(ID, "CSC148H1", "not met", "Missing CSC108H1",
+                List.of(LINE), List.of(), "1 of 3 requirements not met", requirements);
+
+        requirements.clear();
+
+        assertEquals("1 of 3 requirements not met", v.getHeadline());
+        assertEquals(List.of("Prerequisite: CSC108H1"), v.getRequirements());
+        assertThrows(UnsupportedOperationException.class, () -> v.getRequirements().add("b"));
+        assertThrows(NullPointerException.class,
+                () -> new CourseEligibilityView(ID, "a", "met", "", List.of(), List.of(), null, List.of()));
+        assertThrows(NullPointerException.class,
+                () -> new CourseEligibilityView(ID, "a", "met", "", List.of(), List.of(), "", null));
     }
 
     @Test
@@ -61,7 +80,8 @@ class CourseEligibilityViewTest {
         EqualsVerifier.forClass(CourseEligibilityView.class)
                 .withPrefabValues(EligibilityLineView.class, LINE,
                         new EligibilityLineView("b", "review", "", List.of()))
-                .withNonnullFields("plannedCourseId", "code", "status", "summary", "lines", "warnings")
+                .withNonnullFields("plannedCourseId", "code", "status", "summary", "lines", "warnings", "headline",
+                        "requirements")
                 .verify();
     }
 

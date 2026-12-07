@@ -47,9 +47,16 @@ public final class WarningList extends JTextArea {
     }
 
     public static String tooltip(String heading, List<String> warnings) {
+        return tooltip(heading, List.of(), warnings);
+    }
+
+    public static String tooltip(String heading, List<String> details, List<String> warnings) {
         List<String> lines = new ArrayList<>();
         if (!heading.isEmpty()) {
             lines.add("<b>" + escape(heading) + "</b>");
+        }
+        for (String d : details) {
+            lines.add(escape(d));
         }
         for (String w : warnings) {
             lines.add("• " + escape(w));
