@@ -130,7 +130,7 @@ and the rest of the course details still work.
 **Alternative flows:**
 - The file is malformed or uses an unsupported format version: the app shows an error and imports nothing.
 - The plan has the same id as an existing plan: the app gives it a new id instead of overwriting.
-- The plan has course codes that aren't in the current catalog: it's imported, and those courses are flagged.
+- The plan has course codes that aren't in the current catalog: it's imported as is, and Use Case 8 flags those courses when the plan is opened.
 
 ### Use Case 8: Check Eligibility (User Story 6)
 **Actor:** Student (runs automatically whenever the plan changes)

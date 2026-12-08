@@ -111,7 +111,7 @@ package "Enterprise Business Rules" as EBR #FFF1BF {
     + of(plan, weights, term) : CreditSummary
     + getCompleted() : double
   }
-  class LetterGrade {
+  enum LetterGrade {
     + fromPercent(percent) : LetterGrade
     + getDisplay() : String
   }
@@ -140,7 +140,7 @@ RecordGradesInteractor -down-> GpaCalculator
 RecordGradesInteractor ..> CreditSummary
 RecordGradesInteractor ..> LetterGrade
 RecordGradesInteractor ..> Plan
-Plan o-- PlannedCourse
+Plan --> PlannedCourse
 GpaCalculator ..> LetterGrade
 PlanRepository <|.down. JsonPlanRepository
 
