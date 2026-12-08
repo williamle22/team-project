@@ -1,5 +1,4 @@
 @startuml
-skinparam dpi 150
 skinparam classAttributeIconSize 0
 skinparam packageStyle rectangle
 skinparam nodesep 10
@@ -37,7 +36,7 @@ package "Interface Adapters" as IA #D3EDD4 {
     + prepareFailView(message) : void
   }
   class ImportExportPlansViewModel {
-    + getState() : State
+    + getState() : ImportExportPlansState
     + setState(state) : void
   }
   class ImportExportPlansState {
@@ -64,7 +63,9 @@ package "Application Business Rules" as ABR #F9D3CF {
     - filePath : Path
   }
   class ImportExportPlansOutputData {
+    - planId : UUID
     - planName : String
+    - filePath : Path
     - action : String
     - newId : boolean
   }

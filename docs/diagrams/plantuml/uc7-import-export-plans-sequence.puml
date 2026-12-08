@@ -25,12 +25,14 @@ box "Frameworks & Drivers" #D4E4F6
   participant PlanJsonMapper as Mapper
 end box
 
-alt Student clicks Export...
+alt Student clicks Export... and no plan is open
   Student -> Buttons : clicks Export...
   activate Buttons
-  opt no plan is open
-    Buttons --> Student : "No plan is currently open"
-  end
+  Buttons --> Student : warning "No plan is currently open"
+  deactivate Buttons
+else Student clicks Export... with a plan open
+  Student -> Buttons : clicks Export...
+  activate Buttons
   Buttons -> Student : file chooser
   Student --> Buttons : chosen file
   opt file already exists
@@ -41,10 +43,6 @@ alt Student clicks Export...
   activate Controller
   Controller -> Interactor : executeExport(inputData)
   activate Interactor
-  Controller --> Buttons
-  deactivate Controller
-  deactivate Buttons
-
   Interactor -> Repo : findPlan(planId)
   Repo --> Interactor : Optional<Plan>
   alt plan not found
@@ -73,10 +71,6 @@ else Student clicks Import...
   activate Controller
   Controller -> Interactor : executeImport(inputData)
   activate Interactor
-  Controller --> Buttons
-  deactivate Controller
-  deactivate Buttons
-
   Interactor -> Files : readPlanFile(path)
   activate Files
   Files -> Mapper : fromJson(json)
@@ -99,18 +93,24 @@ else Student clicks Import...
   end
 end
 
-activate Presenter
-Presenter -> ViewModel : setState(ImportExportPlansState)
-activate ViewModel
-ViewModel -> AppBuilder : propertyChange(evt)
-opt importedPlanId is not null
-  AppBuilder -> AppBuilder : planSelectionController.load()\nthen select(importedPlanId)
+alt Export with a plan open, or Import
+  activate Presenter
+  Presenter -> ViewModel : setState(ImportExportPlansState)
+  activate ViewModel
+  ViewModel -> AppBuilder : propertyChange(evt)
+  opt importedPlanId is not null
+    AppBuilder -> AppBuilder : planSelectionController.load()\nthen select(importedPlanId)
+  end
+  ViewModel -> Buttons : propertyChange(evt)
+  Buttons --> Student : message dialog
+  ViewModel --> Presenter
+  deactivate ViewModel
+  Presenter --> Interactor
+  deactivate Presenter
+  Interactor --> Controller
+  deactivate Interactor
+  Controller --> Buttons
+  deactivate Controller
+  deactivate Buttons
 end
-ViewModel -> Buttons : propertyChange(evt)
-Buttons --> Student : message dialog
-ViewModel --> Presenter
-deactivate ViewModel
-Presenter --> Interactor
-deactivate Presenter
-deactivate Interactor
 @enduml

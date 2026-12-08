@@ -33,8 +33,6 @@ alt a plan is opened or the planner changes
   activate Controller
   Controller -> Interactor : show(planId)
   activate Interactor
-  Controller --> AppBuilder
-  deactivate Controller
 else Student edits a Grade cell
   Student -> Panel : types a grade
   activate Panel
@@ -42,9 +40,6 @@ else Student edits a Grade cell
   activate Controller
   Controller -> Interactor : recordGrade(planId, courseId, text)
   activate Interactor
-  Controller --> Panel
-  deactivate Controller
-  deactivate Panel
 else Student ticks CR/NCR
   Student -> Panel : ticks the box
   activate Panel
@@ -52,9 +47,6 @@ else Student ticks CR/NCR
   activate Controller
   Controller -> Interactor : setCrNcr(planId, courseId, crNcr)
   activate Interactor
-  Controller --> Panel
-  deactivate Controller
-  deactivate Panel
 end
 
 Interactor -> Repo : findPlan(planId)
@@ -66,7 +58,7 @@ else text is not a whole number from 0 to 100
   Interactor -> Presenter : prepareFailView("Enter a whole number from 0 to 100.")
 else valid
   opt recordGrade or setCrNcr
-    Interactor -> Interactor : plan.replaceCourse(course with new grade or CR/NCR)
+    Interactor -> Interactor : plan.replaceCourse(updated course)
     Interactor -> Repo : save(plan)
     Repo --> Interactor
   end
@@ -89,16 +81,24 @@ end
 Presenter -> ViewModel : setState(GradesState)
 Presenter -> ViewModel : firePropertyChanged()
 activate ViewModel
-ViewModel -> Panel : propertyChange(evt)
-Panel -> Panel : redraw summary, error and table rows
-Panel --> Student : updated letter, CGPA, credits (or red error)
 opt UC8 is wired and planId is not null
   ViewModel -> AppBuilder : propertyChange(evt)
   AppBuilder -> AppBuilder : checkEligibilityController.execute(planId)
 end
+ViewModel -> Panel : propertyChange(evt)
+Panel -> Panel : redraw summary, error and table rows
+Panel --> Student : updated letter, CGPA, credits (or red error)
 ViewModel --> Presenter
 deactivate ViewModel
 Presenter --> Interactor
 deactivate Presenter
+Interactor --> Controller
 deactivate Interactor
+alt a plan is opened or the planner changes
+  Controller --> AppBuilder
+else Student edits or ticks
+  Controller --> Panel
+  deactivate Panel
+end
+deactivate Controller
 @enduml
